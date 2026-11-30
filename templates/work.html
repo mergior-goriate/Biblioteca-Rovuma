@@ -32,6 +32,7 @@
     <strong>{{ edition.label }}</strong> {{ edition.publisher }} {{ edition.year|default_if_none:"" }}
     {% for identifier in edition.identifiers.all %}<div>{{ identifier.scheme }} <span class="break">{{ identifier.value }}</span></div>{% endfor %}
     <div class="actions">
+      <a href="{% url 'work_bibliography' work.pk edition.pk 'apa' %}" class="secondary">Referência APA (preliminar)</a>
       <a href="{% url 'work_bibliography' work.pk edition.pk 'ris' %}" class="secondary" aria-label="Descarregar RIS para {{ edition.label }}">Descarregar RIS</a>
       <a href="{% url 'work_bibliography' work.pk edition.pk 'bib' %}" class="secondary" aria-label="Descarregar BibTeX para {{ edition.label }}">Descarregar BibTeX</a>
     </div>

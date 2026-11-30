@@ -82,3 +82,19 @@ def as_bibtex(edition):
             lines.append(f"  {key} = {{{escaped}}},")
     lines.append("}")
     return "\n".join(lines) + "\n"
+
+
+def as_apa(edition):
+    """Referência textual baseada apenas nos metadados existentes."""
+    work = edition.work
+    names = [single_line(a.name) for a in work.authors.all()]
+    author = ', '.join(names[:-1]) + ' & ' + names[-1] if len(names) > 1 else (names[0] if names else '')
+    title = single_line(full_title(work))
+    year = edition.year or 's.d.'
+    parts = [f'{author}. ({year}). {title}.' if author else f'{title}. ({year}).']
+    if edition.publisher:
+        parts.append(single_line(edition.publisher) + '.')
+    doi = bibliography_doi(edition)
+    if doi.startswith('10.') and '/' in doi:
+        parts.append('https://doi.org/' + doi)
+    return ' '.join(parts) + '\n'

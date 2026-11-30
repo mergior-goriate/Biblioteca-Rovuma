@@ -123,3 +123,13 @@ Na verificação de 17 de Novembro de 2026, o projecto tinha um ambiente `teste`
 - [Arquitectura de referência](docs/arquitectura.md) e [diagrama técnico](docs/arquitectura.svg)
 - [Modelo de dados](docs/modelo-de-dados.md)
 - [Validação e dependências](docs/validacao.md)
+
+### Fluxos acrescentados no ramo de desenvolvimento
+
+- Importação do acervo: CSV por texto, máximo de 500 linhas, pré-visualização e rejeição de inventários duplicados. Localizações devem existir; novas obras ficam em rascunho.
+- Referência bibliográfica textual preliminar (APA): usa os metadados presentes; nomes de autores estão armazenados como texto e artigos e dissertações ainda necessitam de campos bibliográficos específicos para conformidade plena.
+- Área académica: unidades hierárquicas (áreas, departamentos, graus, anos e disciplinas), associação a obras e consulta de obras publicadas. A edição exige a permissão existente de gestão de acervo; delegação de âmbito por departamento e perfis académicos ainda não está implementada.
+- Consulta física: entrega e devolução no recinto, com uma consulta aberta por exemplar e credenciamento válido. A regra de consulta local mantém-se; não constitui autorização de empréstimo externo.
+- Painel: números de consultas locais em curso e unidades académicas.
+
+A migração `catalog.0007` cria as novas tabelas. Não altera a configuração do Railway, Neon ou o estado dos exemplares existentes.

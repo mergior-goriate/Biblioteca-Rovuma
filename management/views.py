@@ -7,7 +7,7 @@ from django.views.decorators.cache import never_cache
 from accounts.access import EDITOR, can_manage, has, permission, require
 from accounts.models import User
 from audit.views import visible_events
-from catalog.models import Copy, Work
+from catalog.models import Copy, Work, LocalConsultation, AcademicUnit
 from documents.models import Job, Version
 
 
@@ -27,6 +27,8 @@ def dashboard(request):
             published=Count("pk", filter=Q(state=Work.State.PUBLISHED)),
             draft=Count("pk", filter=Q(state=Work.State.DRAFT)),
         )
+        context["open_consultations"] = LocalConsultation.objects.filter(closed__isnull=True).count()
+        context["academic_units"] = AcademicUnit.objects.count()
         context["local_copies"] = Copy.objects.filter(state=Copy.State.LOCAL).count()
         context["documents"] = Version.objects.aggregate(**{
             key: Count("pk", filter=condition) for key, (_, condition) in DOCUMENT_FILTERS.items()

@@ -27,7 +27,8 @@
       {% with route=request.resolver_match.url_name %}
       <nav class="management-navigation" aria-label="Portal da biblioteca">
         <a href="{% url 'portal' %}" title="Início"{% if route == 'portal' %} aria-current="page"{% endif %}>{% include "management/icon.html" with icon="home" %}<span>Início</span></a>
-        {% if nav_student or nav_editor %}<a href="{% url 'catalogue' %}" title="Catálogo"{% if route == 'catalogue' or route == 'work' or route == 'reader' %} aria-current="page"{% endif %}>{% include "management/icon.html" with icon="books" %}<span>Catálogo</span></a>{% endif %}
+        {% if nav_student or nav_editor %}<a href="{% url 'catalogue' %}" title="Catálogo"{% if route == 'catalogue' or route == 'work' or route == 'reader' %} aria-current="page"{% endif %}>{% include "management/icon.html" with icon="books" %}<span>Catálogo</span></a>
+        <a href="{% url 'academic_portal' %}" title="Área académica">{% include "management/icon.html" with icon="books" %}<span>Área académica</span></a>{% endif %}
         {% if nav_student %}<a href="{% url 'library' %}" title="Minhas leituras"{% if route == 'library' %} aria-current="page"{% endif %}>{% include "management/icon.html" with icon="history" %}<span>Minhas leituras</span></a>{% endif %}
         {% if nav_student or nav_editor %}<a href="{% url 'profile' %}" title="Perfil"{% if route == 'profile' or route == 'password_change' or route == 'password_change_done' %} aria-current="page"{% endif %}>{% include "management/icon.html" with icon="people" %}<span>Perfil</span></a>{% endif %}
         {% if nav_editor or nav_credential or nav_correct or nav_audit %}<a href="{% url 'management' %}" title="Painel administrativo">{% include "management/icon.html" with icon="key" %}<span class="sr-only">Painel administrativo</span><span class="portal-nav-caption" aria-hidden="true">Administração</span></a>{% endif %}

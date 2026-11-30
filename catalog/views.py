@@ -20,7 +20,7 @@ from audit.models import record
 from documents.models import Version
 from reading.models import Bookmark, Progress, SavedWork
 from .availability import has_consultable_format, unpublish_if_unavailable
-from .bibliography import as_bibtex, as_ris
+from .bibliography import as_apa, as_bibtex, as_ris
 from .models import Author, Collection, Copy, Edition, Identifier, Location, Subject, Work
 from .sample_assets import KEYS, PREFIX, SCHEME, asset
 
@@ -123,6 +123,7 @@ def detail(request, pk):
 @never_cache
 def export_bibliography(request, pk, edition_pk, format):
     formats = {
+        "apa": (as_apa, "text/plain"),
         "ris": (as_ris, "application/x-research-info-systems"),
         "bib": (as_bibtex, "application/x-bibtex"),
     }
@@ -135,8 +136,9 @@ def export_bibliography(request, pk, edition_pk, format):
         pk=edition_pk, work_id=pk, work__state=Work.State.PUBLISHED,
     )
     render_entry, content_type = formats[format]
+    extension = "txt" if format == "apa" else format
     return HttpResponse(render_entry(edition), content_type=f"{content_type}; charset=utf-8",
-                        headers={"Content-Disposition": f'attachment; filename="rovuma-{edition.pk}.{format}"'})
+                        headers={"Content-Disposition": f'attachment; filename="rovuma-{edition.pk}.{extension}"'})
 
 
 def cover_path(pk):
@@ -399,3 +401,25 @@ def edit_related(request, kind, parent=None, pk=None):
         except IntegrityError:
             form.add_error(None, "Já existe um registo com esses dados.")
     return render(request, "form.html", {"form": form, "heading": "Registo do acervo", "layout": "management/base.html"})
+
+
+@permission(EDITOR)
+@never_cache
+def import_collection(request):
+    from .importing import preview, import_rows
+    rows, errors, content = [], [], ''
+    if request.method == 'POST':
+        content = request.POST.get('csv', '')
+        if len(content) > 250000:
+            errors = ['O CSV excede o tamanho permitido.']
+        else:
+            rows, errors = preview(content)
+            if request.POST.get('action') == 'confirm' and rows and not errors:
+                try:
+                    import_rows(rows, request.user)
+                except (IntegrityError, Location.DoesNotExist, Work.MultipleObjectsReturned, Edition.MultipleObjectsReturned):
+                    errors.append('Conflito no acervo. Nenhuma linha foi importada.')
+                else:
+                    messages.success(request, f'{len(rows)} exemplares importados em obras em rascunho.')
+                    return redirect('collection')
+    return render(request, 'management/import_collection.html', {'rows': rows, 'errors': errors, 'csv': content})

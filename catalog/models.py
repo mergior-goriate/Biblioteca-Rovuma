@@ -103,3 +103,36 @@ class Copy(models.Model):
     condition = models.CharField("Condição de conservação", max_length=160, blank=True)
     inventory = models.CharField(max_length=100, unique=True)
     state = models.CharField(max_length=16, choices=State.choices, default=State.LOCAL)
+
+
+class AcademicUnit(models.Model):
+    class Level(models.TextChoices):
+        AREA = 'area', 'Área científica'
+        DEPARTMENT = 'department', 'Departamento'
+        DEGREE = 'degree', 'Licenciatura'
+        POSTGRAD = 'postgrad', 'Pós-graduação'
+        MASTER = 'master', 'Mestrado'
+        DOCTORATE = 'doctorate', 'Doutoramento'
+        YEAR = 'year', 'Ano curricular'
+        SUBJECT = 'subject', 'Disciplina'
+
+    name = models.CharField(max_length=180)
+    level = models.CharField(max_length=20, choices=Level.choices)
+    parent = models.ForeignKey('self', null=True, blank=True, on_delete=models.PROTECT, related_name='children')
+    works = models.ManyToManyField(Work, blank=True, related_name='academic_units')
+
+    class Meta:
+        ordering = ('name', 'pk')
+
+    def __str__(self):
+        return f'{self.get_level_display()}: {self.name}'
+
+
+class LocalConsultation(models.Model):
+    copy = models.ForeignKey(Copy, on_delete=models.PROTECT, related_name='consultations')
+    reader = models.ForeignKey('accounts.User', on_delete=models.PROTECT)
+    opened = models.DateTimeField(auto_now_add=True)
+    closed = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=('copy',), condition=models.Q(closed__isnull=True), name='one_open_local_consultation')]

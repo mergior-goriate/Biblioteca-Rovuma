@@ -143,3 +143,46 @@ class CatalogueTest(TestCase):
         self.work.refresh_from_db()
         self.assertEqual(self.work.state, Work.State.DRAFT)
         self.assertEqual(self.work.title, "Ecologia marinha")
+
+    def test_import_preview_duplicates_and_permissions(self):
+        url = reverse('import_collection')
+        content = 'titulo,idioma,edicao,ano,editora,autores,inventario,localizacao\nBotânica,Português,1,2025,Editora,Ana Matola,R-43,Sala de leitura\n'
+        self.client.force_login(self.student)
+        self.assertEqual(self.client.post(url, {'csv': content, 'action': 'confirm'}).status_code, 403)
+        self.client.force_login(self.editor)
+        self.assertContains(self.client.post(url, {'csv': content, 'action': 'preview'}), 'Botânica')
+        self.assertFalse(Copy.objects.filter(inventory='R-43').exists())
+        self.assertRedirects(self.client.post(url, {'csv': content, 'action': 'confirm'}), reverse('collection'))
+        self.assertEqual(Copy.objects.get(inventory='R-43').edition.work.state, Work.State.DRAFT)
+        self.assertContains(self.client.post(url, {'csv': content, 'action': 'confirm'}), 'duplicado')
+
+    def test_local_consultation_and_return(self):
+        from .models import LocalConsultation
+        self.client.force_login(self.editor)
+        url = reverse('consultations')
+        payload = {'inventory': self.copy.inventory, 'number': self.student.institutional_number}
+        self.assertRedirects(self.client.post(url, payload), url)
+        self.assertContains(self.client.post(url, payload), 'já em consulta')
+        entry = LocalConsultation.objects.get()
+        self.assertRedirects(self.client.post(reverse('return_copy', args=[entry.pk])), url)
+        entry.refresh_from_db()
+        self.assertIsNotNone(entry.closed)
+        self.assertRedirects(self.client.post(url, payload), url)
+
+    def test_academic_visibility(self):
+        from .models import AcademicUnit
+        unit = AcademicUnit.objects.create(name='Biologia', level=AcademicUnit.Level.DEGREE)
+        unit.works.add(self.work, Work.objects.create(title='Obra reservada', language='Português'))
+        self.client.force_login(self.student)
+        response = self.client.get(reverse('academic_portal'))
+        self.assertContains(response, "Ecologia &amp; conservação")
+        self.assertNotContains(response, 'Obra reservada')
+        self.assertEqual(self.client.get(reverse('academic_manage')).status_code, 403)
+        self.client.force_login(self.editor)
+        self.assertContains(self.client.post(reverse('academic_edit', args=[unit.pk]), {'name': 'Biologia', 'level': 'degree', 'parent': unit.pk}), 'Hierarquia circular')
+
+    def test_apa_export(self):
+        self.client.force_login(self.student)
+        response = self.client.get(reverse('work_bibliography', args=[self.work.pk, self.edition.pk, 'apa']))
+        self.assertContains(response, 'Ecologia & conservação. (2025). UniRovuma.')
+        self.assertIn('.txt', response['Content-Disposition'])
