@@ -52,13 +52,18 @@ SOURCES = [
     ('unirovuma', 'Repositório Científico da Universidade Rovuma', 'Repositórios institucionais', 'Produção científica e revistas da UniRovuma.', 'https://revistacientifica.unirovuma.ac.mz/', 'Ligação externa'),
     ('uem', 'Universidade Eduardo Mondlane', 'Repositórios institucionais', 'Serviços de documentação e acesso ao repositório científico da UEM.', 'https://dsd.uem.mz/', 'Ligação externa'),
 
+    ('ufjf', 'Repositório Institucional da UFJF', 'Repositórios institucionais', 'Produção científica da Universidade Federal de Juiz de Fora.', 'https://repositorio.ufjf.br/home', 'Ligação externa'),
+    ('who', 'Biblioteca da OMS e IRIS', 'Saúde e biomedicina', 'Publicações e documentos técnicos da Organização Mundial da Saúde.', 'https://www.who.int/library/', 'Ligação externa'),
+    ('paho', 'IRIS OPAS', 'Saúde e biomedicina', 'Repositório institucional da Organização Pan-Americana da Saúde.', 'https://iris.paho.org/', 'Ligação externa'),
+    ('bvsms', 'Biblioteca Virtual em Saúde do Ministério da Saúde (Brasil)', 'Saúde e biomedicina', 'Publicações técnicas e institucionais em saúde.', 'https://bvsms.saude.gov.br/', 'Ligação externa'),
+
 ]
 API_SOURCES = {key for key, _, _, _, _, mode in SOURCES if mode == 'API'}
 
 
-def get_json(endpoint, params=None):
+def get_json(endpoint, params=None, headers=None):
     url = endpoint + ('?' + urlencode(params) if params else '')
-    req = Request(url, headers={'Accept': 'application/json', 'User-Agent': 'BibliotecaRovuma/1.0'})
+    req = Request(url, headers={'Accept': 'application/json', 'User-Agent': 'BibliotecaRovuma/1.0', **(headers or {})})
     with urlopen(req, timeout=7) as res:
         data = res.read(2_000_001)
     if len(data) > 2_000_000:
@@ -79,6 +84,19 @@ def row(title, authors='', year='', url='', doi=''):
 
 
 def search(provider, term):
+    if provider == 'scopus' and os.getenv('SCOPUS_API_KEY'):
+        headers = {'X-ELS-APIKey': os.environ['SCOPUS_API_KEY']}
+        if os.getenv('SCOPUS_INST_TOKEN'):
+            headers['X-ELS-Insttoken'] = os.environ['SCOPUS_INST_TOKEN']
+        items = get_json('https://api.elsevier.com/content/search/scopus',
+                         {'query': term, 'count': 8, 'view': 'STANDARD'}, headers).get('search-results', {}).get('entry', [])
+        return [row(i.get('dc:title'), i.get('dc:creator'), str(i.get('prism:coverDate', ''))[:4], doi=i.get('prism:doi')) for i in items]
+    if provider == 'wos' and os.getenv('WOS_API_KEY'):
+        items = get_json('https://api.clarivate.com/apis/wos-starter/v1/documents',
+                         {'db': 'WOS', 'q': term, 'limit': 8, 'page': 1},
+                         {'X-ApiKey': os.environ['WOS_API_KEY']}).get('hits', [])
+        return [row(i.get('title'), ', '.join(a.get('displayName', '') for a in i.get('names', {}).get('authors', [])[:8]),
+                    i.get('source', {}).get('publishYear'), doi=i.get('identifiers', {}).get('doi')) for i in items]
     if provider == 'crossref':
         params = {'query.bibliographic': term, 'rows': 8, 'select': 'title,author,published,DOI'}
         if os.getenv('RESEARCH_CONTACT_EMAIL'):
@@ -127,8 +145,9 @@ def research(request):
     from hashlib import sha256
     provider = request.GET.get('fonte','')
     term = request.GET.get('q','').strip()[:150]
+    api_sources = API_SOURCES | {key for key, env in [('scopus', 'SCOPUS_API_KEY'), ('wos', 'WOS_API_KEY')] if os.getenv(env)}
     results, error = [], ''
-    if term and provider in API_SOURCES:
+    if term and provider in api_sources:
         key = 'research:' + sha256((provider+'\0'+term).encode()).hexdigest()
         results = cache.get(key)
         if results is None:
@@ -150,7 +169,7 @@ def research(request):
         'jstor': ('https://www.jstor.org/action/doBasicSearch', {'Query': term}),
     }
     sources = [{'key': key, 'name': name, 'area': area, 'description': desc,
-                'url': url, 'mode': mode,
+                'url': url, 'mode': 'API' if key in api_sources else mode,
                 'search_url': external_search[key][0] + '?' + urlencode(external_search[key][1]) if term and key in external_search else ''}
                for key,name,area,desc,url,mode in SOURCES]
-    return render(request, 'research.html', {'sources':sources, 'provider':provider, 'term':term, 'results':results, 'error':error, 'searched':bool(term and provider in API_SOURCES)})
+    return render(request, 'research.html', {'sources':sources, 'provider':provider, 'term':term, 'results':results, 'error':error, 'searched':bool(term and provider in api_sources), 'selected_source':next((source for source in sources if source['key'] == provider), None)})
