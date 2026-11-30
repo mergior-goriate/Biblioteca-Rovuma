@@ -78,3 +78,75 @@ class StaffInvitationTests(TestCase):
         self.assertRedirects(client.post(link, values, secure=True, HTTP_REFERER="https://testserver/"),
                              reverse("management_login"), fetch_redirect_response=False)
         self.assertEqual(client.get(link, secure=True).status_code, 404)
+
+
+class CredentialRenewalTests(TestCase):
+    def setUp(self):
+        from datetime import timedelta
+        from django.contrib.auth.models import Permission
+        from django.utils import timezone
+        self.today = timezone.localdate()
+        self.expiry = self.today + timedelta(days=90)
+        self.student = User.objects.create_user(username="000125", institutional_number="000125",
+            credential_until=self.today - timedelta(days=1))
+        self.staff = User.objects.create_user(username="bibliotecario-renovacao")
+        self.staff.user_permissions.add(Permission.objects.get(
+            content_type__app_label="accounts", codename="manage_credential"))
+        self.url = reverse("credential", args=[self.student.pk])
+        self.values = {"action": "renew", "validity": self.expiry.isoformat(), "reason": "Confirmação fictícia da Universidade", "confirmed": "on"}
+
+    def test_authorized_renewal_restores_access_and_audits(self):
+        student_client = Client()
+        student_client.force_login(self.student)
+        self.assertContains(student_client.get(reverse("portal")), "O credenciamento terminou")
+        self.assertEqual(student_client.get(reverse("catalogue")).status_code, 403)
+        self.client.force_login(self.staff)
+        self.assertContains(self.client.get(self.url), "Renovar credenciamento")
+        self.assertRedirects(self.client.post(self.url, self.values), self.url)
+        self.student.refresh_from_db()
+        self.assertEqual(self.student.credential_until, self.expiry)
+        self.assertEqual(self.student.state, User.State.ACTIVE)
+        self.assertTrue(self.student.is_active)
+        self.assertFalse(self.student.user_permissions.exists())
+        self.assertFalse(self.student.groups.exists())
+        event = Event.objects.get(action="Renovou credenciamento", reference=str(self.student.pk))
+        self.assertEqual(event.actor, self.staff)
+        self.assertEqual(event.details["new_validity"], self.expiry.isoformat())
+        self.assertEqual(student_client.get(reverse("catalogue")).status_code, 200)
+
+    def test_student_cannot_renew_own_credential(self):
+        original = self.student.credential_until
+        self.client.force_login(self.student)
+        self.assertEqual(self.client.post(self.url, self.values).status_code, 403)
+        self.student.refresh_from_db()
+        self.assertEqual(self.student.credential_until, original)
+
+    def test_requires_confirmation_reason_and_valid_future_date(self):
+        self.client.force_login(self.staff)
+        original = self.student.credential_until
+        for overrides in ({"confirmed": ""}, {"reason": ""}, {"validity": original.isoformat()}, {"validity": "invalid"}):
+            with self.subTest(overrides=overrides):
+                response = self.client.post(self.url, self.values | overrides)
+                self.assertEqual(response.status_code, 200)
+                self.student.refresh_from_db()
+                self.assertEqual(self.student.credential_until, original)
+        self.assertFalse(Event.objects.filter(action="Renovou credenciamento").exists())
+
+    def test_renewal_does_not_reactivate_suspended_or_pending_accounts(self):
+        self.client.force_login(self.staff)
+        original = self.student.credential_until
+        for state, active in ((User.State.SUSPENDED, True), (User.State.PENDING, False)):
+            self.student.state = state
+            self.student.is_active = active
+            self.student.save(update_fields=["state", "is_active"])
+            self.assertEqual(self.client.post(self.url, self.values).status_code, 200)
+            self.student.refresh_from_db()
+            self.assertEqual(self.student.credential_until, original)
+            self.assertEqual(self.student.state, state)
+            self.assertEqual(self.student.is_active, active)
+
+    def test_missing_validity_is_explained(self):
+        self.student.credential_until = None
+        self.student.save(update_fields=["credential_until"])
+        self.client.force_login(self.student)
+        self.assertContains(self.client.get(reverse("portal")), "ainda não foi definida")
