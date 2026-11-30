@@ -493,6 +493,20 @@ html:has(body.management) { scroll-padding-block-start: 112px; }
   .management-mark, .management-create { flex-shrink: 0; }
   .management-mark { margin-bottom: 4px; }
   .management-navigation { gap: 5px; }
+  .management .management-rail {
+    max-height: calc(100dvh - 2 * var(--admin-gap));
+  }
+  .management .management-navigation {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: thin;
+    align-content: start;
+    overscroll-behavior-y: contain;
+  }
+  .management .management-navigation a { min-height: 44px; }
+
   .management-menu-group p { display: none; }
   .management-navigation a span, .management-create span {
     position: absolute;
@@ -513,6 +527,7 @@ html:has(body.management) { scroll-padding-block-start: 112px; }
   .management-rail { padding: 8px; gap: 4px; }
   .management-rail a { min-height: 36px; padding-block: 4px; }
   .management-navigation { gap: 3px; }
+  .management .management-navigation a { min-height: 36px; }
   .management-menu-group { padding-top: 3px; }
 }
 
