@@ -194,17 +194,48 @@ def students(request):
 
 
 
+class CredentialRenewalForm(forms.Form):
+    validity = forms.DateField(label="Nova data de validade", widget=forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"), input_formats=["%Y-%m-%d"])
+    reason = forms.CharField(label="Referência ou justificação da validação institucional", max_length=500, widget=forms.Textarea(attrs={"rows": 3}))
+    confirmed = forms.BooleanField(label="Confirmo que a Universidade validou a situação académica e a data indicada.")
+
+    def clean_validity(self):
+        value = self.cleaned_data["validity"]
+        if value < timezone.localdate():
+            raise forms.ValidationError("A nova validade não pode ser anterior à data de hoje.")
+        return value
+
+
 @permission("accounts.manage_credential")
 @never_cache
 def credential(request, pk):
     accounts = User.objects.filter(institutional_number__isnull=False)
     account = get_object_or_404(accounts, pk=pk)
     activation_link = None
+    renewal_form = CredentialRenewalForm()
     if request.method == "POST":
         action = request.POST.get("action")
         reason = request.POST.get("reason", "").strip()
         with transaction.atomic():
             account = get_object_or_404(accounts.select_for_update(), pk=pk)
+            if action == "renew":
+                renewal_form = CredentialRenewalForm(request.POST)
+                if not account.is_active or account.state != User.State.ACTIVE or not account.institutional_number:
+                    messages.error(request, "A renovação não activa nem reactiva contas. Confirme primeiro o estado do estudante.")
+                elif renewal_form.is_valid():
+                    expiry = renewal_form.cleaned_data["validity"]
+                    previous = account.credential_until
+                    if previous and expiry <= previous:
+                        renewal_form.add_error("validity", "A nova validade deve ser posterior à validade actual.")
+                    else:
+                        account.credential_until = expiry
+                        account.save(update_fields=["credential_until"])
+                        record(request.user, "credential", "Renovou credenciamento", account.pk,
+                               previous_validity=previous.isoformat() if previous else None,
+                               new_validity=expiry.isoformat(), reason=renewal_form.cleaned_data["reason"])
+                        messages.success(request, "Credenciamento renovado. O estudante pode consultar o catálogo até à data indicada.")
+                        return redirect("credential", pk=pk)
+                return render(request, "credential_rebuilt.html", {"account": account, "renewal_form": renewal_form, "activation_link": None})
             transitions = {"suspend": (User.State.ACTIVE, User.State.SUSPENDED),
                            "resume": (User.State.SUSPENDED, User.State.ACTIVE)}
             if action in transitions and reason and account.is_active and account.state == transitions[action][0]:
@@ -222,7 +253,7 @@ def credential(request, pk):
                 activation_link = request.build_absolute_uri(reverse_lazy("activate", kwargs={"token": token}))
             else:
                 messages.error(request, "Confirme o estado da conta e indique a justificação para confirmar a identidade, suspender ou reactivar.")
-    return render(request, "credential_rebuilt.html", {"account": account, "activation_link": activation_link})
+    return render(request, "credential_rebuilt.html", {"account": account, "activation_link": activation_link, "renewal_form": renewal_form})
 
 
 @permission("accounts.correct_number")
