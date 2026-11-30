@@ -225,3 +225,38 @@ class CatalogueTest(TestCase):
         self.assertEqual(self.client.get(reverse('academic_works', args=[other.pk])).status_code, 403)
         self.assertRedirects(self.client.post(reverse('academic_works', args=[own.pk]), {'works': [self.work.pk]}), reverse('my_academic'))
         self.assertTrue(own.works.filter(pk=self.work.pk).exists())
+
+class ResearchTest(TestCase):
+    def setUp(self):
+        self.student = CatalogueTest.create_student("research1")
+        self.client.force_login(self.student)
+
+    def test_directory_and_external_links(self):
+        response = self.client.get(reverse("research"), {"q": "water quality"})
+        for name in ("Scopus", "Web of Science", "Google Académico", "OpenAlex",
+                     "Cochrane Library", "LILACS", "Embase", "CAPES", "BDTD", "ResearchGate", "PsycInfo", "JSTOR"):
+            self.assertContains(response, name)
+        self.assertContains(response, "https://scholar.google.com/scholar?q=water+quality")
+        self.assertContains(response, "https://bdtd.ibict.br/vufind/Search/Results?lookfor=water+quality")
+
+    @patch("catalog.research.get_json")
+    def test_pubmed_search(self, fetch):
+        from django.core.cache import cache
+        cache.clear()
+        fetch.side_effect = [
+            {"esearchresult": {"idlist": ["1234"]}},
+            {"result": {"1234": {"title": "Example article", "pubdate": "2025", "authors": [{"name": "A Matola"}]}}},
+        ]
+        response = self.client.get(reverse("research"), {"fonte": "pubmed", "q": "water quality"})
+        self.assertContains(response, "Example article")
+        self.assertContains(response, "https://pubmed.ncbi.nlm.nih.gov/1234/")
+
+    @patch("catalog.research.get_json")
+    def test_external_provider_does_not_scrape(self, fetch):
+        response = self.client.get(reverse("research"), {"fonte": "scholar", "q": "water"})
+        self.assertEqual(response.status_code, 200)
+        fetch.assert_not_called()
+
+    def test_requires_authentication(self):
+        self.client.logout()
+        self.assertEqual(self.client.get(reverse("research")).status_code, 302)
