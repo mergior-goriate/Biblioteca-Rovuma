@@ -234,9 +234,10 @@ class ResearchTest(TestCase):
     def test_directory_and_external_links(self):
         response = self.client.get(reverse("research"), {"q": "water quality"})
         for name in ("Scopus", "Web of Science", "Google Académico", "OpenAlex",
-                     "Cochrane Library", "LILACS", "Embase", "CAPES", "BDTD", "ResearchGate", "PsycInfo", "JSTOR", "ROAD", "Latindex", "OpenDOAR", "CORE", "AfricArXiv"):
+                     "Cochrane Library", "LILACS", "Embase", "CAPES", "BDTD", "ResearchGate", "PsycInfo", "JSTOR", "ROAD", "Latindex", "OpenDOAR", "CORE", "AfricArXiv", "Trove", "Informit", "Research Data Australia", "arXiv"):
             self.assertContains(response, name)
         self.assertContains(response, "https://scholar.google.com/scholar?q=water+quality")
+        self.assertContains(response, "https://arxiv.org/search/?query=water+quality")
         self.assertContains(response, "https://bdtd.ibict.br/vufind/Search/Results?lookfor=water+quality")
 
     @patch("catalog.research.get_json")
