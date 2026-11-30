@@ -2,6 +2,7 @@ from django.contrib.auth.models import Group, Permission
 
 ROLES = {
     "bibliotecario": ("catalog.manage_collection", "accounts.manage_credential", "audit.view_event"),
+    "administrador": ("catalog.manage_collection", "accounts.manage_credential", "accounts.correct_number", "audit.view_event"),
     "tecnico": (),
     "correccao": ("accounts.correct_number",),
 }

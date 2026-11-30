@@ -547,3 +547,36 @@ class LibraryTest(TestCase):
         self.assertRedirects(self.editor.get(self.url("management_login")), self.url("management"))
         self.assertRedirects(self.editor.get(self.url("management_login"), {"next": self.url("management_login")}),
                              self.url("management"))
+
+    def test_digital_loan_limits_and_expiration(self):
+        from documents.models import LoanPolicy, DigitalLoan, UsageCount
+        policy = LoanPolicy.objects.create(version=self.version, seats=1, days=7, authorization='Teste autorizado')
+        self.enter()
+        self.assertEqual(self.client.get(self.url('reader', self.version.pk)).status_code, 403)
+        self.assertEqual(self.client.get(self.url('pdf', self.version.pk)).status_code, 403)
+        self.assertRedirects(self.client.post(self.url('loan_borrow', self.version.pk)), self.url('loan_page', self.version.pk))
+        self.assertEqual(self.client.get(self.url('reader', self.version.pk)).status_code, 200)
+        self.assertEqual(UsageCount.objects.get(version=self.version).readers, 1)
+        other = User.objects.create_user(username='other', institutional_number='999', credential_until=timezone.localdate()+timedelta(days=1))
+        second = Client(); second.force_login(other)
+        second.post(self.url('loan_borrow', self.version.pk))
+        self.assertEqual(DigitalLoan.objects.filter(policy=policy).count(), 1)
+        self.assertEqual(second.get(self.url('reader', self.version.pk)).status_code, 403)
+        self.client.post(self.url('loan_return', self.version.pk))
+        self.assertEqual(self.client.get(self.url('reader', self.version.pk)).status_code, 403)
+        second.post(self.url('loan_borrow', self.version.pk))
+        DigitalLoan.objects.filter(reader=other).update(expires=timezone.now()-timedelta(seconds=1))
+        self.assertEqual(second.get(self.url('reader', self.version.pk)).status_code, 403)
+
+    def test_search_text_respects_lending_and_publication(self):
+        from documents.models import SearchText, LoanPolicy
+        SearchText.objects.create(version=self.version, authorization='Teste', indexed=timezone.now(), text='Termo especial de investigação')
+        self.enter()
+        self.assertContains(self.client.get(self.url('catalogue'), {'q': 'Termo especial'}), 'Método científico')
+        LoanPolicy.objects.create(version=self.version, authorization='Teste', seats=1, days=2)
+        self.assertNotContains(self.client.get(self.url('catalogue'), {'q': 'Termo especial'}), 'Método científico')
+
+    def test_index_command_and_permission(self):
+        from documents.models import SearchText
+        call_command('index_document', str(self.version.pk), authorization='Licença para indexação')
+        self.assertTrue(SearchText.objects.get(version=self.version).text)

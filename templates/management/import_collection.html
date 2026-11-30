@@ -3,7 +3,7 @@
 <h1>Importar acervo em lote</h1>
 <section class="panel"><p>Cole o CSV com este cabeçalho. Use ponto e vírgula entre autores. As localizações têm de estar registadas. As obras novas permanecem em rascunho.</p>
 <pre>titulo,idioma,edicao,ano,editora,autores,inventario,localizacao</pre>
-<form method="post">{% csrf_token %}<label for="csv">Conteúdo CSV</label><textarea id="csv" name="csv" rows="12" required>{{ csv }}</textarea>
+<form method="post" enctype="multipart/form-data">{% csrf_token %}<label for="file">Carregar ficheiro CSV (UTF-8)</label><input id="file" type="file" name="file" accept=".csv,text/csv"><label for="csv">Conteúdo CSV</label><textarea id="csv" name="csv" rows="12">{{ csv }}</textarea>
 <button name="action" value="preview">Pré-visualizar</button>
 {% if rows and not errors %}<button name="action" value="confirm">Confirmar importação</button>{% endif %}</form>
 {% for error in errors %}<p role="alert">{{ error }}</p>{% endfor %}

@@ -78,3 +78,76 @@ def return_copy(request, pk):
         item.save(update_fields=['closed'])
         record(request.user, 'collection', 'Terminou consulta local', item.pk)
     return redirect('consultations')
+
+
+from .models import AcademicMembership
+
+
+class MembershipForm(forms.ModelForm):
+    class Meta:
+        model = AcademicMembership
+        fields = ('user', 'unit', 'role')
+        labels = {'user': 'Utilizador', 'unit': 'Unidade académica', 'role': 'Função'}
+
+
+@permission(EDITOR)
+def memberships(request):
+    form = MembershipForm(request.POST or None)
+    if request.method == 'POST' and form.is_valid():
+        entry = form.save()
+        record(request.user, 'credential', 'Atribuiu função académica', entry.pk, role=entry.role, unit=entry.unit_id)
+        return redirect('academic_memberships')
+    return render(request, 'management/memberships.html', {'form': form, 'memberships': AcademicMembership.objects.select_related('unit', 'user')})
+
+
+@permission(EDITOR)
+@require_POST
+def revoke_membership(request, pk):
+    with transaction.atomic():
+        obj = get_object_or_404(AcademicMembership, pk=pk)
+        record(request.user, 'credential', 'Retirou função académica', obj.pk, role=obj.role, unit=obj.unit_id)
+        obj.delete()
+    return redirect('academic_memberships')
+
+
+@require(allowed)
+def my_academic(request):
+    memberships = AcademicMembership.objects.filter(user=request.user).select_related('unit')
+    # Academic memberships grant access to assigned units and their descendants.
+    scope = descendant_scope(memberships.values_list('unit_id', flat=True))
+    editable = descendant_scope(memberships.filter(role__in=['coordinator','head']).values_list('unit_id', flat=True))
+    units = AcademicUnit.objects.filter(pk__in=scope).prefetch_related('works')
+    return render(request, 'my_academic.html', {'memberships': memberships, 'units': units, 'editable': editable})
+
+
+def descendant_scope(ids):
+    scope = set(ids)
+    pending = set(scope)
+    while pending:
+        children = set(AcademicUnit.objects.filter(parent_id__in=pending).values_list('pk', flat=True)) - scope
+        scope.update(children)
+        pending = children
+    return scope
+
+
+class UnitWorksForm(forms.Form):
+    works = forms.ModelMultipleChoiceField(queryset=Work.objects.filter(state=Work.State.PUBLISHED), required=False, label='Obras publicadas')
+
+
+@require(allowed)
+def scoped_works(request, pk):
+    from django.core.exceptions import PermissionDenied
+    roots = AcademicMembership.objects.filter(user=request.user, role__in=['coordinator', 'head']).values_list('unit_id', flat=True)
+    if pk not in descendant_scope(roots):
+        raise PermissionDenied
+    unit = get_object_or_404(AcademicUnit, pk=pk)
+    form = UnitWorksForm(request.POST or None, initial={'works': unit.works.filter(state=Work.State.PUBLISHED)})
+    if request.method == 'POST' and form.is_valid():
+        with transaction.atomic():
+            locked = AcademicUnit.objects.select_for_update().get(pk=pk)
+            # Preserve existing unpublished associations invisible to this role.
+            locked.works.remove(*locked.works.filter(state=Work.State.PUBLISHED).exclude(pk__in=form.cleaned_data['works'].values_list('pk', flat=True)))
+            locked.works.add(*form.cleaned_data['works'])
+            record(request.user, 'collection', 'Actualizou obras de unidade académica', pk)
+        return redirect('my_academic')
+    return render(request, 'academic_works.html', {'form': form, 'unit': unit})

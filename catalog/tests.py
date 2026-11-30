@@ -186,3 +186,42 @@ class CatalogueTest(TestCase):
         response = self.client.get(reverse('work_bibliography', args=[self.work.pk, self.edition.pk, 'apa']))
         self.assertContains(response, 'Ecologia & conservação. (2025). UniRovuma.')
         self.assertIn('.txt', response['Content-Disposition'])
+
+    def test_scoped_academic_membership(self):
+        from .models import AcademicUnit, AcademicMembership
+        one = AcademicUnit.objects.create(name='Departamento A', level='department')
+        other = AcademicUnit.objects.create(name='Departamento B', level='department')
+        child = AcademicUnit.objects.create(name='Curso A', level='degree', parent=one)
+        child.works.add(self.work)
+        AcademicMembership.objects.create(user=self.student, unit=one, role='coordinator')
+        self.client.force_login(self.student)
+        response = self.client.get(reverse('my_academic'))
+        self.assertContains(response, 'Curso A')
+        self.assertNotContains(response, 'Departamento B')
+        self.assertEqual(self.client.get(reverse('academic_memberships')).status_code, 403)
+
+    def test_apa_article_and_structured_author(self):
+        self.work.kind = Work.Kind.ARTICLE; self.work.save()
+        self.work.authors.add(Author.objects.create(name='Ana Matola', apa_name='Matola, A.'))
+        self.edition.journal = 'Revista de teste'; self.edition.volume = '4'; self.edition.issue = '2'; self.edition.pages = '10–12'; self.edition.save()
+        self.client.force_login(self.student)
+        response = self.client.get(reverse('work_bibliography', args=[self.work.pk, self.edition.pk, 'apa']))
+        self.assertContains(response, 'Matola, A. (2025). Ecologia & conservação. Revista de teste, 4(2), 10–12.')
+
+    def test_export_metadata_only_editor_and_published(self):
+        Work.objects.create(title='Não publicada', language='Português')
+        self.client.force_login(self.student)
+        self.assertEqual(self.client.get(reverse('export_metadata')).status_code, 403)
+        self.client.force_login(self.editor)
+        response = self.client.get(reverse('export_metadata'))
+        self.assertEqual(response.json()['records'][0]['dc:title'], self.work.title)
+
+    def test_coordinator_can_only_manage_assigned_units(self):
+        from .models import AcademicUnit, AcademicMembership
+        own = AcademicUnit.objects.create(name='Curso atribuído', level='degree')
+        other = AcademicUnit.objects.create(name='Curso alheio', level='degree')
+        AcademicMembership.objects.create(user=self.student, unit=own, role='coordinator')
+        self.client.force_login(self.student)
+        self.assertEqual(self.client.get(reverse('academic_works', args=[other.pk])).status_code, 403)
+        self.assertRedirects(self.client.post(reverse('academic_works', args=[own.pk]), {'works': [self.work.pk]}), reverse('my_academic'))
+        self.assertTrue(own.works.filter(pk=self.work.pk).exists())

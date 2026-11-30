@@ -18,6 +18,8 @@
       <li><a href="{% url 'collection' %}?estado=published"><span>Obras publicadas</span><strong>{{ works.published }}</strong></a></li>
       <li><a href="{% url 'collection' %}?estado=draft"><span>Rascunhos</span><strong>{{ works.draft }}</strong></a></li>
       <li><a href="{% url 'inventory' %}?estado=local"><span>Exemplares para consulta local</span><strong>{{ local_copies }}</strong></a></li>
+      <li><span>Aberturas do leitor (30 dias)</span><strong>{{ usage.reads }}</strong></li>
+      <li><span>Pedidos de descarregamento autorizados (30 dias)</span><strong>{{ usage.downloads }}</strong></li>
       <li><a href="{% url 'consultations' %}"><span>Consultas locais em curso</span><strong>{{ open_consultations }}</strong></a></li>
       <li><a href="{% url 'academic_manage' %}"><span>Unidades académicas</span><strong>{{ academic_units }}</strong></a></li>
     </ul>

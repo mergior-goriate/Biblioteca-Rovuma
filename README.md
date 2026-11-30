@@ -133,3 +133,13 @@ Na verificação de 17 de Novembro de 2026, o projecto tinha um ambiente `teste`
 - Painel: números de consultas locais em curso e unidades académicas.
 
 A migração `catalog.0007` cria as novas tabelas. Não altera a configuração do Railway, Neon ou o estado dos exemplares existentes.
+
+### Segunda fase
+
+- Funções académicas por unidade: estudante/docente consultam as suas unidades; coordenador/chefe de departamento podem associar obras publicadas na sua unidade e descendentes. O bibliotecário gere a estrutura e atribui funções. O grupo `administrador` agrega as permissões administrativas existentes, sem conceder superutilizador automaticamente.
+- Empréstimo digital opcional: o bibliotecário indica autorização de empréstimo, lugares simultâneos e prazo (1–90 dias) por versão publicada em modo só leitura. Documentos sem política continuam a seguir as regras anteriores. A devolução/expiração impede novas requisições HTTP de leitura; não é DRM e não revoga bytes anteriormente entregues ao navegador.
+- APA: nomes bibliográficos explícitos, metadados de edição, publicação em revista, trabalhos académicos e DOI/URL. Exportação em texto simples, sem itálico; validar dados incompletos antes de citar.
+- Pesquisa textual por autorização: `python manage.py index_document UUID --authorization 'referência de autorização'` indexa o texto local do PDF. A opção `--ocr` usa Tesseract com português e inglês e Poppler instalados, em documentos de até 50 páginas; não altera o contentor Railway actual. A pesquisa não revela resultados de texto sob empréstimo restrito nem de versões não publicadas. OCR necessita de ensaio no servidor destinado ao processamento.
+- Indicadores agregados: aberturas do leitor e pedidos de descarregamento autorizados nos últimos 30 dias (não são contagens de pessoas únicas nem confirmação de transferência completa).
+- Exportação de metadados publicados em JSON com campos alinhados com Dublin Core, sem ficheiros ou dados de contas. O envio a repositório externo e autenticação institucional continuam dependentes dos parâmetros oficiais e autorização da Universidade: URL do serviço, protocolo, credenciais, mapeamento de atributos, política de acesso/embargo e ambiente de ensaio.
+- Importação CSV aceita ficheiro ou texto, exige confirmação da pré-visualização e revalida duplicados. Migrações novas em `catalog` e `documents`. Não modificar Railway nem Neon antes de validar migrações, backups e testes de PostgreSQL.

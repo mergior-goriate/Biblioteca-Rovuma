@@ -1,0 +1,1 @@
+{% extends 'management/base.html' %}{% block content %}<h1>Política de empréstimo digital</h1><p>{{ version.document.edition.work }}. Exclusivo para uma versão autorizada em modo só leitura. Declare a autorização antes de activar.</p><form method="post">{% csrf_token %}{{ form.as_p }}<button>Guardar política</button></form>{% endblock %}

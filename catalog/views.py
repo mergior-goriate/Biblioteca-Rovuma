@@ -12,12 +12,13 @@ from django.core.paginator import Paginator
 from django.db.models import Q, Exists, OuterRef, Prefetch
 from django.http import FileResponse, Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST, require_safe
 
 from accounts.access import EDITOR, can_manage, has, permission, require, student
 from audit.models import record
-from documents.models import Version
+from documents.models import Version, SearchText
 from reading.models import Bookmark, Progress, SavedWork
 from .availability import has_consultable_format, unpublish_if_unavailable
 from .bibliography import as_apa, as_bibtex, as_ris
@@ -48,7 +49,7 @@ def with_formats(works):
 def available_readings(model, user):
     return model.objects.filter(user=user, version__state=Version.State.PUBLISHED,
         version__document__edition__work__state=Work.State.PUBLISHED
-    ).select_related("version__document__edition__work")
+    ).filter(Q(version__loan_policy__isnull=True) | Q(version__loan_policy__loans__reader=user, version__loan_policy__loans__returned__isnull=True, version__loan_policy__loans__expires__gt=timezone.now())).distinct().select_related("version__document__edition__work")
 
 
 @require(lambda user: user.is_authenticated)
@@ -87,7 +88,10 @@ def catalogue(request):
         selected_collection = get_object_or_404(collections, pk=selected_id)
         qs = qs.filter(collections=selected_collection)
     if q:
-        qs = qs.filter(Q(title__icontains=q) | Q(subtitle__icontains=q) | Q(authors__name__icontains=q) |
+        # A indexação é opcional e só pesquisa texto de versões publicadas sem empréstimo restrito.
+        indexed = SearchText.objects.filter(indexed__isnull=False, version__state=Version.State.PUBLISHED,
+            version__loan_policy__isnull=True, text__icontains=q).exclude(authorization='').values('version__document__edition__work_id')
+        qs = qs.filter(Q(pk__in=indexed) | Q(title__icontains=q) | Q(subtitle__icontains=q) | Q(authors__name__icontains=q) |
                        Q(subjects__name__icontains=q) | Q(keywords__icontains=q) |
                        Q(editions__identifiers__value__icontains=q))
     if kind: qs = qs.filter(kind=kind)
@@ -365,11 +369,11 @@ def edit_collection(request, pk=None):
 @permission(EDITOR)
 def edit_related(request, kind, parent=None, pk=None):
     definitions = {
-        "edicao": (Edition, ("label", "publisher", "year"), "work", Work),
+        "edicao": (Edition, ("label", "publisher", "year", "journal", "volume", "issue", "pages", "thesis_type", "institution", "source_url", "edition_number"), "work", Work),
         "identificador": (Identifier, ("scheme", "value"), "edition", Edition),
         "exemplar": (Copy, ("inventory", "location", "state", "condition"), "edition", Edition),
         "localizacao": (Location, ("name", "unit", "room", "shelf", "level", "description"), None, None),
-        "autor": (Author, ("name",), None, None),
+        "autor": (Author, ("name", "apa_name"), None, None),
         "assunto": (Subject, ("name",), None, None),
     }
     if kind not in definitions:
@@ -407,14 +411,28 @@ def edit_related(request, kind, parent=None, pk=None):
 @never_cache
 def import_collection(request):
     from .importing import preview, import_rows
+    from hashlib import sha256
     rows, errors, content = [], [], ''
     if request.method == 'POST':
         content = request.POST.get('csv', '')
-        if len(content) > 250000:
+        uploaded = request.FILES.get('file') if request.POST.get('action') != 'confirm' else None
+        if uploaded:
+            try:
+                content = uploaded.read(250001).decode('utf-8-sig')
+            except UnicodeDecodeError:
+                return render(request, 'management/import_collection.html', {'errors': ['Use um CSV em UTF-8.']})
+        content = content.replace('\r\n', '\n').replace('\r', '\n')
+        if len(content.encode('utf-8')) > 250000:
             errors = ['O CSV excede o tamanho permitido.']
         else:
             rows, errors = preview(content)
+            digest = sha256(content.encode('utf-8')).hexdigest()
+            if request.POST.get('action') == 'preview' and rows and not errors:
+                request.session['collection_preview'] = digest
             if request.POST.get('action') == 'confirm' and rows and not errors:
+                if request.session.pop('collection_preview', None) != digest:
+                    errors.append('O CSV mudou ou não foi pré-visualizado. Pré-visualize novamente.')
+                    return render(request, 'management/import_collection.html', {'rows': rows, 'errors': errors, 'csv': content})
                 try:
                     import_rows(rows, request.user)
                 except (IntegrityError, Location.DoesNotExist, Work.MultipleObjectsReturned, Edition.MultipleObjectsReturned):
@@ -423,3 +441,21 @@ def import_collection(request):
                     messages.success(request, f'{len(rows)} exemplares importados em obras em rascunho.')
                     return redirect('collection')
     return render(request, 'management/import_collection.html', {'rows': rows, 'errors': errors, 'csv': content})
+
+
+@permission(EDITOR)
+@require_safe
+@never_cache
+def export_metadata(request):
+    """Exportação local de metadados publicados; não publica externamente ficheiros ou utilizadores."""
+    from django.http import JsonResponse
+    records = []
+    for edition in Edition.objects.filter(work__state=Work.State.PUBLISHED).select_related('work').prefetch_related('work__authors', 'work__subjects', 'identifiers'):
+        work = edition.work
+        records.append({'dc:title': work.title, 'dc:creator': [a.name for a in work.authors.all()],
+                        'dc:subject': [s.name for s in work.subjects.all()], 'dc:language': work.language,
+                        'dc:type': work.kind, 'dc:publisher': edition.publisher, 'dc:date': str(edition.year or ''),
+                        'dc:identifier': [{'scheme': i.scheme, 'value': i.value} for i in edition.identifiers.all()]})
+    response = JsonResponse({'format': 'Dublin Core aligned JSON', 'records': records}, json_dumps_params={'ensure_ascii': False})
+    response['Content-Disposition'] = 'attachment; filename="rovuma-metadados.json"'
+    return response

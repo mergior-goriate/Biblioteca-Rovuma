@@ -1,5 +1,5 @@
 from django.core.paginator import Paginator
-from django.db.models import Count, Q
+from django.db.models import Count, Q, Sum
 from django.shortcuts import render
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
@@ -8,7 +8,7 @@ from accounts.access import EDITOR, can_manage, has, permission, require
 from accounts.models import User
 from audit.views import visible_events
 from catalog.models import Copy, Work, LocalConsultation, AcademicUnit
-from documents.models import Job, Version
+from documents.models import Job, Version, UsageCount
 
 
 DOCUMENT_FILTERS = {
@@ -27,6 +27,8 @@ def dashboard(request):
             published=Count("pk", filter=Q(state=Work.State.PUBLISHED)),
             draft=Count("pk", filter=Q(state=Work.State.DRAFT)),
         )
+        from datetime import timedelta
+        context["usage"] = UsageCount.objects.filter(day__gte=timezone.localdate()-timedelta(days=29)).aggregate(reads=Sum("readers", default=0), downloads=Sum("downloads", default=0))
         context["open_consultations"] = LocalConsultation.objects.filter(closed__isnull=True).count()
         context["academic_units"] = AcademicUnit.objects.count()
         context["local_copies"] = Copy.objects.filter(state=Copy.State.LOCAL).count()
