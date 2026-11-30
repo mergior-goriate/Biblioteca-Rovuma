@@ -1,7 +1,18 @@
 {% extends "portal_base.html" %}
 {% block content %}
 <section class="panel">
-  <h1>Acesso ao catálogo</h1>
-  <p>O acesso depende de credenciamento válido. Contacte a biblioteca se a sua situação foi actualizada pela universidade.</p>
+  <h1>Acesso ao catálogo indisponível</h1>
+  <p>A sessão foi iniciada, mas a conta não tem credenciamento válido para consultar o acervo.</p>
+  {% if not user.institutional_number %}
+    <p>Não existe um número de estudante associado à conta.</p>
+  {% elif not user.credential_until %}
+    <p>A validade do credenciamento ainda não foi definida.</p>
+  {% else %}
+    <p>O credenciamento terminou em {{ user.credential_until|date:"d/m/Y" }}.</p>
+  {% endif %}
+  <h2>Como recuperar o acesso</h2>
+  <p>Contacte a Biblioteca Rovuma com o seu número de estudante. O bibliotecário deve confirmar a sua situação junto da Universidade e actualizar a data de validade. Não precisa de criar outra conta.</p>
+  {% if nav_credential %}<p><a class="primary" href="{% url 'students' %}">Gerir credenciamento de estudantes</a></p>{% endif %}
+  <p><a href="{% url 'portal' %}">Verificar novamente o acesso</a></p>
 </section>
 {% endblock %}
