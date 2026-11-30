@@ -249,13 +249,18 @@ with sync_playwright() as playwright:
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         if not mobile:
             page.set_viewport_size({"width": 1280, "height": 550})
+            # The expanded administrative menu must remain accessible in a short viewport.
+            assert navigation.evaluate("menu => menu.scrollHeight > menu.clientHeight")
+            links = navigation.get_by_role("link")
+            assert links.count() >= 13
+            for link in links.all():
+                expect(link.locator("svg")).to_have_count(1)
+                link.focus()
+                expect(link).to_be_focused()
+                expect(link).to_be_in_viewport(ratio=1)
             expect(navigation.get_by_role("link", name="Alterar palavra-passe")).to_be_in_viewport(ratio=1)
-            assert navigation.evaluate("menu => menu.scrollHeight === menu.clientHeight")
-            assert navigation.locator("a svg").evaluate_all(
-                "icons => icons.length === 9 && icons.every(icon => {"
-                "const box = icon.getBoundingClientRect(); return box.height > 0 && box.top >= 0 && box.bottom <= innerHeight;"
-                "})"
-            )
+            navigation.get_by_role("link", name="Visão geral").focus()
+            expect(navigation.get_by_role("link", name="Visão geral")).to_be_in_viewport(ratio=1)
             page.set_viewport_size({"width": width, "height": height})
         if mobile:
             menu.click()
