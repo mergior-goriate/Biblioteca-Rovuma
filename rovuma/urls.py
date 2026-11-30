@@ -4,7 +4,7 @@ from django.urls import path, re_path, reverse_lazy
 
 from accounts import views as account
 from audit.views import events
-from catalog import views as catalog, academic
+from catalog import views as catalog, academic, research
 from documents import views as document, loans
 from reading import views as reading
 from management import views as management
@@ -40,6 +40,7 @@ urlpatterns = [
     path("admin/academica/<int:pk>/", academic.units, name="academic_edit"),
     path("admin/consultas/", academic.consultations, name="consultations"),
     path("admin/consultas/<int:pk>/devolver/", academic.return_copy, name="return_copy"),
+    path("bases-de-dados/", research.research, name="research"),
     path("catalogo/", catalog.catalogue, name="catalogue"),
     path("obra/<int:pk>/", catalog.detail, name="work"),
     path("obra/<int:pk>/capa/", catalog.cover, name="cover"),
