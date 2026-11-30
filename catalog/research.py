@@ -57,6 +57,19 @@ SOURCES = [
     ('paho', 'IRIS OPAS', 'Saúde e biomedicina', 'Repositório institucional da Organização Pan-Americana da Saúde.', 'https://iris.paho.org/', 'Ligação externa'),
     ('bvsms', 'Biblioteca Virtual em Saúde do Ministério da Saúde (Brasil)', 'Saúde e biomedicina', 'Publicações técnicas e institucionais em saúde.', 'https://bvsms.saude.gov.br/', 'Ligação externa'),
 
+    ('road', 'ROAD – Directory of Open Access Scholarly Resources', 'Directórios científicos', 'Registos ISSN de revistas, séries, actas, repositórios e blogs académicos de acesso aberto.', 'https://road.issn.org/', 'Ligação externa'),
+    ('issn', 'Portal ISSN', 'Directórios científicos', 'Identificação bibliográfica de publicações em série; parte dos registos tem acesso restrito.', 'https://portal.issn.org/', 'Acesso variável'),
+    ('latindex', 'Latindex', 'Directórios científicos', 'Directório e catálogo de revistas científicas ibero-americanas, com pesquisa de artigos.', 'https://www.latindex.org/latindex/', 'Ligação externa'),
+    ('opendoar', 'OpenDOAR', 'Directórios científicos', 'Directório internacional de repositórios de acesso aberto.', 'https://opendoar.ac.uk/', 'Ligação externa'),
+    ('openaire', 'OpenAIRE Explore', 'Repositórios', 'Pesquisa de publicações, dados, software e outros produtos científicos.', 'https://explore.openaire.eu/', 'Ligação externa'),
+    ('core', 'CORE', 'Repositórios', 'Agregador de literatura científica de repositórios e revistas de acesso aberto.', 'https://core.ac.uk/', 'Ligação externa'),
+    ('base', 'BASE (Bielefeld Academic Search Engine)', 'Repositórios', 'Motor de pesquisa de recursos académicos e repositórios.', 'https://www.base-search.net/', 'Ligação externa'),
+    ('lareferencia', 'LA Referencia', 'Repositórios', 'Rede de repositórios científicos da América Latina e Espanha.', 'https://www.lareferencia.info/', 'Ligação externa'),
+    ('africarxiv', 'AfricArXiv', 'África', 'Repositório de produção científica africana; depósito não equivale a revisão por pares.', 'https://repository.africarxiv.org/', 'Ligação externa'),
+    ('worldcat', 'WorldCat', 'Livros e catálogos', 'Catálogo colectivo internacional de bibliotecas.', 'https://search.worldcat.org/', 'Ligação externa'),
+    ('repec', 'RePEc', 'Economia', 'Literatura de economia, incluindo artigos e documentos de trabalho.', 'https://repec.org/', 'Ligação externa'),
+    ('oapen', 'OAPEN Library', 'Livros', 'Livros académicos de acesso aberto.', 'https://library.oapen.org/', 'Ligação externa'),
+
 ]
 API_SOURCES = {key for key, _, _, _, _, mode in SOURCES if mode == 'API'}
 
