@@ -1,0 +1,1 @@
+{% extends 'portal_base.html' %}{% block content %}<h1>{{ unit }} — obras de apoio</h1><section class="panel"><form method="post">{% csrf_token %}{{ form.as_p }}<button>Guardar associações</button></form></section>{% endblock %}

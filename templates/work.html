@@ -21,7 +21,7 @@
 </article>
 <div class="two-col section">
 <section class="panel"><h2>Leitura digital</h2>
-{% for version in versions %}<div class="row"><div><strong>{{ version.document.edition.label }}</strong><div class="small muted">{{ version.get_access_mode_display }} · {{ version.pages }} páginas</div></div><a class="primary" href="{% url 'reader' version.pk %}">Ler</a></div>{% empty %}<p class="muted">Sem versão digital publicada.</p>{% endfor %}</section>
+{% for version in versions %}<div class="row"><div><strong>{{ version.document.edition.label }}</strong><div class="small muted">{{ version.get_access_mode_display }} · {{ version.pages }} páginas</div></div>{% if version.loan_policy and nav_student %}<a class="primary" href="{% url 'loan_page' version.pk %}">Empréstimo</a>{% else %}<a class="primary" href="{% url 'reader' version.pk %}">Ler</a>{% endif %}{% if nav_editor and version.access_mode == 'read' %}<a href="{% url 'loan_configure' version.pk %}">Configurar empréstimo</a>{% endif %}</div>{% empty %}<p class="muted">Sem versão digital publicada.</p>{% endfor %}</section>
 <section class="panel"><h2>Exemplares físicos</h2><p>Consulta local na biblioteca</p>
 {% if copies %}<p><strong>{{ copies|length }}</strong> exemplar{{ copies|length|pluralize:" catalogado,es catalogados" }} para consulta local.</p>{% endif %}
 {% for copy in copies %}<div class="record"><strong>{{ copy.get_state_display }}</strong><p>{{ copy.location }}</p>{% if copy.location.placement %}<p>{{ copy.location.placement }}</p>{% endif %}{% if copy.location.description %}<p>{{ copy.location.description }}</p>{% endif %}<small>{{ copy.edition.label }} · {{ copy.inventory }}</small></div>{% empty %}<p class="muted">Sem exemplares catalogados para consulta local.</p>{% endfor %}<p class="small muted">O acervo físico continua em actualização.</p></section></div>
@@ -32,6 +32,7 @@
     <strong>{{ edition.label }}</strong> {{ edition.publisher }} {{ edition.year|default_if_none:"" }}
     {% for identifier in edition.identifiers.all %}<div>{{ identifier.scheme }} <span class="break">{{ identifier.value }}</span></div>{% endfor %}
     <div class="actions">
+      <a href="{% url 'work_bibliography' work.pk edition.pk 'apa' %}" class="secondary">Referência APA (preliminar)</a>
       <a href="{% url 'work_bibliography' work.pk edition.pk 'ris' %}" class="secondary" aria-label="Descarregar RIS para {{ edition.label }}">Descarregar RIS</a>
       <a href="{% url 'work_bibliography' work.pk edition.pk 'bib' %}" class="secondary" aria-label="Descarregar BibTeX para {{ edition.label }}">Descarregar BibTeX</a>
     </div>

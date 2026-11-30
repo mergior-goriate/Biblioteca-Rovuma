@@ -136,7 +136,11 @@ def version_for(user, pk):
         versions = versions.filter(state=Version.State.PUBLISHED, document__edition__work__state=Work.State.PUBLISHED)
     else:
         raise PermissionDenied
-    return get_object_or_404(versions, pk=pk)
+    version = get_object_or_404(versions, pk=pk)
+    if not has(user, EDITOR):
+        from .loans import enforce_loan
+        enforce_loan(user, version)
+    return version
 
 
 def read_permission(user):
@@ -199,6 +203,9 @@ def download(request, pk):
     path = original_file(version)
     if not path.is_file():
         raise Http404
+    if student(request.user) and request.method == "GET":
+        from .metrics import count_access
+        count_access(version, "downloads")
     response = FileResponse(path.open("rb"), as_attachment=True, filename=version.original_name,
                             content_type="application/octet-stream")
     response["Cache-Control"] = "private, no-store"

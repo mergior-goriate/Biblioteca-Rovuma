@@ -143,3 +143,121 @@ class CatalogueTest(TestCase):
         self.work.refresh_from_db()
         self.assertEqual(self.work.state, Work.State.DRAFT)
         self.assertEqual(self.work.title, "Ecologia marinha")
+
+    def test_import_preview_duplicates_and_permissions(self):
+        url = reverse('import_collection')
+        content = 'titulo,idioma,edicao,ano,editora,autores,inventario,localizacao\nBotânica,Português,1,2025,Editora,Ana Matola,R-43,Sala de leitura\n'
+        self.client.force_login(self.student)
+        self.assertEqual(self.client.post(url, {'csv': content, 'action': 'confirm'}).status_code, 403)
+        self.client.force_login(self.editor)
+        self.assertContains(self.client.post(url, {'csv': content, 'action': 'preview'}), 'Botânica')
+        self.assertFalse(Copy.objects.filter(inventory='R-43').exists())
+        self.assertRedirects(self.client.post(url, {'csv': content, 'action': 'confirm'}), reverse('collection'))
+        self.assertEqual(Copy.objects.get(inventory='R-43').edition.work.state, Work.State.DRAFT)
+        self.assertContains(self.client.post(url, {'csv': content, 'action': 'confirm'}), 'duplicado')
+
+    def test_local_consultation_and_return(self):
+        from .models import LocalConsultation
+        self.client.force_login(self.editor)
+        url = reverse('consultations')
+        payload = {'inventory': self.copy.inventory, 'number': self.student.institutional_number}
+        self.assertRedirects(self.client.post(url, payload), url)
+        self.assertContains(self.client.post(url, payload), 'já em consulta')
+        entry = LocalConsultation.objects.get()
+        self.assertRedirects(self.client.post(reverse('return_copy', args=[entry.pk])), url)
+        entry.refresh_from_db()
+        self.assertIsNotNone(entry.closed)
+        self.assertRedirects(self.client.post(url, payload), url)
+
+    def test_academic_visibility(self):
+        from .models import AcademicUnit
+        unit = AcademicUnit.objects.create(name='Biologia', level=AcademicUnit.Level.DEGREE)
+        unit.works.add(self.work, Work.objects.create(title='Obra reservada', language='Português'))
+        self.client.force_login(self.student)
+        response = self.client.get(reverse('academic_portal'))
+        self.assertContains(response, "Ecologia &amp; conservação")
+        self.assertNotContains(response, 'Obra reservada')
+        self.assertEqual(self.client.get(reverse('academic_manage')).status_code, 403)
+        self.client.force_login(self.editor)
+        self.assertContains(self.client.post(reverse('academic_edit', args=[unit.pk]), {'name': 'Biologia', 'level': 'degree', 'parent': unit.pk}), 'Hierarquia circular')
+
+    def test_apa_export(self):
+        self.client.force_login(self.student)
+        response = self.client.get(reverse('work_bibliography', args=[self.work.pk, self.edition.pk, 'apa']))
+        self.assertContains(response, 'Ecologia & conservação. (2025). UniRovuma.')
+        self.assertIn('.txt', response['Content-Disposition'])
+
+    def test_scoped_academic_membership(self):
+        from .models import AcademicUnit, AcademicMembership
+        one = AcademicUnit.objects.create(name='Departamento A', level='department')
+        other = AcademicUnit.objects.create(name='Departamento B', level='department')
+        child = AcademicUnit.objects.create(name='Curso A', level='degree', parent=one)
+        child.works.add(self.work)
+        AcademicMembership.objects.create(user=self.student, unit=one, role='coordinator')
+        self.client.force_login(self.student)
+        response = self.client.get(reverse('my_academic'))
+        self.assertContains(response, 'Curso A')
+        self.assertNotContains(response, 'Departamento B')
+        self.assertEqual(self.client.get(reverse('academic_memberships')).status_code, 403)
+
+    def test_apa_article_and_structured_author(self):
+        self.work.kind = Work.Kind.ARTICLE; self.work.save()
+        self.work.authors.add(Author.objects.create(name='Ana Matola', apa_name='Matola, A.'))
+        self.edition.journal = 'Revista de teste'; self.edition.volume = '4'; self.edition.issue = '2'; self.edition.pages = '10–12'; self.edition.save()
+        self.client.force_login(self.student)
+        response = self.client.get(reverse('work_bibliography', args=[self.work.pk, self.edition.pk, 'apa']))
+        self.assertContains(response, 'Matola, A. (2025). Ecologia & conservação. Revista de teste, 4(2), 10–12.')
+
+    def test_export_metadata_only_editor_and_published(self):
+        Work.objects.create(title='Não publicada', language='Português')
+        self.client.force_login(self.student)
+        self.assertEqual(self.client.get(reverse('export_metadata')).status_code, 403)
+        self.client.force_login(self.editor)
+        response = self.client.get(reverse('export_metadata'))
+        self.assertEqual(response.json()['records'][0]['dc:title'], self.work.title)
+
+    def test_coordinator_can_only_manage_assigned_units(self):
+        from .models import AcademicUnit, AcademicMembership
+        own = AcademicUnit.objects.create(name='Curso atribuído', level='degree')
+        other = AcademicUnit.objects.create(name='Curso alheio', level='degree')
+        AcademicMembership.objects.create(user=self.student, unit=own, role='coordinator')
+        self.client.force_login(self.student)
+        self.assertEqual(self.client.get(reverse('academic_works', args=[other.pk])).status_code, 403)
+        self.assertRedirects(self.client.post(reverse('academic_works', args=[own.pk]), {'works': [self.work.pk]}), reverse('my_academic'))
+        self.assertTrue(own.works.filter(pk=self.work.pk).exists())
+
+class ResearchTest(TestCase):
+    def setUp(self):
+        self.student = CatalogueTest.create_student("research1")
+        self.client.force_login(self.student)
+
+    def test_directory_and_external_links(self):
+        response = self.client.get(reverse("research"), {"q": "water quality"})
+        for name in ("Scopus", "Web of Science", "Google Académico", "OpenAlex",
+                     "Cochrane Library", "LILACS", "Embase", "CAPES", "BDTD", "ResearchGate", "PsycInfo", "JSTOR", "ROAD", "Latindex", "OpenDOAR", "CORE", "AfricArXiv", "Trove", "Informit", "Research Data Australia", "arXiv"):
+            self.assertContains(response, name)
+        self.assertContains(response, "https://scholar.google.com/scholar?q=water+quality")
+        self.assertContains(response, "https://arxiv.org/search/?query=water+quality")
+        self.assertContains(response, "https://bdtd.ibict.br/vufind/Search/Results?lookfor=water+quality")
+
+    @patch("catalog.research.get_json")
+    def test_pubmed_search(self, fetch):
+        from django.core.cache import cache
+        cache.clear()
+        fetch.side_effect = [
+            {"esearchresult": {"idlist": ["1234"]}},
+            {"result": {"1234": {"title": "Example article", "pubdate": "2025", "authors": [{"name": "A Matola"}]}}},
+        ]
+        response = self.client.get(reverse("research"), {"fonte": "pubmed", "q": "water quality"})
+        self.assertContains(response, "Example article")
+        self.assertContains(response, "https://pubmed.ncbi.nlm.nih.gov/1234/")
+
+    @patch("catalog.research.get_json")
+    def test_external_provider_does_not_scrape(self, fetch):
+        response = self.client.get(reverse("research"), {"fonte": "scholar", "q": "water"})
+        self.assertEqual(response.status_code, 200)
+        fetch.assert_not_called()
+
+    def test_requires_authentication(self):
+        self.client.logout()
+        self.assertEqual(self.client.get(reverse("research")).status_code, 302)

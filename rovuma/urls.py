@@ -4,8 +4,8 @@ from django.urls import path, re_path, reverse_lazy
 
 from accounts import views as account
 from audit.views import events
-from catalog import views as catalog
-from documents import views as document
+from catalog import views as catalog, academic, research
+from documents import views as document, loans
 from reading import views as reading
 from management import views as management
 
@@ -31,12 +31,26 @@ urlpatterns = [
     path("conta/senha/", account.LocalChange.as_view(), name="password_change"),
     path("conta/senha/guardada/", auth.PasswordChangeDoneView.as_view(), name="password_change_done"),
     path("perfil/", account.profile, name="profile"),
+    path("academica/", academic.academic_portal, name="academic_portal"),
+    path("academica/unidade/<int:pk>/obras/", academic.scoped_works, name="academic_works"),
+    path("academica/minha/", academic.my_academic, name="my_academic"),
+    path("admin/academica/funcoes/", academic.memberships, name="academic_memberships"),
+    path("admin/academica/funcoes/<int:pk>/retirar/", academic.revoke_membership, name="academic_revoke"),
+    path("admin/academica/", academic.units, name="academic_manage"),
+    path("admin/academica/<int:pk>/", academic.units, name="academic_edit"),
+    path("admin/consultas/", academic.consultations, name="consultations"),
+    path("admin/consultas/<int:pk>/devolver/", academic.return_copy, name="return_copy"),
+    path("bases-de-dados/", research.research, name="research"),
     path("catalogo/", catalog.catalogue, name="catalogue"),
     path("obra/<int:pk>/", catalog.detail, name="work"),
     path("obra/<int:pk>/capa/", catalog.cover, name="cover"),
     path("obra/<int:pk>/edicao/<int:edition_pk>/exportar/<slug:format>/", catalog.export_bibliography, name="work_bibliography"),
     path("obra/<int:pk>/guardar/", catalog.save_work, name="save_work"),
     path("leituras/", catalog.library, name="library"),
+    path("emprestimo/<uuid:pk>/", loans.loan_page, name="loan_page"),
+    path("emprestimo/<uuid:pk>/requisitar/", loans.borrow, name="loan_borrow"),
+    path("emprestimo/<uuid:pk>/devolver/", loans.give_back, name="loan_return"),
+    path("admin/emprestimo/<uuid:pk>/", loans.configure, name="loan_configure"),
     path("ler/<uuid:pk>/", reading.reader, name="reader"),
     path("ler/<uuid:pk>/progresso/", reading.update, name="reading_update"),
     path("documento/<uuid:pk>/pdf/", document.pdf, name="pdf"),
@@ -47,6 +61,8 @@ urlpatterns = [
     path("admin/", management.dashboard, name="management"),
     path("admin/documentos/", management.document_queue, name="document_queue"),
     path("admin/obras/", catalog.collection, name="collection"),
+    path("admin/obras/metadados/", catalog.export_metadata, name="export_metadata"),
+    path("admin/obras/importar/", catalog.import_collection, name="import_collection"),
     path("admin/obras/nova/", catalog.edit_work, name="new_work"),
     path("admin/obras/nova/digital/", catalog.edit_work, {"upload_document": True}, name="new_digital_work"),
     path("admin/obras/<int:pk>/", catalog.manage_work, name="manage_work"),

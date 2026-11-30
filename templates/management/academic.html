@@ -1,0 +1,3 @@
+{% extends 'management/base.html' %}{% block content %}
+<h1>Estrutura académica</h1><p><a href="{% url 'academic_memberships' %}">Gerir funções académicas</a></p><section class="panel"><form method="post">{% csrf_token %}{{ form.as_p }}<button>Guardar unidade</button></form></section>
+<section class="panel"><h2>Unidades registadas</h2>{% for unit in units %}<p><a href="{% url 'academic_edit' unit.pk %}">{{ unit }}</a>{% if unit.parent %} · {{ unit.parent }}{% endif %}</p>{% empty %}<p>Nenhuma unidade registada.</p>{% endfor %}</section>{% endblock %}

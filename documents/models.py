@@ -71,3 +71,41 @@ class Licence(models.Model):
     recorded_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
     reference = models.TextField()
     recorded_at = models.DateTimeField(auto_now_add=True)
+
+
+class LoanPolicy(models.Model):
+    version = models.OneToOneField(Version, on_delete=models.PROTECT, related_name='loan_policy')
+    seats = models.PositiveIntegerField(default=1)
+    days = models.PositiveIntegerField(default=7)
+    authorization = models.TextField()
+
+    class Meta:
+        constraints = [models.CheckConstraint(condition=models.Q(seats__gte=1, days__gte=1, days__lte=90), name='valid_loan_limits')]
+
+
+class DigitalLoan(models.Model):
+    policy = models.ForeignKey(LoanPolicy, on_delete=models.PROTECT, related_name='loans')
+    reader = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    started = models.DateTimeField(auto_now_add=True)
+    expires = models.DateTimeField()
+    returned = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        indexes = [models.Index(fields=['policy', 'expires'])]
+
+
+class SearchText(models.Model):
+    version = models.OneToOneField(Version, on_delete=models.CASCADE, related_name='search_text')
+    authorization = models.TextField()
+    text = models.TextField(blank=True)
+    indexed = models.DateTimeField(null=True, blank=True)
+
+
+class UsageCount(models.Model):
+    version = models.ForeignKey(Version, on_delete=models.CASCADE)
+    day = models.DateField()
+    readers = models.PositiveBigIntegerField(default=0)
+    downloads = models.PositiveBigIntegerField(default=0)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=('version', 'day'), name='unique_daily_version_usage')]

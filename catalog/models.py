@@ -3,6 +3,7 @@ from django.db import models
 
 class Author(models.Model):
     name = models.CharField(max_length=200, unique=True)
+    apa_name = models.CharField("Nome bibliográfico APA (apelido, iniciais ou entidade)", max_length=200, blank=True)
     def __str__(self): return self.name
 
 
@@ -63,6 +64,14 @@ class Edition(models.Model):
     label = models.CharField(max_length=150)
     publisher = models.CharField(max_length=200, blank=True)
     year = models.PositiveIntegerField(null=True, blank=True)
+    journal = models.CharField("Revista", max_length=250, blank=True)
+    volume = models.CharField("Volume", max_length=30, blank=True)
+    issue = models.CharField("Número", max_length=30, blank=True)
+    pages = models.CharField("Páginas ou número de artigo", max_length=50, blank=True)
+    thesis_type = models.CharField("Tipo de trabalho académico", max_length=120, blank=True)
+    institution = models.CharField("Instituição", max_length=200, blank=True)
+    source_url = models.URLField("Ligação pública da fonte", blank=True)
+    edition_number = models.PositiveSmallIntegerField("Número da edição", null=True, blank=True)
     class Meta:
         indexes = [models.Index(fields=("year", "work"), name="edition_year_work_idx")]
 
@@ -103,3 +112,51 @@ class Copy(models.Model):
     condition = models.CharField("Condição de conservação", max_length=160, blank=True)
     inventory = models.CharField(max_length=100, unique=True)
     state = models.CharField(max_length=16, choices=State.choices, default=State.LOCAL)
+
+
+class AcademicUnit(models.Model):
+    class Level(models.TextChoices):
+        AREA = 'area', 'Área científica'
+        DEPARTMENT = 'department', 'Departamento'
+        DEGREE = 'degree', 'Licenciatura'
+        POSTGRAD = 'postgrad', 'Pós-graduação'
+        MASTER = 'master', 'Mestrado'
+        DOCTORATE = 'doctorate', 'Doutoramento'
+        YEAR = 'year', 'Ano curricular'
+        SUBJECT = 'subject', 'Disciplina'
+
+    name = models.CharField(max_length=180)
+    level = models.CharField(max_length=20, choices=Level.choices)
+    parent = models.ForeignKey('self', null=True, blank=True, on_delete=models.PROTECT, related_name='children')
+    works = models.ManyToManyField(Work, blank=True, related_name='academic_units')
+
+    class Meta:
+        ordering = ('name', 'pk')
+
+    def __str__(self):
+        return f'{self.get_level_display()}: {self.name}'
+
+
+class LocalConsultation(models.Model):
+    copy = models.ForeignKey(Copy, on_delete=models.PROTECT, related_name='consultations')
+    reader = models.ForeignKey('accounts.User', on_delete=models.PROTECT)
+    opened = models.DateTimeField(auto_now_add=True)
+    closed = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=('copy',), condition=models.Q(closed__isnull=True), name='one_open_local_consultation')]
+
+
+class AcademicMembership(models.Model):
+    class Role(models.TextChoices):
+        STUDENT = 'student', 'Estudante'
+        TEACHER = 'teacher', 'Docente'
+        COORDINATOR = 'coordinator', 'Coordenador'
+        HEAD = 'head', 'Chefe de departamento'
+
+    user = models.ForeignKey('accounts.User', on_delete=models.CASCADE, related_name='academic_memberships')
+    unit = models.ForeignKey(AcademicUnit, on_delete=models.PROTECT, related_name='memberships')
+    role = models.CharField(max_length=20, choices=Role.choices)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=('user', 'unit', 'role'), name='unique_academic_membership')]

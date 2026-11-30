@@ -82,3 +82,42 @@ def as_bibtex(edition):
             lines.append(f"  {key} = {{{escaped}}},")
     lines.append("}")
     return "\n".join(lines) + "\n"
+
+
+def as_apa(edition):
+    """Texto simples; os nomes estruturados têm precedência, sem inferir apelidos."""
+    work = edition.work
+    names = [single_line(a.apa_name or a.name) for a in work.authors.all()]
+    if len(names) > 20:
+        author = ', '.join(names[:19]) + ', … ' + names[-1]
+    elif len(names) > 1:
+        author = ', '.join(names[:-1]) + ', & ' + names[-1]
+    else:
+        author = names[0] if names else ''
+    title = single_line(full_title(work)).rstrip('.')
+    year = edition.year or 's.d.'
+    title_suffix = ''
+    if work.kind == Work.Kind.THESIS and edition.thesis_type:
+        description = ', '.join(filter(None, (edition.thesis_type, edition.institution)))
+        title_suffix = f' [{description}]'
+    elif work.kind in (Work.Kind.BOOK, Work.Kind.MANUAL) and edition.edition_number and edition.edition_number > 1:
+        title_suffix = f' ({edition.edition_number}.ª ed.)'
+    start = f'{author.rstrip(".")}. ({year}). {title}{title_suffix}.' if author else f'{title}{title_suffix}. ({year}).'
+    parts = [start]
+    if work.kind == Work.Kind.ARTICLE and edition.journal:
+        publication = edition.journal
+        if edition.volume:
+            publication += ', ' + edition.volume
+        if edition.issue:
+            publication += f'({edition.issue})'
+        if edition.pages:
+            publication += ', ' + edition.pages
+        parts.append(publication.rstrip('.') + '.')
+    elif edition.publisher:
+        parts.append(single_line(edition.publisher).rstrip('.') + '.')
+    doi = bibliography_doi(edition)
+    if doi.startswith('10.') and '/' in doi:
+        parts.append('https://doi.org/' + doi)
+    elif edition.source_url:
+        parts.append(edition.source_url)
+    return ' '.join(parts) + '\n'
