@@ -1,0 +1,156 @@
+"""External scientific discovery. Fixed read-only provider endpoints; only bibliographic metadata."""
+import json
+import os
+from urllib.parse import quote, urlencode
+from urllib.request import Request, urlopen
+
+from django.core.cache import cache
+from django.shortcuts import render
+from django.views.decorators.http import require_safe
+
+from accounts.access import require
+from accounts.throttling import admit
+from .views import allowed
+
+
+SOURCES = [
+    ('pubmed', 'PubMed', 'Saúde e biomedicina', 'Índice bibliográfico da National Library of Medicine.', 'https://pubmed.ncbi.nlm.nih.gov/', 'API'),
+    ('europepmc', 'Europe PMC', 'Saúde e biomedicina', 'Literatura biomédica e das ciências da vida.', 'https://europepmc.org/', 'API'),
+    ('crossref', 'Crossref', 'Multidisciplinar', 'Metadados bibliográficos e identificadores DOI.', 'https://search.crossref.org/', 'API'),
+    ('openalex', 'OpenAlex', 'Multidisciplinar', 'Publicações, autores e fontes científicas.', 'https://openalex.org/', 'API'),
+    ('doaj', 'DOAJ', 'Multidisciplinar', 'Artigos e revistas de acesso aberto.', 'https://doaj.org/', 'API'),
+    ('datacite', 'DataCite', 'Dados e repositórios', 'Metadados DOI de dados e outros produtos de investigação.', 'https://commons.datacite.org/', 'API'),
+    ('eric', 'ERIC', 'Educação', 'Literatura sobre educação e ensino.', 'https://eric.ed.gov/', 'API'),
+    ('scielo', 'SciELO', 'Multidisciplinar', 'Revistas científicas e colecções nacionais, incluindo literatura lusófona.', 'https://search.scielo.org/', 'Ligação externa'),
+    ('ajol', 'African Journals Online', 'África', 'Revistas publicadas em África; nem todos os artigos são de acesso aberto.', 'https://www.ajol.info/', 'Ligação externa'),
+    ('aim', 'African Index Medicus', 'África', 'Literatura africana de saúde, indexada pela OMS.', 'https://indexmedicus.afro.who.int/', 'Ligação externa'),
+    ('scholar', 'Google Académico', 'Multidisciplinar', 'Motor de pesquisa de literatura académica.', 'https://scholar.google.com/', 'Ligação externa'),
+    ('doab', 'DOAB', 'Livros', 'Directório de livros académicos de acesso aberto.', 'https://doabooks.org/', 'Ligação externa'),
+    ('arxiv', 'arXiv', 'Ciência e tecnologia', 'Preprints; nem todos foram revistos por pares.', 'https://arxiv.org/', 'Ligação externa'),
+    ('agris', 'AGRIS', 'Agricultura e ambiente', 'Literatura sobre alimentação e agricultura da FAO.', 'https://agris.fao.org/', 'Ligação externa'),
+    ('scopus', 'Scopus', 'Multidisciplinar', 'Índice comercial; o acesso completo pode exigir subscrição.', 'https://www.scopus.com/', 'Subscrição'),
+    ('wos', 'Web of Science', 'Multidisciplinar', 'Índice comercial; o acesso completo pode exigir subscrição.', 'https://www.webofscience.com/', 'Subscrição'),
+    ('jstor', 'JSTOR', 'Ciências humanas e sociais', 'Revistas, livros e fontes primárias; acesso variável.', 'https://www.jstor.org/', 'Ligação externa'),
+    ('cochrane', 'Cochrane Library', 'Saúde e biomedicina', 'Revisões sistemáticas e registos de ensaios; acesso integral variável.', 'https://www.cochranelibrary.com/', 'Ligação externa'),
+    ('bvs', 'Biblioteca Virtual em Saúde (BVS)', 'Saúde e biomedicina', 'Portal regional de informação em saúde.', 'https://pesquisa.bvsalud.org/portal/', 'Ligação externa'),
+    ('lilacs', 'LILACS', 'Saúde e biomedicina', 'Literatura latino-americana e das Caraíbas em ciências da saúde.', 'https://lilacs.bvsalud.org/', 'Ligação externa'),
+    ('embase', 'Embase', 'Saúde e biomedicina', 'Índice biomédico e farmacológico da Elsevier; requer autorização.', 'https://www.embase.com/', 'Subscrição'),
+    ('capes', 'Portal de Periódicos CAPES', 'Multidisciplinar', 'Portal brasileiro de periódicos; conteúdos restritos dependem da elegibilidade institucional.', 'https://www.periodicos.capes.gov.br/', 'Acesso variável'),
+    ('bdtd', 'BDTD', 'Teses e dissertações', 'Biblioteca Digital Brasileira de Teses e Dissertações do IBICT.', 'https://bdtd.ibict.br/vufind/', 'Ligação externa'),
+    ('researchgate', 'ResearchGate', 'Rede académica', 'Rede de investigadores e partilha académica; acesso às obras depende dos direitos.', 'https://www.researchgate.net/', 'Ligação externa'),
+    ('psycinfo', 'APA PsycInfo', 'Psicologia', 'Índice bibliográfico de psicologia e ciências do comportamento; acesso licenciado.', 'https://www.apa.org/pubs/databases/psycinfo', 'Subscrição'),
+    ('semantic', 'Semantic Scholar', 'Multidisciplinar', 'Pesquisa de literatura científica multidisciplinar.', 'https://www.semanticscholar.org/', 'Ligação externa'),
+    ('science_direct', 'ScienceDirect', 'Multidisciplinar', 'Plataforma de artigos e livros; acesso variável.', 'https://www.sciencedirect.com/', 'Acesso variável'),
+    ('ieee', 'IEEE Xplore', 'Engenharia e informática', 'Literatura de engenharia, informática e tecnologia.', 'https://ieeexplore.ieee.org/', 'Acesso variável'),
+    ('acm', 'ACM Digital Library', 'Engenharia e informática', 'Literatura de informática e computação.', 'https://dl.acm.org/', 'Acesso variável'),
+    ('redalyc', 'Redalyc', 'Multidisciplinar', 'Revistas científicas de acesso aberto.', 'https://www.redalyc.org/', 'Ligação externa'),
+    ('rcaap', 'RCAAP', 'Repositórios', 'Repositórios científicos portugueses de acesso aberto.', 'https://www.rcaap.pt/', 'Ligação externa'),
+    ('zenodo', 'Zenodo', 'Dados e repositórios', 'Repositório de resultados de investigação.', 'https://zenodo.org/', 'Ligação externa'),
+    ('dimensions', 'Dimensions', 'Multidisciplinar', 'Índice de investigação e citações; acesso variável.', 'https://www.dimensions.ai/', 'Acesso variável'),
+    ('hinari', 'Research4Life', 'Multidisciplinar', 'Acesso a literatura científica para instituições elegíveis.', 'https://www.research4life.org/', 'Acesso institucional'),
+
+    ('unirovuma', 'Repositório Científico da Universidade Rovuma', 'Repositórios institucionais', 'Produção científica e revistas da UniRovuma.', 'https://revistacientifica.unirovuma.ac.mz/', 'Ligação externa'),
+    ('uem', 'Universidade Eduardo Mondlane', 'Repositórios institucionais', 'Serviços de documentação e acesso ao repositório científico da UEM.', 'https://dsd.uem.mz/', 'Ligação externa'),
+
+]
+API_SOURCES = {key for key, _, _, _, _, mode in SOURCES if mode == 'API'}
+
+
+def get_json(endpoint, params=None):
+    url = endpoint + ('?' + urlencode(params) if params else '')
+    req = Request(url, headers={'Accept': 'application/json', 'User-Agent': 'BibliotecaRovuma/1.0'})
+    with urlopen(req, timeout=7) as res:
+        data = res.read(2_000_001)
+    if len(data) > 2_000_000:
+        raise ValueError('Resposta demasiado grande')
+    return json.loads(data)
+
+
+def row(title, authors='', year='', url='', doi=''):
+    if isinstance(title, list):
+        title = title[0] if title else ''
+    title = str(title or '').strip()[:400]
+    if not title:
+        return None
+    # URLs are generated from provider identifiers, not arbitrary upstream link fields.
+    if not url and isinstance(doi, str) and doi.startswith('10.') and '/' in doi:
+        url = 'https://doi.org/' + quote(doi, safe='/')
+    return {'title': title, 'authors': str(authors or '')[:500], 'year': str(year or '')[:20], 'url': url}
+
+
+def search(provider, term):
+    if provider == 'crossref':
+        params = {'query.bibliographic': term, 'rows': 8, 'select': 'title,author,published,DOI'}
+        if os.getenv('RESEARCH_CONTACT_EMAIL'):
+            params['mailto'] = os.environ['RESEARCH_CONTACT_EMAIL']
+        items = get_json('https://api.crossref.org/works', params).get('message', {}).get('items', [])
+        return [row(i.get('title'), ', '.join(' '.join(filter(None,(a.get('given'),a.get('family')))) for a in i.get('author', [])[:8]), (i.get('published', {}).get('date-parts') or [['']])[0][0], doi=i.get('DOI')) for i in items]
+    if provider == 'openalex':
+        params = {'search': term, 'per-page': 8, 'select': 'id,display_name,publication_year,authorships,doi'}
+        if os.getenv('OPENALEX_API_KEY'):
+            params['api_key'] = os.environ['OPENALEX_API_KEY']
+        items = get_json('https://api.openalex.org/works', params).get('results', [])
+        return [row(i.get('display_name'), ', '.join(a.get('author',{}).get('display_name','') or '' for a in i.get('authorships',[])[:8]), i.get('publication_year'), doi=(i.get('doi') or '').removeprefix('https://doi.org/')) for i in items]
+    if provider == 'pubmed':
+        root = 'https://eutils.ncbi.nlm.nih.gov/entrez/eutils/'
+        params = {'db': 'pubmed', 'retmode': 'json', 'tool': 'BibliotecaRovuma'}
+        if os.getenv('NCBI_API_KEY'):
+            params['api_key'] = os.environ['NCBI_API_KEY']
+        if os.getenv('RESEARCH_CONTACT_EMAIL'):
+            params['email'] = os.environ['RESEARCH_CONTACT_EMAIL']
+        ids = get_json(root+'esearch.fcgi', dict(params, term=term, retmax=8)).get('esearchresult', {}).get('idlist', [])
+        ids = [str(i) for i in ids if str(i).isascii() and str(i).isdigit()][:8]
+        if not ids:
+            return []
+        result = get_json(root+'esummary.fcgi', dict(params, id=','.join(ids))).get('result', {})
+        return [row(result.get(i, {}).get('title'), ', '.join(a.get('name','') for a in result.get(i,{}).get('authors',[])[:8]), str(result.get(i,{}).get('pubdate',''))[:4], 'https://pubmed.ncbi.nlm.nih.gov/'+i+'/') for i in ids]
+    if provider == 'europepmc':
+        items = get_json('https://www.ebi.ac.uk/europepmc/webservices/rest/search', {'query': term, 'format':'json','pageSize':8,'resultType':'lite'}).get('resultList',{}).get('result',[])
+        return [row(i.get('title'),i.get('authorString'),i.get('pubYear'),doi=i.get('doi')) for i in items]
+    if provider == 'datacite':
+        items = get_json('https://api.datacite.org/dois', {'query':term,'page[size]':8}).get('data',[])
+        attrs = [i.get('attributes',{}) for i in items]
+        return [row((i.get('titles') or [{}])[0].get('title'), ', '.join(a.get('name','') or '' for a in i.get('creators',[])[:8]), i.get('publicationYear'), doi=i.get('doi')) for i in attrs]
+    if provider == 'doaj':
+        items = get_json('https://doaj.org/api/search/articles/'+quote(term,safe=''), {'pageSize':8}).get('results',[])
+        articles = [i.get('bibjson',{}) for i in items]
+        return [row(i.get('title'), ', '.join(a.get('name','') or '' for a in i.get('author',[])[:8]), i.get('year'), doi=next((x.get('id','') for x in i.get('identifier',[]) if x.get('type')=='doi'), '')) for i in articles]
+    if provider == 'eric':
+        items = get_json('https://api.ies.ed.gov/eric/', {'search':term,'rows':20,'format':'json','fields':'id,title,author,publicationdateyear'}).get('response',{}).get('docs',[])
+        return [row(i.get('title'), ', '.join(i.get('author',[])[:8]), i.get('publicationdateyear'), 'https://eric.ed.gov/?id='+quote(str(i.get('id','')),safe='')) for i in items[:8]]
+    return []
+
+
+@require(allowed)
+@require_safe
+def research(request):
+    from hashlib import sha256
+    provider = request.GET.get('fonte','')
+    term = request.GET.get('q','').strip()[:150]
+    results, error = [], ''
+    if term and provider in API_SOURCES:
+        key = 'research:' + sha256((provider+'\0'+term).encode()).hexdigest()
+        results = cache.get(key)
+        if results is None:
+            results = []
+            if not admit(request, 'research', 30):
+                error = 'Limite temporário de pesquisas atingido. Tente mais tarde.'
+            else:
+                try:
+                    results = [r for r in search(provider, term) if r][:8]
+                    cache.set(key, results, 300)
+                except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError):
+                    error = 'A fonte externa não respondeu ou retornou um formato inesperado. Use a ligação oficial e tente novamente mais tarde.'
+    external_search = {
+        'scholar': ('https://scholar.google.com/scholar', {'q': term}),
+        'bvs': ('https://pesquisa.bvsalud.org/portal/', {'q': term}),
+        'lilacs': ('https://pesquisa.bvsalud.org/portal/', {'q': term, 'filter[db][]': 'LILACS'}),
+        'bdtd': ('https://bdtd.ibict.br/vufind/Search/Results', {'lookfor': term, 'type': 'AllFields'}),
+        'scielo': ('https://search.scielo.org/', {'q': term}),
+        'jstor': ('https://www.jstor.org/action/doBasicSearch', {'Query': term}),
+    }
+    sources = [{'key': key, 'name': name, 'area': area, 'description': desc,
+                'url': url, 'mode': mode,
+                'search_url': external_search[key][0] + '?' + urlencode(external_search[key][1]) if term and key in external_search else ''}
+               for key,name,area,desc,url,mode in SOURCES]
+    return render(request, 'research.html', {'sources':sources, 'provider':provider, 'term':term, 'results':results, 'error':error, 'searched':bool(term and provider in API_SOURCES)})
