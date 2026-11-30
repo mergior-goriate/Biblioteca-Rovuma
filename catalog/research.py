@@ -70,6 +70,10 @@ SOURCES = [
     ('repec', 'RePEc', 'Economia', 'Literatura de economia, incluindo artigos e documentos de trabalho.', 'https://repec.org/', 'Ligação externa'),
     ('oapen', 'OAPEN Library', 'Livros', 'Livros académicos de acesso aberto.', 'https://library.oapen.org/', 'Ligação externa'),
 
+    ('trove', 'Trove – National Library of Australia', 'Bibliotecas internacionais', 'Pesquisa de livros, teses, artigos e colecções digitais de instituições australianas.', 'https://trove.nla.gov.au/', 'Ligação externa'),
+    ('informit', 'Informit', 'Multidisciplinar', 'Revistas, livros e relatórios da Austrália e Nova Zelândia; inclui recursos abertos.', 'https://search.informit.org/', 'Acesso variável'),
+    ('researchdataau', 'Research Data Australia', 'Dados e repositórios', 'Catálogo australiano de dados de investigação.', 'https://www.researchdata.ardc.edu.au/', 'Ligação externa'),
+
 ]
 API_SOURCES = {key for key, _, _, _, _, mode in SOURCES if mode == 'API'}
 
@@ -175,6 +179,7 @@ def research(request):
                     error = 'A fonte externa não respondeu ou retornou um formato inesperado. Use a ligação oficial e tente novamente mais tarde.'
     external_search = {
         'scholar': ('https://scholar.google.com/scholar', {'q': term}),
+        'arxiv': ('https://arxiv.org/search/', {'query': term, 'searchtype': 'all'}),
         'bvs': ('https://pesquisa.bvsalud.org/portal/', {'q': term}),
         'lilacs': ('https://pesquisa.bvsalud.org/portal/', {'q': term, 'filter[db][]': 'LILACS'}),
         'bdtd': ('https://bdtd.ibict.br/vufind/Search/Results', {'lookfor': term, 'type': 'AllFields'}),
