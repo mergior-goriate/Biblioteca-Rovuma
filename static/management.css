@@ -571,3 +571,11 @@ html:has(body.management) { scroll-padding-block-start: 112px; }
   .admin-work-icon { display: none; }
   .admin-collection-empty { padding-block: 36px; }
 }
+
+.management .site-header .brand { display: inline-flex; }
+.management .admin-page-heading h1 { overflow-wrap: anywhere; }
+.management .dashboard-module { min-inline-size: 0; }
+@media (max-width: 740px) {
+  .management .admin-page-heading { gap: .75rem; }
+  .management .dashboard-module { padding: 1rem; }
+}

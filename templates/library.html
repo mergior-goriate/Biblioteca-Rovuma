@@ -1,4 +1,4 @@
-{% extends "portal_base.html" %}{% block content %}<h1>Minhas leituras</h1>
+{% extends "portal_base.html" %}{% block content %}<header class="portal-page-heading"><h1>Minhas leituras</h1></header>
 <div class="two-col"><section class="panel"><h2>Leituras recentes</h2>
 {% for item in recent %}<div class="record"><a href="{% url 'reader' item.version_id %}">{{ item.version.document.edition.work.title }}</a><p>Página {{ item.page }}</p></div>{% empty %}<p class="muted">Ainda não começou a ler uma obra.</p>{% endfor %}</section>
 <section class="panel"><h2>Marcadores</h2>
