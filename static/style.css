@@ -45,7 +45,21 @@ nav a[aria-current=page] { text-decoration: underline; text-underline-offset: .3
   .dashboard-filter button { justify-self: start; }
 }
 
-.management-entry .login-panel h1 { font-size: clamp(1.8rem, 4vw, 2.7rem); }
+.management-entry .entry-main { align-items: center; }
+.management-entry-card {
+  width: min(100%, 440px);
+  box-sizing: border-box;
+  overflow: hidden;
+  padding: 0;
+  border-radius: 18px;
+  box-shadow: 0 18px 48px #172b4614;
+}
+.management-entry-heading { padding: 24px clamp(18px, 5vw, 32px); background: #173457; color: #fff; }
+.management-entry-heading h1 { margin: 0 0 8px; color: inherit; font-size: clamp(1.55rem, 5vw, 2rem); }
+.management-entry-heading p { margin: 0; color: #e4edf8; }
+.management-entry-form { padding: 24px clamp(18px, 5vw, 32px); }
+.management-entry-form input:not([type=hidden]), .management-entry-form button { min-height: 44px; }
+.management-entry-form button { width: 100%; margin-bottom: 12px; }
 
 .entry-main { display: flex; flex-direction: column; justify-content: center; }
 .entry-layout {
@@ -76,17 +90,6 @@ nav a[aria-current=page] { text-decoration: underline; text-underline-offset: .3
 .entry-login form .primary { width: 100%; min-height: 47px; margin: 2px 0 14px; }
 .entry-recovery { font-size: .9rem; font-weight: 650; }
 .entry-help { margin: 12px 0 0; }
-.entry-administration { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
-.entry-administration a {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 42px;
-  font-size: .88rem;
-  font-weight: 650;
-  text-decoration: none;
-}
-.entry-administration a:hover { text-decoration: underline; }
 .entry-photo {
   grid-area: photo;
   position: relative;

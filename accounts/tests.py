@@ -150,3 +150,23 @@ class CredentialRenewalTests(TestCase):
         self.student.save(update_fields=["credential_until"])
         self.client.force_login(self.student)
         self.assertContains(self.client.get(reverse("portal")), "ainda não foi definida")
+
+
+class SeparateLoginTests(TestCase):
+    def test_student_login_omits_administration_link(self):
+        response = self.client.get(reverse("login"))
+        self.assertNotContains(response, reverse("management_login"))
+        self.assertContains(self.client.get(reverse("management_login")), "Acesso administrativo")
+
+    def test_student_credentials_cannot_open_administrative_session(self):
+        from django.utils import timezone
+
+        account = User.objects.create_user(
+            username="000405", password="palavra-passe de ensaio",
+            institutional_number="000405", credential_until=timezone.localdate(),
+        )
+        response = self.client.post(reverse("management_login"), {
+            "username": account.username, "password": "palavra-passe de ensaio",
+        })
+        self.assertContains(response, "Acesso administrativo")
+        self.assertNotIn("_auth_user_id", self.client.session)

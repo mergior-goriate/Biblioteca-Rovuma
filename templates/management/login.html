@@ -1,12 +1,17 @@
 {% extends "base.html" %}
-{% block title %}Entrar na administração · Biblioteca Rovuma{% endblock %}
+{% block title %}Acesso administrativo · Biblioteca Rovuma{% endblock %}
 {% block body_class %}management-entry{% endblock %}
+{% block main_class %}wrap main entry-main{% endblock %}
+{% block footer %}{% endblock %}
 {% block content %}
-<section class="panel login-panel form-panel">
-  <h1>Painel administrativo</h1>
-  <p class="muted">Entre com a sua conta de bibliotecário ou de gestão.</p>
-  {% include 'registration/login_fields.html' %}
-  <a href="{% url 'password_reset' %}">Recuperar palavra-passe</a>
-  <p class="small"><a href="{% url 'login' %}">Voltar à entrada do portal</a></p>
+<section class="panel management-entry-card" aria-labelledby="management-entry-title">
+  <header class="management-entry-heading">
+    <h1 id="management-entry-title">Acesso administrativo</h1>
+    <p>Entre com a sua conta de bibliotecário ou de gestão.</p>
+  </header>
+  <div class="management-entry-form">
+    {% include 'registration/login_fields.html' %}
+    <a class="entry-recovery" href="{% url 'password_reset' %}">Recuperar palavra-passe</a>
+  </div>
 </section>
 {% endblock %}
