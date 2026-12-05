@@ -170,3 +170,11 @@ class SeparateLoginTests(TestCase):
         })
         self.assertContains(response, "Acesso administrativo")
         self.assertNotIn("_auth_user_id", self.client.session)
+
+    def test_authenticated_portal_response_is_private_and_not_stored(self):
+        account = User.objects.create_user(username="000406")
+        self.client.force_login(account)
+        response = self.client.get(reverse("portal"))
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("private", response.headers["Cache-Control"])
+        self.assertIn("no-store", response.headers["Cache-Control"])
