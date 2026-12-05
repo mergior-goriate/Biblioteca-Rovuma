@@ -27,6 +27,10 @@ O Caddy permite até 6 MB por pedido. O JavaScript envia partes de 1 MiB e a apl
 
 A separação de ambientes usa bases, volumes, segredos e domínios distintos. Em homologação, adopte dados fictícios ou devidamente anonimizados. Agende `docker compose exec -T web python manage.py clean_uploads` diariamente. Depois de 72 horas a transferência incompleta deve começar de novo. Monitorize espaço livre, falhas de análise, tamanho da fila e actualização das assinaturas. Evite que o proxy, a observabilidade ou o SMTP registrem caminhos com tokens. Restrinja acesso aos logs administrativos.
 
+## Variáveis por ambiente no Railway
+
+Configure as variáveis no serviço Web de cada ambiente. Use credenciais de teste em homologação e credenciais próprias em produção, com bases de dados e volumes distintos. Guarde as chaves de pesquisa (por exemplo, `NCBI_API_KEY`, `SCOPUS_API_KEY` e `WOS_API_KEY`) e de correio como segredos do serviço que as utiliza. Mantenha no repositório apenas modelos sem valores reais, como `.env.example`.
+
 ## Correio por HTTPS no Railway
 
 No serviço web do ambiente de homologação, defina `EMAIL_BACKEND=rovuma.resend_backend.ResendEmailBackend`, guarde a chave de envio em `RESEND_API_KEY` e use em `DEFAULT_FROM_EMAIL` um remetente do domínio verificado no Resend. Desactive o rastreio de cliques no domínio de envio para preservar a ligação de recuperação. Com uma conta local de ensaio e um endereço validado, peça a recuperação pelo formulário, confirme a chegada da mensagem e use a ligação HTTPS para definir uma nova senha. Confirme que a nova senha permite iniciar sessão e que a ligação usada deixa de funcionar.
