@@ -1,5 +1,6 @@
 from django.contrib.auth import logout
 from django.shortcuts import redirect
+from django.utils.cache import add_never_cache_headers
 
 
 class SessionVersion:
@@ -8,8 +9,14 @@ class SessionVersion:
 
     def __call__(self, request):
         user = request.user
-        if user.is_authenticated:
+        authenticated = user.is_authenticated
+        if authenticated:
             if not user.is_active or user.state != user.State.ACTIVE or request.session.get("account_version") != user.session_version:
                 logout(request)
-                return redirect("login")
-        return self.get_response(request)
+                response = redirect("login")
+                add_never_cache_headers(response)
+                return response
+        response = self.get_response(request)
+        if authenticated or request.user.is_authenticated:
+            add_never_cache_headers(response)
+        return response
