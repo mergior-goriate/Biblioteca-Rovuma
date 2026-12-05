@@ -1,7 +1,8 @@
 {% extends "portal_base.html" %}
 {% block content %}
-<section class="panel">
-  <h1>Acesso ao catálogo indisponível</h1>
+<section class="panel portal-access" aria-labelledby="portal-access-title">
+  <div class="portal-access-icon" aria-hidden="true">{% include "management/icon.html" with icon="key" %}</div>
+  <h1 id="portal-access-title">Acesso ao catálogo indisponível</h1>
   <p>A sessão foi iniciada, mas a conta não tem credenciamento válido para consultar o acervo.</p>
   {% if not user.institutional_number %}
     <p>Não existe um número de estudante associado à conta.</p>
@@ -10,9 +11,13 @@
   {% else %}
     <p>O credenciamento terminou em {{ user.credential_until|date:"d/m/Y" }}.</p>
   {% endif %}
-  <h2>Como recuperar o acesso</h2>
-  <p>Contacte a Biblioteca Rovuma com o seu número de estudante. O bibliotecário deve confirmar a sua situação junto da Universidade e actualizar a data de validade. Não precisa de criar outra conta.</p>
-  {% if nav_credential %}<p><a class="primary" href="{% url 'students' %}">Gerir credenciamento de estudantes</a></p>{% endif %}
-  <p><a href="{% url 'portal' %}">Verificar novamente o acesso</a></p>
+  <div class="portal-access-help">
+    <h2>Como recuperar o acesso</h2>
+    <p>Contacte a Biblioteca Rovuma com o seu número de estudante. O bibliotecário deve confirmar a sua situação junto da Universidade e actualizar a data de validade. Não precisa de criar outra conta.</p>
+  </div>
+  <div class="portal-access-actions">
+    <a class="primary" href="{% url 'portal' %}">Verificar novamente o acesso</a>
+    {% if nav_credential %}<a class="secondary" href="{% url 'students' %}">Gerir credenciamento de estudantes</a>{% endif %}
+  </div>
 </section>
 {% endblock %}

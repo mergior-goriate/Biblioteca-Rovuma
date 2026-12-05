@@ -173,3 +173,51 @@ html:has(.catalogue-page) { scroll-padding-block-start: 155px; }
 .research-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr)); gap: 1rem; margin-block: 1rem; }
 .research-card { display: flex; flex-direction: column; min-width: 0; }
 .research-card a { margin-top: auto; }
+
+.reader-portal .site-header .brand { display: inline-flex; }
+.reader-portal .site-header .brand small { color: var(--muted); }
+.portal-access {
+  max-inline-size: 48rem;
+  margin: clamp(0px, 3vw, 2rem) auto;
+  padding: clamp(18px, 4vw, 44px);
+}
+.portal-access-icon {
+  display: grid;
+  place-items: center;
+  inline-size: 48px;
+  block-size: 48px;
+  margin-block-end: 1rem;
+  color: var(--admin-accent);
+  background: var(--soft-blue);
+  border-radius: 12px;
+}
+.portal-access h1 { font-size: clamp(1.55rem, 3vw, 2.35rem); }
+.portal-access h2 { font-size: 1.16rem; }
+.portal-access-help {
+  margin-block: 1.25rem;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--pale);
+}
+.portal-access-help p { margin-block-end: 0; }
+.portal-access-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem;
+}
+.portal-access-actions a { text-align: center; }
+
+@media (min-width: 1025px) {
+  .reader-portal { --admin-rail-width: 12rem; }
+  .reader-portal .management-rail { min-height: auto; }
+  .reader-portal .management-mark { display: none; }
+  .reader-portal .management-navigation a { justify-content: flex-start; padding-inline: 12px; }
+  .reader-portal .management-navigation a span {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+    white-space: normal;
+  }
+}

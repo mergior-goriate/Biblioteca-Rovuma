@@ -6,7 +6,7 @@
 {% endblock %}
 {% block body_class %}portal reader-portal{% endblock %}
 {% block header %}
-<a class="brand" href="{% url 'portal' %}">{% include 'brand_icon.html' %}<span>Biblioteca Rovuma</span></a>
+<a class="brand" href="{% url 'portal' %}">{% include 'brand_icon.html' %}<span>Biblioteca Rovuma<small>Universidade Rovuma</small></span></a>
 {% if nav_student or nav_editor %}
 <form id="portal-search" class="management-search" action="{% url 'catalogue' %}" method="get" role="search" aria-label="Pesquisar no catálogo">
   <label for="home-q" class="sr-only">Pesquisar obras</label>
@@ -32,7 +32,7 @@
         <a href="{% url 'academic_portal' %}" title="Área académica">{% include "management/icon.html" with icon="books" %}<span>Área académica</span></a>{% endif %}
         {% if nav_student %}<a href="{% url 'library' %}" title="Minhas leituras"{% if route == 'library' %} aria-current="page"{% endif %}>{% include "management/icon.html" with icon="history" %}<span>Minhas leituras</span></a>{% endif %}
         {% if nav_student or nav_editor %}<a href="{% url 'profile' %}" title="Perfil"{% if route == 'profile' or route == 'password_change' or route == 'password_change_done' %} aria-current="page"{% endif %}>{% include "management/icon.html" with icon="people" %}<span>Perfil</span></a>{% endif %}
-        {% if nav_editor or nav_credential or nav_correct or nav_audit %}<a href="{% url 'management' %}" title="Painel administrativo">{% include "management/icon.html" with icon="key" %}<span class="sr-only">Painel administrativo</span><span class="portal-nav-caption" aria-hidden="true">Administração</span></a>{% endif %}
+        {% if nav_editor or nav_credential or nav_correct or nav_audit %}<a href="{% url 'management' %}" title="Painel administrativo">{% include "management/icon.html" with icon="key" %}<span>Painel administrativo</span></a>{% endif %}
       </nav>
       {% endwith %}
     </div>
