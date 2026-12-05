@@ -221,3 +221,43 @@ html:has(.catalogue-page) { scroll-padding-block-start: 155px; }
     white-space: normal;
   }
 }
+
+.portal-page-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  margin-block-end: 1.5rem;
+}
+.portal-page-heading h1 { margin: 0; }
+.portal-page-heading p:last-child { margin-block: .5rem 0; }
+.portal-profile-details {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: .75rem;
+  margin-block: 1.25rem;
+}
+.portal-profile-details > div {
+  min-inline-size: 0;
+  padding: .85rem;
+  background: var(--pale);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.portal-profile-details dt { color: var(--muted); font-size: .87rem; }
+.portal-profile-details dd { margin: .35rem 0 0; overflow-wrap: anywhere; }
+.portal-research-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) auto;
+  align-items: end;
+  gap: .75rem;
+  margin-block-end: .75rem;
+}
+.portal-research-form > div { min-inline-size: 0; }
+.reader-portal .work-detail img { border-radius: 10px; max-inline-size: 100%; }
+.reader-portal .reader .toolbar { padding: .65rem; gap: .5rem; }
+@media (max-width: 740px) {
+  .portal-research-form { grid-template-columns: minmax(0, 1fr); }
+  .portal-access-actions > a { flex: 1 1 100%; }
+}

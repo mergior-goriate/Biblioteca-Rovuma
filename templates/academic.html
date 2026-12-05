@@ -1,2 +1,2 @@
-{% extends 'portal_base.html' %}{% block content %}<h1>Área académica</h1><p><a href="{% url 'my_academic' %}">A minha área académica</a></p>
+{% extends 'portal_base.html' %}{% block content %}<header class="portal-page-heading"><h1>Área académica</h1><a class="secondary" href="{% url 'my_academic' %}">A minha área académica</a></header>
 {% for unit in units %}<section class="panel"><h2>{{ unit }}</h2>{% if unit.parent %}<p>{{ unit.parent }}</p>{% endif %}{% for work in unit.works.all %}{% if work.state == 'published' %}<p><a href="{% url 'work' work.pk %}">{{ work.title }}</a></p>{% endif %}{% endfor %}</section>{% empty %}<p>Estrutura académica em preparação.</p>{% endfor %}{% endblock %}
