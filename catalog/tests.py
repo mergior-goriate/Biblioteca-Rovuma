@@ -261,3 +261,24 @@ class ResearchTest(TestCase):
     def test_requires_authentication(self):
         self.client.logout()
         self.assertEqual(self.client.get(reverse("research")).status_code, 302)
+
+    @patch("catalog.research.urlopen")
+    def test_arxiv_search_renders_preprints_in_the_portal(self, fetch):
+        from django.core.cache import cache
+        cache.clear()
+        self.addCleanup(cache.clear)
+        fetch.return_value.__enter__.return_value.read.return_value = b"""
+            <feed xmlns="http://www.w3.org/2005/Atom">
+              <entry>
+                <id>http://arxiv.org/abs/2301.12345v2</id>
+                <title>  Example preprint  </title>
+                <author><name>A Matola</name></author>
+                <published>2023-01-20T00:00:00Z</published>
+              </entry>
+            </feed>
+        """
+        response = self.client.get(reverse("research"), {"fonte": "arxiv", "q": "quantum"})
+        self.assertContains(response, "Example preprint")
+        self.assertContains(response, "A Matola")
+        self.assertContains(response, "https://arxiv.org/abs/2301.12345v2")
+        self.assertIn("search_query=all%3Aquantum", fetch.call_args.args[0].full_url)

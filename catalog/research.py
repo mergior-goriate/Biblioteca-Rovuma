@@ -1,9 +1,13 @@
 """External scientific discovery. Fixed read-only provider endpoints; only bibliographic metadata."""
 import json
 import os
+import re
+from xml.etree.ElementTree import ParseError
 from urllib.parse import quote, urlencode
 from urllib.request import Request, urlopen
 
+from defusedxml.common import DefusedXmlException
+from defusedxml.ElementTree import fromstring
 from django.core.cache import cache
 from django.shortcuts import render
 from django.views.decorators.http import require_safe
@@ -26,7 +30,7 @@ SOURCES = [
     ('aim', 'African Index Medicus', 'África', 'Literatura africana de saúde, indexada pela OMS.', 'https://indexmedicus.afro.who.int/', 'Ligação externa'),
     ('scholar', 'Google Académico', 'Multidisciplinar', 'Motor de pesquisa de literatura académica.', 'https://scholar.google.com/', 'Ligação externa'),
     ('doab', 'DOAB', 'Livros', 'Directório de livros académicos de acesso aberto.', 'https://doabooks.org/', 'Ligação externa'),
-    ('arxiv', 'arXiv', 'Ciência e tecnologia', 'Preprints; nem todos foram revistos por pares.', 'https://arxiv.org/', 'Ligação externa'),
+    ('arxiv', 'arXiv', 'Ciência e tecnologia', 'Preprints; nem todos foram revistos por pares.', 'https://arxiv.org/', 'API'),
     ('agris', 'AGRIS', 'Agricultura e ambiente', 'Literatura sobre alimentação e agricultura da FAO.', 'https://agris.fao.org/', 'Ligação externa'),
     ('scopus', 'Scopus', 'Multidisciplinar', 'Índice comercial; o acesso completo pode exigir subscrição.', 'https://www.scopus.com/', 'Subscrição'),
     ('wos', 'Web of Science', 'Multidisciplinar', 'Índice comercial; o acesso completo pode exigir subscrição.', 'https://www.webofscience.com/', 'Subscrição'),
@@ -101,6 +105,31 @@ def row(title, authors='', year='', url='', doi=''):
 
 
 def search(provider, term):
+    if provider == 'arxiv':
+        # The public API asks clients to space requests at least three seconds apart.
+        if not cache.add('research:arxiv:request', True, 3):
+            raise ValueError('Intervalo mínimo entre pedidos ao arXiv')
+        params = urlencode({'search_query': 'all:' + term, 'max_results': 8})
+        req = Request(
+            'https://export.arxiv.org/api/query?' + params,
+            headers={'Accept': 'application/atom+xml', 'User-Agent': 'BibliotecaRovuma/1.0'},
+        )
+        with urlopen(req, timeout=7) as response:
+            data = response.read(2_000_001)
+        if len(data) > 2_000_000:
+            raise ValueError('Resposta demasiado grande')
+        atom = {'a': 'http://www.w3.org/2005/Atom'}
+        feed = fromstring(data)
+        results = []
+        for entry in feed.findall('a:entry', atom)[:8]:
+            identifier = entry.findtext('a:id', '', atom).partition('/abs/')[2]
+            if not re.fullmatch(r'(?:[0-9]{4}\.[0-9]{4,5}|[A-Za-z.-]+/[0-9]{7})(?:v[0-9]+)?', identifier):
+                raise ValueError('Identificador inesperado na resposta do arXiv')
+            title = ' '.join(entry.findtext('a:title', '', atom).split())
+            authors = ', '.join(a.findtext('a:name', '', atom) for a in entry.findall('a:author', atom)[:8])
+            year = entry.findtext('a:published', '', atom)[:4]
+            results.append(row(title, authors, year, 'https://arxiv.org/abs/' + identifier))
+        return results
     if provider == 'scopus' and os.getenv('SCOPUS_API_KEY'):
         headers = {'X-ELS-APIKey': os.environ['SCOPUS_API_KEY']}
         if os.getenv('SCOPUS_INST_TOKEN'):
@@ -175,7 +204,7 @@ def research(request):
                 try:
                     results = [r for r in search(provider, term) if r][:8]
                     cache.set(key, results, 300)
-                except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError):
+                except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError, ParseError, DefusedXmlException):
                     error = 'A fonte externa não respondeu ou retornou um formato inesperado. Use a ligação oficial e tente novamente mais tarde.'
     external_search = {
         'scholar': ('https://scholar.google.com/scholar', {'q': term}),
