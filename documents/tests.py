@@ -486,7 +486,7 @@ class LibraryTest(TestCase):
     def test_portal_and_management_have_distinct_navigation_and_permissions(self):
         from django.contrib.auth import SESSION_KEY
         draft = Work.objects.create(title="Rascunho exclusivo da gestão", language="Português")
-        self.assertRedirects(self.client.get(self.url("management")), self.url("management_login") + "?next=/admin/")
+        self.assertRedirects(self.client.get(self.url("management")), self.url("management_login") + "?next=/gestao-biblioteca/")
         self.assertContains(self.client.get(self.url("management_login")), "Entre com a sua conta de bibliotecário")
         self.assertEqual(self.client.post(self.url("management_login"), {"username": "0007", "password": "Test!Student"}).status_code, 200)
         self.assertNotIn(SESSION_KEY, self.client.session)
@@ -512,11 +512,16 @@ class LibraryTest(TestCase):
         result = Client().post(self.url("management_login"), {"username": self.staff.username, "password": "Staff test password 927!"})
         self.assertEqual(result.url, self.url("management"))
 
+    def test_old_admin_routes_are_unavailable(self):
+        for route in ("/admin/", "/admin/entrar/"):
+            with self.subTest(route=route):
+                self.assertEqual(self.client.get(route).status_code, 404)
+
     def test_legacy_management_redirect_preserves_route_query_and_method(self):
         for previous, target in [
-            ("/gestao", "/admin/"),
-            ("/gestao/entrar/?next=%2Fgestao%2F", "/admin/entrar/?next=%2Fgestao%2F"),
-            ("/gestao/obras/?estado=draft&page=2", "/admin/obras/?estado=draft&page=2"),
+            ("/gestao", "/gestao-biblioteca/"),
+            ("/gestao/entrar/?next=%2Fgestao%2F", "/gestao-biblioteca/entrar/?next=%2Fgestao%2F"),
+            ("/gestao/obras/?estado=draft&page=2", "/gestao-biblioteca/obras/?estado=draft&page=2"),
         ]:
             response = self.client.get(previous)
             self.assertEqual(response.status_code, 308)
@@ -534,7 +539,7 @@ class LibraryTest(TestCase):
                             state=Copy.State.MAINTENANCE)
         route = self.url("inventory")
 
-        self.assertRedirects(self.client.get(route), self.url("management_login") + "?next=/admin/exemplares/")
+        self.assertRedirects(self.client.get(route), self.url("management_login") + "?next=/gestao-biblioteca/exemplares/")
         self.enter()
         self.assertEqual(self.client.get(route).status_code, 403)
         result = self.editor.get(route, {"q": "Sala", "estado": Copy.State.LOCAL})

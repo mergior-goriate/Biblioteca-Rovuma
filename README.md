@@ -2,7 +2,7 @@
 
 Biblioteca digital e catálogo do acervo físico da Universidade Rovuma. A aplicação reúne a pesquisa e a leitura de obras, a localização de exemplares e a gestão do acervo, dos documentos e do credenciamento de estudantes. O acesso é reservado a contas autorizadas.
 
-**Ambiente de teste:** [Portal do leitor](https://biblioteca-web-teste.up.railway.app/portal/) · [Catálogo](https://biblioteca-web-teste.up.railway.app/catalogo/) · [Painel administrativo](https://biblioteca-web-teste.up.railway.app/admin/)
+**Ambiente de teste:** [Portal do leitor](https://biblioteca-web-teste.up.railway.app/portal/) · [Catálogo](https://biblioteca-web-teste.up.railway.app/catalogo/) · [Painel administrativo](https://biblioteca-web-teste.up.railway.app/gestao-biblioteca/)
 
 ## O que foi implementado
 
@@ -19,7 +19,7 @@ O [PR #10](https://github.com/MergiorGoriate/Biblioteca-Rovuma/pull/10) integrou
 
 ### Painel administrativo
 
-- Entrada própria em `/admin/entrar/` e painel em `/admin/`. As secções disponíveis dependem das permissões da conta. As ligações anteriores em `/gestao/` encaminham para o painel actual.
+- Entrada própria em `/gestao-biblioteca/entrar/` e painel em `/gestao-biblioteca/`. As secções disponíveis dependem das permissões da conta. As ligações anteriores em `/gestao/` encaminham para o painel actual.
 - Visão geral com contagens do acervo, da fila de documentos e do credenciamento. Os atalhos conduzem às listas correspondentes.
 - Gestão de obras, edições, autores, assuntos, identificadores, capas, localizações e exemplares físicos. O inventário permite pesquisar por obra, localização ou número de inventário.
 - Em **Obras e edições → Colecções**, a equipa bibliotecária pode criar e publicar colecções por curso ou disciplina. A associação é feita no formulário de cada obra.
@@ -65,7 +65,7 @@ python manage.py migrate
 python manage.py runserver 127.0.0.1:8000
 ```
 
-Em Windows, active o ambiente com `.venv\Scripts\activate` ou execute `.venv\Scripts\python.exe` directamente. Abra o [portal local](http://127.0.0.1:8000/portal/) ou a [entrada administrativa local](http://127.0.0.1:8000/admin/entrar/).
+Em Windows, active o ambiente com `.venv\Scripts\activate` ou execute `.venv\Scripts\python.exe` directamente. Abra o [portal local](http://127.0.0.1:8000/portal/) ou a [entrada administrativa local](http://127.0.0.1:8000/gestao-biblioteca/entrar/).
 
 Para experimentar com SQLite, defina `DEMO_STUDENT_PASSWORD` e `DEMO_STAFF_PASSWORD` no ambiente com palavras-passe escolhidas por si e execute `python manage.py demo_rovuma`. O comando cria as contas locais `000042` e `bibliotecario.demo` e uma obra fictícia adicional. No ambiente local de desenvolvimento, execute `python manage.py seed_sample_books --confirm-test-environment` para carregar os quatro livros da tabela.
 
