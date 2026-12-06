@@ -71,9 +71,9 @@ class ManagementLogin(LocalLogin):
 
 
 @require_POST
-def sign_out(request):
+def sign_out(request, *, destination="login"):
     logout(request)
-    return redirect("login")
+    return redirect(destination)
 
 
 class ResetToken(PasswordResetTokenGenerator):

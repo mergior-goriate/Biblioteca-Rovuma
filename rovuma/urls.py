@@ -57,6 +57,7 @@ urlpatterns = [
     path("documento/<uuid:pk>/descarregar/", document.download, name="download"),
     path("gestao-biblioteca/palavra-passe/", account.LocalChange.as_view(management_area=True, success_url=reverse_lazy("management")), name="management_password"),
     path("gestao-biblioteca/entrar/", account.ManagementLogin.as_view(), name="management_login"),
+    path("gestao-biblioteca/sair/", account.sign_out, {"destination": "management_login"}, name="management_logout"),
     path("gestao-biblioteca/pre-visualizar/<uuid:pk>/", reading.preview, name="reader_preview"),
     path("gestao-biblioteca/", management.dashboard, name="management"),
     path("gestao-biblioteca/documentos/", management.document_queue, name="document_queue"),

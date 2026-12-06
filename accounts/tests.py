@@ -178,3 +178,23 @@ class SeparateLoginTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn("private", response.headers["Cache-Control"])
         self.assertIn("no-store", response.headers["Cache-Control"])
+
+    def test_management_logout_returns_to_management_login(self):
+        from django.contrib.auth.models import Permission
+
+        account = User.objects.create_user(username="staff-logout")
+        account.user_permissions.add(Permission.objects.get(codename="manage_credential"))
+        self.client.force_login(account)
+        target = reverse("management_logout")
+        self.assertContains(self.client.get(reverse("management")), f'action="{target}"')
+        self.assertEqual(self.client.get(target).status_code, 405)
+        self.assertRedirects(self.client.post(target), reverse("management_login"))
+        self.assertNotIn("_auth_user_id", self.client.session)
+
+    def test_portal_logout_returns_to_student_login(self):
+        account = User.objects.create_user(username="student-logout")
+        self.client.force_login(account)
+        target = reverse("logout")
+        self.assertContains(self.client.get(reverse("portal")), f'action="{target}"')
+        self.assertRedirects(self.client.post(target), reverse("login"))
+        self.assertNotIn("_auth_user_id", self.client.session)
