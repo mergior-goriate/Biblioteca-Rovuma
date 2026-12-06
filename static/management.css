@@ -579,3 +579,58 @@ html:has(body.management) { scroll-padding-block-start: 112px; }
   .management .admin-page-heading { gap: .75rem; }
   .management .dashboard-module { padding: 1rem; }
 }
+
+.management .dashboard-heading {
+  align-items: center;
+  padding: clamp(16px, 3vw, 28px);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--pale);
+}
+.management .dashboard-heading h1 { margin: 0; }
+
+.dashboard-overview, .dashboard-activity { gap: clamp(12px, 2vw, 22px); }
+.dashboard-module, .dashboard-activity-card { min-inline-size: 0; }
+.dashboard-module .admin-card-heading {
+  padding-block-end: 12px;
+  border-block-end: 1px solid var(--line);
+}
+.dashboard-metric-static {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  min-height: 43px;
+  padding: 5px 6px;
+  font-size: .87rem;
+  line-height: 1.25;
+  color: var(--muted);
+}
+.dashboard-metrics strong {
+  flex: none;
+  padding: 5px 8px;
+  border-radius: 8px;
+  background: var(--pale);
+}
+.dashboard-metrics .dashboard-metric-alert strong { background: var(--admin-danger-surface); }
+.dashboard-metrics a:focus-visible { outline-offset: -2px; }
+.dashboard-activity-card .admin-divided-list a { overflow-wrap: anywhere; }
+
+@media (min-width: 1200px) {
+  .management { --admin-rail-width: 13rem; }
+  .management .management-mark { display: none; }
+  .management .management-rail a { justify-content: flex-start; padding-inline: 10px; }
+  .management .management-menu-group p { display: block; }
+  .management .management-navigation a span, .management .management-create span {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+    white-space: normal;
+  }
+}
+@media (max-width: 520px) {
+  .management .dashboard-heading { align-items: stretch; }
+  .management .dashboard-heading .admin-action { justify-content: center; }
+  .dashboard-metrics a, .dashboard-metric-static { min-height: 44px; }
+}
