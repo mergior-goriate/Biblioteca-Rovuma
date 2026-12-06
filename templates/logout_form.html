@@ -1,1 +1,1 @@
-<form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="plain">Sair</button></form>
+<form method="post" action="{% url logout_route|default:'logout' %}">{% csrf_token %}<button class="plain">Sair</button></form>

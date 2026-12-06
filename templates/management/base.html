@@ -16,7 +16,7 @@
 <div class="management-account">
   {% include 'theme_toggle.html' %}
   {% if nav_student or nav_editor %}<a class="secondary" href="{% url 'portal' %}">{% include "management/icon.html" with icon="external" %}Abrir portal</a>{% endif %}
-  {% include 'logout_form.html' %}
+  {% include 'logout_form.html' with logout_route='management_logout' %}
 </div>
 {% endblock %}
 {% block layout_start %}
