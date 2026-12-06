@@ -198,3 +198,41 @@ class SeparateLoginTests(TestCase):
         self.assertContains(self.client.get(reverse("portal")), f'action="{target}"')
         self.assertRedirects(self.client.post(target), reverse("login"))
         self.assertNotIn("_auth_user_id", self.client.session)
+
+
+class StudentRegistrationTests(TestCase):
+    def test_self_registration_requires_institutional_approval(self):
+        from django.contrib.auth.models import Permission
+        from django.utils import timezone
+
+        route = reverse("register_student")
+        self.assertContains(self.client.get(reverse("login")), route)
+        self.assertNotContains(self.client.get(reverse("management_login")), route)
+        for _ in range(2):
+            self.assertRedirects(self.client.post(route, {"number": "000412"}), reverse("login"))
+        account = User.objects.get(institutional_number="000412")
+        self.assertFalse(account.is_active)
+        self.assertFalse(account.has_usable_password())
+        self.assertIsNone(account.credential_until)
+        self.assertFalse(account.user_permissions.exists())
+        staff = User.objects.create_user(username="registration-review")
+        staff.user_permissions.add(Permission.objects.get(codename="manage_credential"))
+        reviewer = Client()
+        reviewer.force_login(staff)
+        credential = reverse("credential", args=[account.pk])
+        self.assertContains(reviewer.post(credential, {"action": "activate", "reason": "Matrícula verificada"}), "Este campo")
+        account.refresh_from_db()
+        self.assertFalse(account.activation_token_hash)
+        response = reviewer.post(credential, {
+            "action": "activate", "reason": "Matrícula verificada",
+            "confirmed": "on", "validity": timezone.localdate().isoformat(),
+        })
+        activation = urlsplit(response.context["activation_link"]).path
+        password = "Palavra-passe de teste individual 158!"
+        self.assertRedirects(self.client.post(activation, {
+            "new_password1": password, "new_password2": password,
+        }), reverse("login"))
+        self.assertRedirects(self.client.post(reverse("login"), {
+            "username": account.username, "password": password,
+        }), reverse("home"), fetch_redirect_response=False)
+        self.assertEqual(self.client.get(reverse("management")).status_code, 403)

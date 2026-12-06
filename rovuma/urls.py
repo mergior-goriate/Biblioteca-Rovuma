@@ -21,6 +21,7 @@ def redirect_legacy_management(request, route=None):
 urlpatterns = [
     path("", catalog.home, name="home"),
     path("portal/", catalog.portal, name="portal"),
+    path("conta/cadastrar/", account.register_student, name="register_student"),
     path("entrar/", account.LocalLogin.as_view(), name="login"),
     path("sair/", account.sign_out, name="logout"),
     path("conta/activar/<str:token>/", account.activate, name="activate"),

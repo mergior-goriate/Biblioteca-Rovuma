@@ -50,6 +50,42 @@ class LocalLogin(ThrottledFormView, LoginView):
     rate_limit = 20
 
 
+class StudentRegistrationForm(forms.Form):
+    number = forms.CharField(label="Número de estudante", max_length=64)
+
+    def clean_number(self):
+        number = User.normalize_username(self.cleaned_data["number"])
+        validate_number(number)
+        return number
+
+
+@never_cache
+@require_http_methods(["GET", "POST"])
+def register_student(request):
+    if request.user.is_authenticated:
+        return redirect("portal")
+    form = StudentRegistrationForm(request.POST if request.method == "POST" else None)
+    if request.method == "POST":
+        if not admit(request, "student_registration", 10):
+            return render(request, "registration/register_student.html", {"form": form, "limited": True}, status=429)
+        if form.is_valid():
+            number = form.cleaned_data["number"]
+            existing = User.objects.filter(Q(username=number) | Q(institutional_number=number))
+            if not existing.exists():
+                try:
+                    with transaction.atomic():
+                        User.objects.create_user(
+                            username=number, institutional_number=number,
+                            state=User.State.PENDING, is_active=False,
+                        )
+                except IntegrityError:
+                    if not existing.exists():
+                        raise
+            messages.info(request, "Se esta matrícula puder ser registada, a Biblioteca confirmará a sua inscrição. Contacte o bibliotecário para receber a ligação de activação.")
+            return redirect("login")
+    return render(request, "registration/register_student.html", {"form": form})
+
+
 class ManagementAuthenticationForm(LocalAuthenticationForm):
     def confirm_login_allowed(self, user):
         super().confirm_login_allowed(user)
@@ -245,15 +281,26 @@ def credential(request, pk):
                 record(request.user, "credential", action, account.pk, reason=reason)
                 return redirect("credential", pk=pk)
             if action == "activate" and reason and account.state == User.State.PENDING and not account.is_active and account.identity_source == User.Identity.LOCAL:
+                if account.credential_until is None:
+                    validity_form = CredentialRenewalForm(request.POST)
+                    if not validity_form.is_valid():
+                        return render(request, "credential_rebuilt.html", {
+                            "account": account, "renewal_form": renewal_form,
+                            "initial_validity_form": validity_form,
+                        })
+                    account.credential_until = validity_form.cleaned_data["validity"]
                 token = secrets.token_urlsafe(32)
                 account.activation_token_hash = hashlib.sha256(token.encode()).hexdigest()
                 account.activation_expires = timezone.now() + timedelta(minutes=30)
-                account.save(update_fields=["activation_token_hash", "activation_expires"])
+                account.save(update_fields=["activation_token_hash", "activation_expires", "credential_until"])
                 record(request.user, "credential", "Emitiu activação", account.pk, reason=reason)
                 activation_link = request.build_absolute_uri(reverse_lazy("activate", kwargs={"token": token}))
             else:
                 messages.error(request, "Confirme o estado da conta e indique a justificação para confirmar a identidade, suspender ou reactivar.")
-    return render(request, "credential_rebuilt.html", {"account": account, "activation_link": activation_link, "renewal_form": renewal_form})
+    return render(request, "credential_rebuilt.html", {
+        "account": account, "activation_link": activation_link, "renewal_form": renewal_form,
+        "initial_validity_form": CredentialRenewalForm() if account.credential_until is None else None,
+    })
 
 
 @permission("accounts.correct_number")
