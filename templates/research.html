@@ -1,7 +1,47 @@
-{% extends 'portal_base.html' %}{% block title %}Bases de dados científicas · Biblioteca Rovuma{% endblock %}{% block content %}
+{% extends 'portal_base.html' %}{% load static %}{% block title %}Bases de dados científicas · Biblioteca Rovuma{% endblock %}{% block content %}
 <header class="portal-page-heading"><div><p class="eyebrow">Investigação científica</p><h1>Bases de dados científicas</h1><p class="muted">Descubra artigos, livros e dados de investigação nas principais fontes externas.</p></div></header>
 <section class="panel"><h2>Pesquisar publicações</h2><form class="portal-research-form" method="get" action="{% url 'research' %}"><div><label for="research-source">Base de dados</label><select id="research-source" name="fonte" required>{% for source in sources %}<option value="{{ source.key }}"{% if source.key == provider %} selected{% endif %}>{{ source.name }} — {{ source.mode }}</option>{% endfor %}</select></div><div><label for="research-q">Palavras-chave, título ou autor</label><input id="research-q" type="search" name="q" value="{{ term }}" maxlength="150" required></div><button class="primary">Pesquisar</button></form><p class="small muted">O termo é enviado apenas à fonte seleccionada. Não introduza dados pessoais. Os resultados contêm metadados; o acesso ao texto integral depende da licença. <a href="https://www.ncbi.nlm.nih.gov/About/disclaimer.html" target="_blank" rel="noopener noreferrer">Aviso NCBI</a>.</p></section>
-{% if term and selected_source and not searched %}<section class="panel"><h2>{{ selected_source.name }}</h2><p>A pesquisa desta fonte decorre no sítio oficial. Pode exigir acesso institucional.</p><a href="{% if selected_source.search_url %}{{ selected_source.search_url }}{% else %}{{ selected_source.url }}{% endif %}" target="_blank" rel="noopener noreferrer">Abrir fonte ↗</a></section>{% endif %}{% if error %}<p role="alert" class="panel">{{ error }}</p>{% elif searched %}<section class="panel"><h2>Resultados</h2>{% for item in results %}<article class="record"><h3>{{ item.title }}</h3><p>{{ item.authors }}{% if item.year %} · {{ item.year }}{% endif %}</p>{% if item.url %}<a href="{{ item.url }}" target="_blank" rel="noopener noreferrer">Abrir registo na fonte</a>{% endif %}</article>{% empty %}<p>Nenhum resultado encontrado nesta fonte.</p>{% endfor %}</section>{% endif %}
+{% if term and selected_source and not searched %}<section class="panel"><h2>{{ selected_source.name }}</h2><p>A pesquisa desta fonte decorre no sítio oficial. Pode exigir acesso institucional.</p><a href="{% if selected_source.search_url %}{{ selected_source.search_url }}{% else %}{{ selected_source.url }}{% endif %}" target="_blank" rel="noopener noreferrer">Abrir fonte ↗</a></section>{% endif %}
+{% if error %}
+  <div class="panel" role="alert">
+    <p>{{ error }}</p>
+    {% if selected_source.search_url %}<a href="{{ selected_source.search_url }}" target="_blank" rel="noopener noreferrer">Pesquisar no sítio oficial ↗</a>{% endif %}
+  </div>
+{% elif searched %}
+  <section class="panel">
+    <h2>Resultados{% if provider == 'internet_archive' %} do Internet Archive{% endif %}</h2>
+    {% if provider == 'internet_archive' %}<p class="muted">Consulte no registo original se a obra está em acesso livre ou disponível para empréstimo.</p>{% endif %}
+    {% if results %}
+      <div class="research-results">
+        {% for item in results %}
+          <article class="work-card research-result">
+            {% if item.url %}<a class="research-result-link" href="{{ item.url }}" target="_blank" rel="noopener noreferrer">{% endif %}
+            <div class="research-result-cover" aria-hidden="true">
+              {% if item.cover_url %}<img src="{{ item.cover_url }}" alt="" loading="lazy" referrerpolicy="no-referrer" data-research-cover>{% endif %}
+            </div>
+            <div class="card-body">
+              {% if item.kind %}<p class="small muted">{{ item.kind }}</p>{% endif %}
+              <h3>{{ item.title }}</h3>
+              {% if item.authors or item.year %}<p class="small muted">{% if item.authors %}{{ item.authors }}{% endif %}{% if item.authors and item.year %} · {% endif %}{{ item.year }}</p>{% endif %}
+              {% if item.url %}<span class="research-open">{% if provider == 'internet_archive' %}Abrir no Internet Archive{% else %}Abrir na fonte{% endif %} ↗</span>{% endif %}
+            </div>
+            {% if item.url %}</a>{% endif %}
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p>Nenhum resultado encontrado nesta fonte.</p>
+    {% endif %}
+    {% if archive_previous or archive_next %}
+      <nav class="pagination" aria-label="Páginas de resultados do Internet Archive">
+        {% if archive_previous %}<a class="secondary" href="{% querystring pagina=archive_previous %}">Anterior</a>{% endif %}
+        <span>Página {{ archive_page }}</span>
+        {% if archive_next %}<a class="secondary" href="{% querystring pagina=archive_next %}">Seguinte</a>{% endif %}
+      </nav>
+    {% endif %}
+  </section>
+{% endif %}
 <h2>Directório das fontes</h2><div class="research-grid">{% for source in sources %}<article class="panel research-card"><p class="eyebrow">{{ source.area }}</p><h3>{{ source.name }}</h3><p>{{ source.description }}</p><p class="small muted">{{ source.mode }}</p><a href="{{ source.url }}" target="_blank" rel="noopener noreferrer">Abrir sítio oficial ↗</a>{% if source.search_url %}<a href="{{ source.search_url }}" target="_blank" rel="noopener noreferrer">Pesquisar nesta fonte ↗</a>{% endif %}</article>{% endfor %}</div>
 <p class="small muted">SciELO disponibiliza a API ArticleMeta para recuperação de metadados; a pesquisa por palavras-chave é encaminhada para o sítio oficial nesta versão. Scopus e Web of Science só permitem pesquisa interna quando as credenciais autorizadas estiverem configuradas. Não pressupomos uma subscrição da Universidade.</p>
 {% endblock %}
+{% block scripts %}{% if provider == 'internet_archive' and results %}<script src="{% static 'research-covers.js' %}" defer></script>{% endif %}{% endblock %}

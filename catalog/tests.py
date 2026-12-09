@@ -291,6 +291,41 @@ class ResearchTest(TestCase):
         self.assertEqual(self.client.get(reverse("research")).status_code, 302)
 
     @patch("catalog.research.urlopen")
+    def test_internet_archive_search_displays_texts_and_original_records(self, fetch):
+        from django.core.cache import cache
+
+        cache.clear()
+        self.addCleanup(cache.clear)
+        fetch.return_value.__enter__.return_value.read.return_value = b"""
+            {"response":{"numFound":9,"docs":[
+                {"identifier":"manual-rovuma","title":"Manual de botanica",
+                 "creator":["A. Matola","B. Langa"],"year":"1923"},
+                {"identifier":"../bad","title":"Registo inesperado"}
+            ]}}
+        """
+        response = self.client.get(reverse("research"), {"fonte": "internet_archive", "q": "botanica"})
+        self.assertContains(response, "Resultados do Internet Archive")
+        self.assertContains(response, "Manual de botanica")
+        self.assertContains(response, "A. Matola, B. Langa")
+        self.assertContains(response, "https://archive.org/details/manual-rovuma")
+        self.assertContains(response, "https://archive.org/services/img/manual-rovuma")
+        self.assertContains(response, "pagina=2")
+        self.assertNotContains(response, "Registo inesperado")
+        requested_url = fetch.call_args.args[0].full_url
+        self.assertTrue(requested_url.startswith("https://archive.org/advancedsearch.php?"))
+        self.assertIn("mediatype%3Atexts", requested_url)
+        self.assertIn("fl%5B%5D=identifier&fl%5B%5D=title", requested_url)
+        second = self.client.get(reverse("research"), {"fonte": "internet_archive", "q": "botanica", "pagina": "2"})
+        self.assertContains(second, "Página 2")
+        self.assertContains(second, "pagina=1")
+        self.assertIn("page=2", fetch.call_args.args[0].full_url)
+
+        fetch.side_effect = OSError
+        fallback = self.client.get(reverse("research"), {"fonte": "internet_archive", "q": "manual indisponível"})
+        self.assertContains(fallback, "Pesquisar no sítio oficial")
+        self.assertContains(fallback, "https://archive.org/search?query=")
+
+    @patch("catalog.research.urlopen")
     def test_arxiv_search_renders_preprints_in_the_portal(self, fetch):
         from django.core.cache import cache
         cache.clear()

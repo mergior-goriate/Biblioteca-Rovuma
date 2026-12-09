@@ -30,6 +30,7 @@ SOURCES = [
     ('aim', 'African Index Medicus', 'África', 'Literatura africana de saúde, indexada pela OMS.', 'https://indexmedicus.afro.who.int/', 'Ligação externa'),
     ('scholar', 'Google Académico', 'Multidisciplinar', 'Motor de pesquisa de literatura académica.', 'https://scholar.google.com/', 'Ligação externa'),
     ('doab', 'DOAB', 'Livros', 'Directório de livros académicos de acesso aberto.', 'https://doabooks.org/', 'Ligação externa'),
+    ('internet_archive', 'Internet Archive', 'Livros e documentos', 'Pesquisa de livros, manuais e outros textos digitalizados. Consulte as condições de acesso na fonte.', 'https://archive.org/', 'API'),
     ('arxiv', 'arXiv', 'Ciência e tecnologia', 'Preprints; nem todos foram revistos por pares.', 'https://arxiv.org/', 'API'),
     ('agris', 'AGRIS', 'Agricultura e ambiente', 'Literatura sobre alimentação e agricultura da FAO.', 'https://agris.fao.org/', 'Ligação externa'),
     ('scopus', 'Scopus', 'Multidisciplinar', 'Índice comercial; o acesso completo pode exigir subscrição.', 'https://www.scopus.com/', 'Subscrição'),
@@ -80,10 +81,12 @@ SOURCES = [
 
 ]
 API_SOURCES = {key for key, _, _, _, _, mode in SOURCES if mode == 'API'}
+ARCHIVE_PAGE_SIZE = 8
+ARCHIVE_MAX_RESULTS = 10_000
 
 
 def get_json(endpoint, params=None, headers=None):
-    url = endpoint + ('?' + urlencode(params) if params else '')
+    url = endpoint + ('?' + urlencode(params, doseq=True) if params else '')
     req = Request(url, headers={'Accept': 'application/json', 'User-Agent': 'BibliotecaRovuma/1.0', **(headers or {})})
     with urlopen(req, timeout=7) as res:
         data = res.read(2_000_001)
@@ -102,6 +105,39 @@ def row(title, authors='', year='', url='', doi=''):
     if not url and isinstance(doi, str) and doi.startswith('10.') and '/' in doi:
         url = 'https://doi.org/' + quote(doi, safe='/')
     return {'title': title, 'authors': str(authors or '')[:500], 'year': str(year or '')[:20], 'url': url}
+
+
+def archive_query(term):
+    phrase = term.replace('\\', '\\\\').replace('"', '\\"')
+    return f'mediatype:texts AND (title:"{phrase}" OR creator:"{phrase}" OR subject:"{phrase}")'
+
+
+def archive_results(term, page):
+    response = get_json('https://archive.org/advancedsearch.php', {
+        'q': archive_query(term),
+        'output': 'json',
+        'rows': ARCHIVE_PAGE_SIZE,
+        'page': page,
+        'fl[]': ['identifier', 'title', 'creator', 'year'],
+    })['response']
+    results = []
+    for item in response['docs'][:ARCHIVE_PAGE_SIZE]:
+        identifier = item.get('identifier', '')
+        if not isinstance(identifier, str) or not re.fullmatch(r'[A-Za-z0-9_][A-Za-z0-9_.-]{0,199}', identifier):
+            continue
+        creators = item.get('creator', '')
+        if isinstance(creators, list):
+            creators = ', '.join(name for name in creators[:8] if isinstance(name, str))
+        year = item.get('year', '')
+        if isinstance(year, list):
+            year = year[0] if year else ''
+        result = row(item.get('title'), creators, year, 'https://archive.org/details/' + identifier)
+        if result:
+            result['cover_url'] = 'https://archive.org/services/img/' + identifier
+            result['kind'] = 'Texto digitalizado'
+            results.append(result)
+    total = min(int(response['numFound']), ARCHIVE_MAX_RESULTS)
+    return results, total
 
 
 def search(provider, term):
@@ -128,7 +164,10 @@ def search(provider, term):
             title = ' '.join(entry.findtext('a:title', '', atom).split())
             authors = ', '.join(a.findtext('a:name', '', atom) for a in entry.findall('a:author', atom)[:8])
             year = entry.findtext('a:published', '', atom)[:4]
-            results.append(row(title, authors, year, 'https://arxiv.org/abs/' + identifier))
+            result = row(title, authors, year, 'https://arxiv.org/abs/' + identifier)
+            if result:
+                result['kind'] = 'Preprint'
+                results.append(result)
         return results
     if provider == 'scopus' and os.getenv('SCOPUS_API_KEY'):
         headers = {'X-ELS-APIKey': os.environ['SCOPUS_API_KEY']}
@@ -192,23 +231,32 @@ def research(request):
     provider = request.GET.get('fonte','')
     term = request.GET.get('q','').strip()[:150]
     api_sources = API_SOURCES | {key for key, env in [('scopus', 'SCOPUS_API_KEY'), ('wos', 'WOS_API_KEY')] if os.getenv(env)}
-    results, error = [], ''
+    is_archive = provider == 'internet_archive'
+    page_param = request.GET.get('pagina', '')
+    page = int(page_param) if is_archive and re.fullmatch(r'[0-9]{1,4}', page_param) else 1
+    page = max(1, min(page, ARCHIVE_MAX_RESULTS // ARCHIVE_PAGE_SIZE))
+    results, total, error = [], 0, ''
     if term and provider in api_sources:
-        key = 'research:' + sha256((provider+'\0'+term).encode()).hexdigest()
-        results = cache.get(key)
-        if results is None:
-            results = []
+        key = 'research-results:' + sha256(f'{provider}\0{term}\0{page}'.encode()).hexdigest()
+        cached = cache.get(key)
+        if cached is None:
             if not admit(request, 'research', 30):
                 error = 'Limite temporário de pesquisas atingido. Tente mais tarde.'
             else:
                 try:
-                    results = [r for r in search(provider, term) if r][:8]
-                    cache.set(key, results, 300)
+                    if is_archive:
+                        results, total = archive_results(term, page)
+                    else:
+                        results = [r for r in search(provider, term) if r][:8]
+                    cache.set(key, (results, total), 300)
                 except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError, ParseError, DefusedXmlException):
                     error = 'A fonte externa não respondeu ou retornou um formato inesperado. Use a ligação oficial e tente novamente mais tarde.'
+        else:
+            results, total = cached
     external_search = {
         'scholar': ('https://scholar.google.com/scholar', {'q': term}),
         'arxiv': ('https://arxiv.org/search/', {'query': term, 'searchtype': 'all'}),
+        'internet_archive': ('https://archive.org/search', {'query': archive_query(term)}),
         'bvs': ('https://pesquisa.bvsalud.org/portal/', {'q': term}),
         'lilacs': ('https://pesquisa.bvsalud.org/portal/', {'q': term, 'filter[db][]': 'LILACS'}),
         'bdtd': ('https://bdtd.ibict.br/vufind/Search/Results', {'lookfor': term, 'type': 'AllFields'}),
@@ -219,4 +267,11 @@ def research(request):
                 'url': url, 'mode': 'API' if key in api_sources else mode,
                 'search_url': external_search[key][0] + '?' + urlencode(external_search[key][1]) if term and key in external_search else ''}
                for key,name,area,desc,url,mode in SOURCES]
-    return render(request, 'research.html', {'sources':sources, 'provider':provider, 'term':term, 'results':results, 'error':error, 'searched':bool(term and provider in api_sources), 'selected_source':next((source for source in sources if source['key'] == provider), None)})
+    return render(request, 'research.html', {
+        'sources': sources, 'provider': provider, 'term': term, 'results': results, 'error': error,
+        'searched': bool(term and provider in api_sources),
+        'selected_source': next((source for source in sources if source['key'] == provider), None),
+        'archive_previous': page - 1 if is_archive and page > 1 else None,
+        'archive_next': page + 1 if is_archive and page * ARCHIVE_PAGE_SIZE < total else None,
+        'archive_page': page,
+    })

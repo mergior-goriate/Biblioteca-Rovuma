@@ -57,7 +57,10 @@
 {% endblock %}
 
 {% block content %}
-<p><a href="{% url 'academic_portal' %}">Explorar a área académica</a></p>
+<div class="actions catalogue-source-links">
+  <a class="secondary" href="{% url 'academic_portal' %}">Explorar a área académica</a>
+  <a class="secondary" href="{% url 'research' %}?fonte=internet_archive{% if q %}&amp;q={{ q|urlencode }}{% endif %}">Pesquisar no Internet Archive</a>
+</div>
 <section aria-labelledby="catalogue-title">
   <div class="section-head catalogue-results-heading">
     <h1 id="catalogue-title" tabindex="-1">{% if selected_collection %}{{ selected_collection.name }}{% else %}Obras{% endif %}</h1>
