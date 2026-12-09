@@ -30,6 +30,7 @@ SOURCES = [
     ('aim', 'African Index Medicus', 'África', 'Literatura africana de saúde, indexada pela OMS.', 'https://indexmedicus.afro.who.int/', 'Ligação externa'),
     ('scholar', 'Google Académico', 'Multidisciplinar', 'Motor de pesquisa de literatura académica.', 'https://scholar.google.com/', 'Ligação externa'),
     ('doab', 'DOAB', 'Livros', 'Directório de livros académicos de acesso aberto.', 'https://doabooks.org/', 'Ligação externa'),
+    ('internet_archive', 'Internet Archive', 'Livros e documentos', 'Pesquisa de livros, manuais e outros textos digitalizados. Consulte as condições de acesso na fonte.', 'https://archive.org/', 'API'),
     ('arxiv', 'arXiv', 'Ciência e tecnologia', 'Preprints; nem todos foram revistos por pares.', 'https://arxiv.org/', 'API'),
     ('agris', 'AGRIS', 'Agricultura e ambiente', 'Literatura sobre alimentação e agricultura da FAO.', 'https://agris.fao.org/', 'Ligação externa'),
     ('scopus', 'Scopus', 'Multidisciplinar', 'Índice comercial; o acesso completo pode exigir subscrição.', 'https://www.scopus.com/', 'Subscrição'),
@@ -83,7 +84,7 @@ API_SOURCES = {key for key, _, _, _, _, mode in SOURCES if mode == 'API'}
 
 
 def get_json(endpoint, params=None, headers=None):
-    url = endpoint + ('?' + urlencode(params) if params else '')
+    url = endpoint + ('?' + urlencode(params, doseq=True) if params else '')
     req = Request(url, headers={'Accept': 'application/json', 'User-Agent': 'BibliotecaRovuma/1.0', **(headers or {})})
     with urlopen(req, timeout=7) as res:
         data = res.read(2_000_001)
@@ -104,7 +105,32 @@ def row(title, authors='', year='', url='', doi=''):
     return {'title': title, 'authors': str(authors or '')[:500], 'year': str(year or '')[:20], 'url': url}
 
 
+def archive_query(term):
+    phrase = term.replace('\\', '\\\\').replace('"', '\\"')
+    return f'mediatype:texts AND (title:"{phrase}" OR creator:"{phrase}" OR subject:"{phrase}")'
+
+
 def search(provider, term):
+    if provider == 'internet_archive':
+        response = get_json('https://archive.org/advancedsearch.php', {
+            'q': archive_query(term),
+            'output': 'json',
+            'rows': 8,
+            'fl[]': ['identifier', 'title', 'creator', 'year'],
+        })
+        results = []
+        for item in response['response']['docs'][:8]:
+            identifier = item.get('identifier', '')
+            if not isinstance(identifier, str) or not re.fullmatch(r'[A-Za-z0-9_][A-Za-z0-9_.-]{0,199}', identifier):
+                continue
+            creators = item.get('creator', '')
+            if isinstance(creators, list):
+                creators = ', '.join(name for name in creators[:8] if isinstance(name, str))
+            year = item.get('year', '')
+            if isinstance(year, list):
+                year = year[0] if year else ''
+            results.append(row(item.get('title'), creators, year, 'https://archive.org/details/' + identifier))
+        return results
     if provider == 'arxiv':
         # The public API asks clients to space requests at least three seconds apart.
         if not cache.add('research:arxiv:request', True, 3):
@@ -209,6 +235,7 @@ def research(request):
     external_search = {
         'scholar': ('https://scholar.google.com/scholar', {'q': term}),
         'arxiv': ('https://arxiv.org/search/', {'query': term, 'searchtype': 'all'}),
+        'internet_archive': ('https://archive.org/search', {'query': archive_query(term)}),
         'bvs': ('https://pesquisa.bvsalud.org/portal/', {'q': term}),
         'lilacs': ('https://pesquisa.bvsalud.org/portal/', {'q': term, 'filter[db][]': 'LILACS'}),
         'bdtd': ('https://bdtd.ibict.br/vufind/Search/Results', {'lookfor': term, 'type': 'AllFields'}),
