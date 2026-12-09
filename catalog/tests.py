@@ -200,6 +200,34 @@ class CatalogueTest(TestCase):
         self.assertNotContains(response, 'Departamento B')
         self.assertEqual(self.client.get(reverse('academic_memberships')).status_code, 403)
 
+    def test_academic_filters_combine_and_preserve_student_scope(self):
+        from .models import AcademicUnit, AcademicMembership
+
+        course = AcademicUnit.objects.create(name='Biologia', level=AcademicUnit.Level.DEGREE)
+        year = AcademicUnit.objects.create(name='1.º ano', level=AcademicUnit.Level.YEAR, parent=course)
+        subject = AcademicUnit.objects.create(name='Ecologia', level=AcademicUnit.Level.SUBJECT, parent=year)
+        other = AcademicUnit.objects.create(name='Geologia', level=AcademicUnit.Level.SUBJECT)
+        self.work.kind = Work.Kind.MANUAL
+        self.work.save(update_fields=['kind'])
+        subject.works.add(
+            self.work,
+            Work.objects.create(title='Obra em rascunho', language='Português', kind=Work.Kind.MANUAL),
+        )
+        other.works.add(self.work)
+        AcademicMembership.objects.create(user=self.student, unit=subject, role=AcademicMembership.Role.STUDENT)
+        self.client.force_login(self.student)
+
+        query = {'tipo': 'manual', 'idioma': self.work.language, 'formato': 'fisico', 'ano': str(self.edition.year)}
+        result = self.client.get(reverse('academic_portal'), query)
+        self.assertContains(result, 'Ecologia &amp; conservação', count=2)
+        self.assertNotContains(result, 'Obra em rascunho')
+        self.assertNotContains(self.client.get(reverse('academic_portal'), {**query, 'formato': 'digital'}),
+                               'Ecologia &amp; conservação')
+        scoped = self.client.get(reverse('my_academic'), {**query, 'ano': f'curricular-{year.pk}'})
+        self.assertContains(scoped, 'Ecologia &amp; conservação', count=1)
+        self.assertNotContains(scoped, 'Geologia')
+        self.assertContains(scoped, f'value="curricular-{year.pk}" selected')
+
     def test_apa_article_and_structured_author(self):
         self.work.kind = Work.Kind.ARTICLE; self.work.save()
         self.work.authors.add(Author.objects.create(name='Ana Matola', apa_name='Matola, A.'))

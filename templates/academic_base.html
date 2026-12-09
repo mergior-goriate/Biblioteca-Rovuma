@@ -1,0 +1,17 @@
+{% extends "portal_base.html" %}
+{% load static %}
+{% block styles %}{{ block.super }}<link rel="stylesheet" href="{% static 'academic.css' %}">{% endblock %}
+{% block content %}
+<div class="academic-page">
+  <header class="academic-heading">
+    <h1>{% block academic_heading %}Área Académica{% endblock %}</h1>
+    <nav class="academic-nav" aria-label="Área Académica">
+      {% with route=request.resolver_match.url_name %}
+        <a href="{% url 'academic_portal' %}"{% if route == 'academic_portal' %} aria-current="page"{% endif %}>Explorar unidades</a>
+        <a href="{% url 'my_academic' %}"{% if route == 'my_academic' %} aria-current="page"{% endif %}>A minha área académica</a>
+      {% endwith %}
+    </nav>
+  </header>
+  {% block academic_content %}{% endblock %}
+</div>
+{% endblock %}

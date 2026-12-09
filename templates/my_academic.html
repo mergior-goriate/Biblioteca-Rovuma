@@ -1,1 +1,30 @@
-{% extends 'portal_base.html' %}{% block content %}<header class="portal-page-heading"><h1>A minha área académica</h1></header><section class="panel"><h2>Funções e unidades</h2>{% for membership in memberships %}<p>{{ membership.unit }} · {{ membership.get_role_display }}</p>{% empty %}<p>Sem associação académica.</p>{% endfor %}</section>{% for unit in units %}<section class="panel"><h2>{{ unit }}</h2>{% if unit.pk in editable %}<p><a href="{% url 'academic_works' unit.pk %}">Gerir obras da unidade</a></p>{% endif %}{% for work in unit.works.all %}{% if work.state == 'published' %}<p><a href="{% url 'work' work.pk %}">{{ work }}</a></p>{% endif %}{% endfor %}</section>{% endfor %}{% endblock %}
+{% extends "academic_base.html" %}
+{% block title %}A minha área académica · Biblioteca Rovuma{% endblock %}
+{% block academic_heading %}A minha área académica{% endblock %}
+{% block academic_content %}
+{% if memberships %}
+<section class="panel academic-memberships" aria-labelledby="academic-memberships-heading">
+  <h2 id="academic-memberships-heading">As minhas associações</h2>
+  <ul>
+    {% for membership in memberships %}
+    <li>{% if filters_active %}<span>{{ membership.unit.name }}</span>{% else %}<a href="#academic-unit-{{ membership.unit_id }}">{{ membership.unit.name }}</a>{% endif %}<span>{{ membership.get_role_display }}</span></li>
+    {% endfor %}
+  </ul>
+</section>
+{% include "academic_filters.html" %}
+<section aria-labelledby="my-academic-units">
+  <div class="academic-results"><h2 id="my-academic-units">As minhas unidades</h2></div>
+  <div class="academic-grid">
+    {% for unit in units %}{% include "academic_unit.html" %}{% empty %}
+    <p class="panel">Nenhuma das suas unidades corresponde aos filtros seleccionados.</p>
+    {% endfor %}
+  </div>
+</section>
+{% else %}
+<section class="panel academic-empty">
+  <h2>Ainda sem associação académica</h2>
+  <p>Este espaço reúne as unidades e obras de apoio associadas à sua conta.</p>
+  <a class="primary" href="{% url 'academic_portal' %}">Explorar unidades académicas</a>
+</section>
+{% endif %}
+{% endblock %}
