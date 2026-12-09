@@ -1,1 +1,27 @@
-{% extends 'portal_base.html' %}{% block content %}<h1>Empréstimo digital</h1><section class="panel"><h2>{{ policy.version.document.edition.work }}</h2><p>Prazo: {{ policy.days }} dias. Lugares livres: {{ available }}.</p>{% if active %}<p>Válido até {{ active.expires }}</p><a href="{% url 'reader' policy.version_id %}">Ler</a><form method="post" action="{% url 'loan_return' policy.version_id %}">{% csrf_token %}<button>Devolver</button></form>{% else %}<form method="post" action="{% url 'loan_borrow' policy.version_id %}">{% csrf_token %}<button{% if not available %} disabled{% endif %}>Requisitar</button></form>{% endif %}</section>{% endblock %}
+{% extends "portal_base.html" %}
+{% block title %}Empréstimo digital · Biblioteca Rovuma{% endblock %}
+{% block content %}
+<a class="back" href="{% url 'work' policy.version.document.edition.work_id %}">← Voltar à obra</a>
+<section class="panel">
+  <h1>Empréstimo digital</h1>
+  <h2>{{ policy.version.document.edition.work }}</h2>
+  {% if active %}
+    <p>Pode ler até <time datetime="{{ active.expires|date:'c' }}">{{ active.expires|date:"d/m/Y, H:i" }}</time>.</p>
+    <div class="actions">
+      <a class="primary" href="{% url 'reader' policy.version_id %}">Ler</a>
+      <form method="post" action="{% url 'loan_return' policy.version_id %}">
+        {% csrf_token %}
+        <button class="secondary">Devolver obra</button>
+      </form>
+    </div>
+  {% elif available %}
+    <p>Prazo do empréstimo: {{ policy.days }} dia{{ policy.days|pluralize }}.</p>
+    <form method="post" action="{% url 'loan_borrow' policy.version_id %}">
+      {% csrf_token %}
+      <button class="primary">Fazer empréstimo</button>
+    </form>
+  {% else %}
+    <p>Indisponível para empréstimo neste momento. Poderá requisitar a obra após uma devolução ou o fim de um prazo.</p>
+  {% endif %}
+</section>
+{% endblock %}

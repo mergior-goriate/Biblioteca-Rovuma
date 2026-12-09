@@ -9,7 +9,7 @@ from django.db import IntegrityError, transaction
 from django import forms
 from django.contrib import messages
 from django.core.paginator import Paginator
-from django.db.models import Q, Exists, OuterRef, Prefetch
+from django.db.models import Count, Q, Exists, OuterRef, Prefetch
 from django.http import FileResponse, Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
@@ -18,7 +18,8 @@ from django.views.decorators.http import require_POST, require_safe
 
 from accounts.access import EDITOR, can_manage, has, permission, require, student
 from audit.models import record
-from documents.models import Version, SearchText
+from documents.loans import EXCLUSIVE_KINDS, work_has_active_loan
+from documents.models import DigitalLoan, Version, SearchText
 from reading.models import Bookmark, Progress, SavedWork
 from .availability import has_consultable_format, unpublish_if_unavailable
 from .bibliography import as_apa, as_bibtex, as_ris
@@ -111,14 +112,33 @@ def catalogue(request):
 
 
 @require(allowed)
+@never_cache
 def detail(request, pk):
     work = get_object_or_404(visible(), pk=pk)
-    versions = Version.objects.filter(document__edition__work=work, state=Version.State.PUBLISHED).select_related("document__edition")
+    versions = Version.objects.filter(document__edition__work=work, state=Version.State.PUBLISHED).select_related(
+        "document__edition", "loan_policy",
+    )
+    is_student = student(request.user)
+    if is_student:
+        now = timezone.now()
+        student_loan = DigitalLoan.objects.filter(
+            policy__version=OuterRef("pk"), reader=request.user, expires__gt=now, returned__isnull=True,
+        )
+        versions = list(versions.annotate(
+            borrowed=Exists(student_loan),
+            active_count=Count("loan_policy__loans", filter=Q(
+                loan_policy__loans__expires__gt=now, loan_policy__loans__returned__isnull=True,
+            )),
+        ))
+        exclusive = work.kind in EXCLUSIVE_KINDS
+        occupied = exclusive and any(hasattr(version, "loan_policy") for version in versions) and work_has_active_loan(work)
+        for version in versions:
+            if hasattr(version, "loan_policy"):
+                version.loan_available = not occupied if exclusive else version.active_count < version.loan_policy.seats
     copies = list(Copy.objects.filter(edition__work=work, state=Copy.State.LOCAL)
                   .select_related("location", "edition")
                   .order_by("location__name", "edition__label", "inventory"))
-    saved = student(request.user) and SavedWork.objects.filter(user=request.user, work=work).exists()
-    return render(request, "work.html", {"work": work, "versions": versions, "copies": copies, "saved": saved,
+    return render(request, "work.html", {"work": work, "versions": versions, "copies": copies,
                                          "collections": work.collections.filter(published=True)})
 
 

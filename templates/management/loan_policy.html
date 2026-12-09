@@ -1,1 +1,11 @@
-{% extends 'management/base.html' %}{% block content %}<h1>Política de empréstimo digital</h1><p>{{ version.document.edition.work }}. Exclusivo para uma versão autorizada em modo só leitura. Declare a autorização antes de activar.</p><form method="post">{% csrf_token %}{{ form.as_p }}<button>Guardar política</button></form>{% endblock %}
+{% extends "management/base.html" %}
+{% block content %}
+<h1>Política de empréstimo digital</h1>
+<p>{{ version.document.edition.work }} · {{ version.document.edition.label }}</p>
+<p>Registe a autorização para emprestar esta versão em modo só leitura.</p>
+{% if exclusive %}<p>As versões desta obra sujeitas a empréstimo podem ser requisitadas por um estudante de cada vez.</p>{% endif %}
+<form method="post">
+  {% csrf_token %}{{ form.as_p }}
+  <button class="primary">Guardar política</button>
+</form>
+{% endblock %}

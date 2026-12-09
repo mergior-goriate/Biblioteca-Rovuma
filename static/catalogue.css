@@ -256,7 +256,6 @@ html:has(.catalogue-page) { scroll-padding-block-start: 155px; }
 }
 .portal-research-form > div { min-inline-size: 0; }
 .reader-portal .work-detail img { border-radius: 10px; max-inline-size: 100%; }
-.reader-portal .reader .toolbar { padding: .65rem; gap: .5rem; }
 @media (max-width: 740px) {
   .portal-research-form { grid-template-columns: minmax(0, 1fr); }
   .portal-access-actions > a { flex: 1 1 100%; }

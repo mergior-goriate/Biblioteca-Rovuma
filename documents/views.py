@@ -139,7 +139,7 @@ def version_for(user, pk):
     version = get_object_or_404(versions, pk=pk)
     if not has(user, EDITOR):
         from .loans import enforce_loan
-        enforce_loan(user, version)
+        version.active_loan = enforce_loan(user, version)
     return version
 
 

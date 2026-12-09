@@ -1,16 +1,57 @@
-{% extends editorial|yesno:"management/base.html,portal_base.html" %}{% load static %}{% block content %}
-{% if editorial %}<a class="back" href="{% url 'manage_work' work.pk %}#documento-{{ version.pk }}">← Gestão da obra</a>
-{% else %}<a class="back" href="{% url 'work' work.pk %}">← Dados da obra</a>{% endif %}
-<div class="section-head"><div><p class="eyebrow">{{ version.get_access_mode_display }}</p><h1>{{ work.title }}</h1></div>
-{% if version.access_mode == 'download' and version.state == 'published' %}<a class="primary" href="{% url 'download' version.pk %}">Descarregar original</a>{% endif %}</div>
-<section id="reader" class="reader" data-pdf="{% url 'pdf' version.pk %}" data-page="{{ page }}" data-update="{% if personal %}{% url 'reading_update' version.pk %}{% endif %}" data-assets="{% static 'vendor/' %}">
-<div class="toolbar">
-<button type="button" id="previous" class="secondary">Anterior</button><label class="page-control">Página <input id="page" type="number" min="1" max="{{ version.pages }}" value="{{ page }}"></label><span id="page-total">/ {{ version.pages }}</span><button type="button" id="next" class="secondary">Seguinte</button>
-<button type="button" id="zoom-out" class="secondary" aria-label="Reduzir zoom">−</button><button type="button" id="zoom-in" class="secondary" aria-label="Aumentar zoom">+</button><button type="button" id="fit" class="secondary">Ajustar largura</button>
-{% if personal %}<button type="button" id="marker" class="secondary" aria-pressed="false">Guardar marcador</button>{% endif %}
-</div>
-<form id="pdf-search" class="toolbar">{% csrf_token %}<label for="pdf-query" class="sr-only">Pesquisar no PDF</label><input id="pdf-query" type="search" required maxlength="120" placeholder="Pesquisar no PDF"><button class="secondary">Procurar texto</button></form>
-<p id="reader-status" class="reader-status" role="status">A abrir o documento…</p>
-<div class="canvas-wrap" id="canvas-wrap"><canvas id="page-canvas" aria-label="Página do documento"></canvas></div>
-<details class="transcript"><summary>Texto da página</summary><p id="page-text"></p></details>
-</section>{% endblock %}{% block scripts %}<script type="module" src="{% static 'reader.mjs' %}"></script>{% endblock %}
+{% extends editorial|yesno:"management/base.html,portal_base.html" %}
+{% load static %}
+{% block title %}{{ work.title }} · Leitura · Biblioteca Rovuma{% endblock %}
+{% block styles %}{{ block.super }}<link rel="stylesheet" href="{% static 'reader.css' %}">{% endblock %}
+{% block content %}
+<header class="reader-heading">
+  {% if editorial %}<a class="back" href="{% url 'manage_work' work.pk %}#documento-{{ version.pk }}">← Gestão da obra</a>
+  {% else %}<a class="back" href="{% url 'work' work.pk %}">← Ficha da obra</a>{% endif %}
+  <h1>{{ work.title }}</h1>
+  <div class="reader-heading-actions">
+    <p class="muted">{{ version.document.edition.label }} · {{ version.get_access_mode_display }}</p>
+    {% if version.access_mode == 'download' and version.state == 'published' %}<a class="secondary" href="{% url 'download' version.pk %}">Descarregar original</a>{% endif %}
+  </div>
+  {% if version.active_loan %}
+  <div class="reader-loan">
+    <p>Empréstimo até <time datetime="{{ version.active_loan.expires|date:'c' }}">{{ version.active_loan.expires|date:"d/m/Y, H:i" }}</time></p>
+    <form method="post" action="{% url 'loan_return' version.pk %}">
+      {% csrf_token %}
+      <button class="secondary">Devolver obra</button>
+    </form>
+  </div>
+  {% endif %}
+</header>
+<section id="reader" class="reader" aria-label="Leitor de documentos"
+  data-pdf="{% url 'pdf' version.pk %}" data-page="{{ page }}"
+  data-update="{% if personal %}{% url 'reading_update' version.pk %}{% endif %}" data-assets="{% static 'vendor/' %}"
+  {% if version.active_loan %}data-loan-expires="{{ version.active_loan.expires|date:'U' }}" data-server-time="{% now 'U' %}" data-loan-url="{% url 'loan_page' version.pk %}"{% endif %}>
+  <div class="toolbar reader-toolbar">
+    <div class="reader-controls" role="group" aria-label="Navegação entre páginas">
+      <button type="button" id="previous" class="secondary">Anterior</button>
+      <label class="page-control" for="page"><span class="sr-only">Página</span><input aria-describedby="page-total" id="page" type="number" min="1" max="{{ version.pages }}" value="{{ page }}"></label>
+      <span id="page-total">/ {{ version.pages }}</span>
+      <button type="button" id="next" class="secondary">Seguinte</button>
+    </div>
+    <div class="reader-controls" role="group" aria-label="Zoom da página">
+      <button type="button" id="zoom-out" class="secondary" aria-label="Reduzir zoom">−</button>
+      <button type="button" id="zoom-in" class="secondary" aria-label="Aumentar zoom">+</button>
+      <button type="button" id="fit" class="secondary">Ajustar largura</button>
+    </div>
+    {% if personal %}<button type="button" id="marker" class="secondary" aria-pressed="false">Guardar marcador</button>{% endif %}
+  </div>
+  <div class="reader-search-row">
+    <form id="pdf-search" class="reader-search" role="search" aria-label="Documento">
+      {% csrf_token %}
+      <label for="pdf-query" class="sr-only">Pesquisar no PDF</label>
+      <input id="pdf-query" type="search" required maxlength="120" placeholder="Pesquisar no PDF">
+      <button class="secondary">Procurar texto</button>
+    </form>
+    <p id="reader-status" class="reader-status" role="status">A abrir o documento…</p>
+  </div>
+  <div class="canvas-wrap" id="canvas-wrap" tabindex="0" aria-label="Área da página do documento">
+    <canvas id="page-canvas" aria-label="Página do documento"></canvas>
+  </div>
+  <details class="transcript"><summary>Texto da página</summary><p id="page-text"></p></details>
+</section>
+{% endblock %}
+{% block scripts %}<script type="module" src="{% static 'reader.mjs' %}"></script>{% endblock %}
