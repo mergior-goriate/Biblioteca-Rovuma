@@ -281,17 +281,6 @@ html:has(.catalogue-page) { scroll-padding-block-start: 155px; }
 .research-result h3 { font-family: inherit; font-size: 1rem; line-height: 1.35; }
 .research-open { color: var(--blue); font-size: .86rem; font-weight: 650; }
 .research-result-link:hover .research-open { text-decoration: underline; }
-.archive-reader-heading { align-items: start; margin-bottom: .8rem; }
-.archive-reader-heading h1 { overflow-wrap: anywhere; }
-.archive-reader-frame {
-  display: block;
-  width: 100%;
-  min-height: 30rem;
-  height: 75dvh;
-  border: 1px solid var(--line);
-  border-radius: var(--round);
-  background: var(--pale);
-}
 @media (max-width: 600px) {
   .research-results { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
 }

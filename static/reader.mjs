@@ -164,9 +164,14 @@ try {
             disableAutoFetch: true, disableStream: true, isEvalSupported: false, useWasm: false,
         });
         doc = await loadingTask.promise;
+        pageInput.max = doc.numPages;
         document.querySelector('#page-total').textContent = '/ ' + doc.numPages;
         show(page);
     }
 } catch {
-    if (!expired) status.textContent = 'O documento não abriu. Verifique a ligação ou volte a iniciar sessão.';
+    if (!expired) {
+        status.textContent = root.hasAttribute('data-archive-reader')
+            ? 'O PDF não abriu nesta página. Use a ligação para o Internet Archive.'
+            : 'O documento não abriu. Verifique a ligação ou volte a iniciar sessão.';
+    }
 }

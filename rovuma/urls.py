@@ -43,6 +43,7 @@ urlpatterns = [
     path("gestao-biblioteca/consultas/<int:pk>/devolver/", academic.return_copy, name="return_copy"),
     path("bases-de-dados/", research.research, name="research"),
     path("bases-de-dados/internet-archive/<str:identifier>/", research.archive_reader, name="archive_reader"),
+    path("bases-de-dados/internet-archive/<str:identifier>/pdf/", research.archive_pdf, name="archive_pdf"),
     path("catalogo/", catalog.catalogue, name="catalogue"),
     path("obra/<int:pk>/", catalog.detail, name="work"),
     path("obra/<int:pk>/capa/", catalog.cover, name="cover"),

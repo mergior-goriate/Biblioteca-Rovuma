@@ -4,12 +4,18 @@
 {% block styles %}{{ block.super }}<link rel="stylesheet" href="{% static 'reader.css' %}">{% endblock %}
 {% block content %}
 <header class="reader-heading">
-  {% if editorial %}<a class="back" href="{% url 'manage_work' work.pk %}#documento-{{ version.pk }}">← Gestão da obra</a>
+  {% if archive_search_url %}<a class="back" href="{{ archive_search_url }}">← Voltar aos resultados</a>
+  {% elif editorial %}<a class="back" href="{% url 'manage_work' work.pk %}#documento-{{ version.pk }}">← Gestão da obra</a>
   {% else %}<a class="back" href="{% url 'work' work.pk %}">← Ficha da obra</a>{% endif %}
   <h1>{{ work.title }}</h1>
   <div class="reader-heading-actions">
-    <p class="muted">{{ version.document.edition.label }} · {{ version.get_access_mode_display }}</p>
-    {% if version.access_mode == 'download' and version.state == 'published' %}<a class="secondary" href="{% url 'download' version.pk %}">Descarregar original</a>{% endif %}
+    {% if archive_source_url %}
+      <p class="muted">Fonte: Internet Archive</p>
+      <a class="secondary" href="{{ archive_source_url }}" target="_blank" rel="noopener noreferrer">Abrir no Internet Archive ↗</a>
+    {% else %}
+      <p class="muted">{{ version.document.edition.label }} · {{ version.get_access_mode_display }}</p>
+      {% if version.access_mode == 'download' and version.state == 'published' %}<a class="secondary" href="{% url 'download' version.pk %}">Descarregar original</a>{% endif %}
+    {% endif %}
   </div>
   {% if version.active_loan %}
   <div class="reader-loan">
@@ -22,14 +28,15 @@
   {% endif %}
 </header>
 <section id="reader" class="reader" aria-label="Leitor de documentos"
-  data-pdf="{% url 'pdf' version.pk %}" data-page="{{ page }}"
+  data-pdf="{% if archive_pdf_url %}{{ archive_pdf_url }}{% else %}{% url 'pdf' version.pk %}{% endif %}" data-page="{{ page }}"
+  {% if archive_source_url %}data-archive-reader{% endif %}
   data-update="{% if personal %}{% url 'reading_update' version.pk %}{% endif %}" data-assets="{% static 'vendor/' %}"
   {% if version.active_loan %}data-loan-expires="{{ version.active_loan.expires|date:'U' }}" data-server-time="{% now 'U' %}" data-loan-url="{% url 'loan_page' version.pk %}"{% endif %}>
   <div class="toolbar reader-toolbar">
     <div class="reader-controls" role="group" aria-label="Navegação entre páginas">
       <button type="button" id="previous" class="secondary">Anterior</button>
-      <label class="page-control" for="page"><span class="sr-only">Página</span><input aria-describedby="page-total" id="page" type="number" min="1" max="{{ version.pages }}" value="{{ page }}"></label>
-      <span id="page-total">/ {{ version.pages }}</span>
+      <label class="page-control" for="page"><span class="sr-only">Página</span><input aria-describedby="page-total" id="page" type="number" min="1"{% if version.pages %} max="{{ version.pages }}"{% endif %} value="{{ page }}"></label>
+      <span id="page-total">{% if version.pages %}/ {{ version.pages }}{% endif %}</span>
       <button type="button" id="next" class="secondary">Seguinte</button>
     </div>
     <div class="reader-controls" role="group" aria-label="Zoom da página">

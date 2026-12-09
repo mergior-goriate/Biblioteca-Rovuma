@@ -1,15 +1,16 @@
-"""External scientific discovery. Fixed read-only provider endpoints; only bibliographic metadata."""
+"""External scientific discovery and reading from fixed provider endpoints."""
 import json
 import os
 import re
 from xml.etree.ElementTree import ParseError
-from urllib.parse import quote, urlencode
-from urllib.request import Request, urlopen
+from urllib.error import HTTPError
+from urllib.parse import quote, urlencode, urlsplit
+from urllib.request import HTTPRedirectHandler, Request, build_opener, urlopen
 
 from defusedxml.common import DefusedXmlException
 from defusedxml.ElementTree import fromstring
 from django.core.cache import cache
-from django.http import Http404
+from django.http import FileResponse, Http404, HttpResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.views.decorators.cache import never_cache
@@ -146,53 +147,61 @@ def archive_results(term, page):
     return results, total
 
 
-def archive_full_text_title(record):
+def archive_full_text(record):
     metadata = record.get('metadata', {})
     false_flags = (None, False, '', 'false', '0')
     if (metadata.get('mediatype') != 'texts'
             or record.get('is_dark') not in false_flags
             or metadata.get('access-restricted-item') not in false_flags
             or metadata.get('source') == 'lendinglibrary'):
-        return ''
+        return None
 
     collections = metadata.get('collection') or []
     if isinstance(collections, str):
         collections = [collections]
     if {'inlibrary', 'printdisabled'} & set(collections):
-        return ''
+        return None
 
     for file in record.get('files', []):
         name = file.get('name', '')
-        if (file.get('private') in false_flags
+        if (isinstance(name, str) and '/' not in name and '\\' not in name
+                and file.get('private') in false_flags
                 and file.get('format') in {'PDF', 'Text PDF', 'Grayscale PDF', 'Image Container PDF'}
                 and name.lower().endswith('.pdf')
                 and not name.lower().endswith(('_preview.pdf', '_sample.pdf'))):
             title = metadata.get('title', '')
             if isinstance(title, list):
                 title = next((part for part in title if isinstance(part, str) and part.strip()), '')
-            return title.strip()[:400] if isinstance(title, str) else ''
-    return ''
+            if isinstance(title, str) and title.strip():
+                return title.strip()[:400], name
+    return None
+
+
+def archive_publication(request, identifier):
+    if not ARCHIVE_IDENTIFIER.fullmatch(identifier):
+        raise Http404
+    cache_key = f'archive-public-pdf:{identifier}'
+    publication = cache.get(cache_key)
+    if publication is None:
+        if not admit(request, 'research', 30):
+            return ()
+        try:
+            publication = archive_full_text(get_json(f'{ARCHIVE_ORIGIN}/metadata/{identifier}')) or ()
+        except (OSError, ValueError, TypeError, AttributeError, KeyError):
+            return ()
+        cache.set(cache_key, publication, 300)
+    return publication
 
 
 @require(allowed)
 @require_safe
 @never_cache
 def archive_reader(request, identifier):
-    if not ARCHIVE_IDENTIFIER.fullmatch(identifier):
-        raise Http404
+    publication = archive_publication(request, identifier)
     source_url = f'{ARCHIVE_ORIGIN}/details/{identifier}'
-    cache_key = f'archive-embed-title:{identifier}'
-    title = cache.get(cache_key)
-    if title is None:
-        if not admit(request, 'research', 30):
-            return redirect(source_url)
-        try:
-            title = archive_full_text_title(get_json(f'{ARCHIVE_ORIGIN}/metadata/{identifier}'))
-        except (OSError, ValueError, TypeError, AttributeError, KeyError):
-            return redirect(source_url)
-        cache.set(cache_key, title, 300)
-    if not title:
+    if not publication:
         return redirect(source_url)
+    title, _ = publication
 
     params = {'fonte': 'internet_archive'}
     term = request.GET.get('q', '').strip()[:150]
@@ -201,12 +210,71 @@ def archive_reader(request, identifier):
         page = request.GET.get('pagina', '')
         if re.fullmatch(r'[0-9]{1,4}', page):
             params['pagina'] = page
-    return render(request, 'archive_reader.html', {
-        'title': title,
-        'embed_url': f'{ARCHIVE_ORIGIN}/embed/{identifier}',
-        'source_url': source_url,
-        'search_url': reverse('research') + '?' + urlencode(params),
+    return render(request, 'reader.html', {
+        'work': {'title': title},
+        'archive_pdf_url': reverse('archive_pdf', args=[identifier]),
+        'archive_source_url': source_url,
+        'archive_search_url': reverse('research') + '?' + urlencode(params),
+        'page': 1,
     })
+
+
+class ArchiveDownloadRedirect(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        target = urlsplit(newurl)
+        host = target.hostname or ''
+        if (target.scheme != 'https' or (host != 'archive.org' and not host.endswith('.archive.org'))
+                or target.username or target.password or target.port not in (None, 443)):
+            raise HTTPError(req.full_url, code, 'Redireccionamento não permitido', headers, fp)
+        redirected = super().redirect_request(req, fp, code, msg, headers, newurl)
+        if redirected and req.get_method() == 'HEAD':
+            redirected.method = 'HEAD'
+        return redirected
+
+
+archive_download = build_opener(ArchiveDownloadRedirect())
+
+
+@require(allowed)
+@require_safe
+@never_cache
+def archive_pdf(request, identifier):
+    publication = archive_publication(request, identifier)
+    if not publication:
+        raise Http404
+    _, filename = publication
+    source = f'{ARCHIVE_ORIGIN}/download/{identifier}/{quote(filename, safe="")}'
+    headers = {'Accept': 'application/pdf', 'User-Agent': 'BibliotecaRovuma/1.0'}
+    byte_range = request.headers.get('Range')
+    if byte_range:
+        match = re.fullmatch(r'bytes=([0-9]{0,18})-([0-9]{0,18})', byte_range)
+        if not match or not any(match.groups()):
+            return HttpResponse(status=416)
+        headers['Range'] = byte_range
+    try:
+        upstream = archive_download.open(Request(source, headers=headers, method=request.method), timeout=15)
+    except HTTPError as error:
+        with error:
+            if error.code in (401, 403, 404, 410):
+                raise Http404 from error
+            if error.code == 416:
+                response = HttpResponse(status=416)
+                if error.headers.get('Content-Range'):
+                    response['Content-Range'] = error.headers['Content-Range']
+                return response
+        return HttpResponse(status=502)
+    except (OSError, ValueError):
+        return HttpResponse(status=502)
+    if upstream.status not in (200, 206) or upstream.headers.get_content_type() != 'application/pdf':
+        upstream.close()
+        return HttpResponse(status=502)
+
+    response = FileResponse(upstream, status=upstream.status, content_type='application/pdf',
+                            filename='leitura.pdf', headers={'Content-Security-Policy': "default-src 'none'; sandbox"})
+    for header in ('Accept-Ranges', 'Content-Length', 'Content-Range'):
+        if header in upstream.headers:
+            response[header] = upstream.headers[header]
+    return response
 
 
 def search(provider, term):
