@@ -1,7 +1,9 @@
 import csv
 import hashlib
+import logging
 import secrets
 from datetime import timedelta
+from smtplib import SMTPException
 
 from django import forms
 from django.contrib import messages
@@ -10,6 +12,7 @@ from django.contrib.auth.tokens import PasswordResetTokenGenerator
 from django.contrib.auth.views import LoginView, PasswordChangeView, PasswordResetView, redirect_to_login
 from django.contrib.auth.forms import AuthenticationForm, PasswordResetForm, SetPasswordForm
 from django.core.exceptions import PermissionDenied, ValidationError
+from django.core.mail import send_mail
 from django.core.paginator import Paginator
 from django.db import IntegrityError, transaction
 from django.db.models import BooleanField, Case, Q, Value, When
@@ -25,6 +28,8 @@ from .access import can_manage, has, permission, require, student
 from .importing import validate_number, validate_rows
 from .models import ImportBatch, User
 from .throttling import admit
+
+logger = logging.getLogger(__name__)
 
 
 class LocalAuthenticationForm(AuthenticationForm):
@@ -52,6 +57,7 @@ class LocalLogin(ThrottledFormView, LoginView):
 
 class StudentRegistrationForm(forms.Form):
     number = forms.CharField(label="Número de estudante", max_length=64)
+    email = forms.EmailField(label="E-mail para receber a ligação de activação", max_length=254)
 
     def clean_number(self):
         number = User.normalize_username(self.cleaned_data["number"])
@@ -76,12 +82,13 @@ def register_student(request):
                     with transaction.atomic():
                         User.objects.create_user(
                             username=number, institutional_number=number,
+                            email=form.cleaned_data["email"],
                             state=User.State.PENDING, is_active=False,
                         )
                 except IntegrityError:
                     if not existing.exists():
                         raise
-            messages.info(request, "Se esta matrícula puder ser registada, a Biblioteca confirmará a sua inscrição. Contacte o bibliotecário para receber a ligação de activação.")
+            messages.info(request, "Se o pedido for aprovado após a confirmação da matrícula, receberá uma ligação de activação no e-mail indicado.")
             return redirect("login")
     return render(request, "registration/register_student.html", {"form": form})
 
@@ -242,6 +249,25 @@ class CredentialRenewalForm(forms.Form):
         return value
 
 
+def send_student_activation(request, email, link):
+    try:
+        sent = send_mail(
+            "Active a sua conta na Biblioteca Rovuma",
+            "A Biblioteca aprovou o seu pedido de cadastro. Abra a ligação para definir "
+            f"a sua palavra-passe:\n\n{link}\n\n"
+            "A ligação expira em 30 minutos e pode ser utilizada uma vez.",
+            None,
+            [email],
+        )
+    except (OSError, SMTPException):
+        logger.warning("Falhou o envio de uma ligação de activação de estudante.")
+        sent = 0
+    if sent:
+        messages.success(request, "Ligação de activação enviada para o e-mail do estudante.")
+    else:
+        messages.error(request, "Não foi possível enviar o e-mail. Pode voltar a emitir a activação para tentar novamente.")
+
+
 @permission("accounts.manage_credential")
 @never_cache
 def credential(request, pk):
@@ -281,7 +307,7 @@ def credential(request, pk):
                 record(request.user, "credential", action, account.pk, reason=reason)
                 return redirect("credential", pk=pk)
             if action == "activate" and reason and account.state == User.State.PENDING and not account.is_active and account.identity_source == User.Identity.LOCAL:
-                if account.credential_until is None:
+                if account.credential_until is None or account.email:
                     validity_form = CredentialRenewalForm(request.POST)
                     if not validity_form.is_valid():
                         return render(request, "credential_rebuilt.html", {
@@ -295,11 +321,17 @@ def credential(request, pk):
                 account.save(update_fields=["activation_token_hash", "activation_expires", "credential_until"])
                 record(request.user, "credential", "Emitiu activação", account.pk, reason=reason)
                 activation_link = request.build_absolute_uri(reverse_lazy("activate", kwargs={"token": token}))
+                if account.email:
+                    transaction.on_commit(lambda: send_student_activation(request, account.email, activation_link))
+                    return redirect("credential", pk=pk)
             else:
                 messages.error(request, "Confirme o estado da conta e indique a justificação para confirmar a identidade, suspender ou reactivar.")
     return render(request, "credential_rebuilt.html", {
         "account": account, "activation_link": activation_link, "renewal_form": renewal_form,
-        "initial_validity_form": CredentialRenewalForm() if account.credential_until is None else None,
+        "initial_validity_form": (
+            CredentialRenewalForm(initial={"validity": account.credential_until})
+            if account.credential_until is None or account.email else None
+        ),
     })
 
 

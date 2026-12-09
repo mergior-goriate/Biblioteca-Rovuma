@@ -1,7 +1,9 @@
 from hashlib import sha256
 from io import StringIO
+from unittest.mock import patch
 from urllib.parse import urlsplit
 
+from django.core import mail
 from django.core.management import call_command
 from django.core.management.base import CommandError
 from django.test import Client, TestCase, override_settings
@@ -208,9 +210,14 @@ class StudentRegistrationTests(TestCase):
         route = reverse("register_student")
         self.assertContains(self.client.get(reverse("login")), route)
         self.assertNotContains(self.client.get(reverse("management_login")), route)
-        for _ in range(2):
-            self.assertRedirects(self.client.post(route, {"number": "000412"}), reverse("login"))
+        self.assertEqual(self.client.post(route, {"number": "000412"}).status_code, 200)
+        self.assertFalse(User.objects.filter(institutional_number="000412").exists())
+        for email in ("estudante@example.test", "outro@example.test"):
+            self.assertRedirects(self.client.post(route, {"number": "000412", "email": email}), reverse("login"))
         account = User.objects.get(institutional_number="000412")
+        self.assertEqual(account.email, "estudante@example.test")
+        self.assertEqual(account.verified_email, "")
+        self.assertEqual(len(mail.outbox), 0)
         self.assertFalse(account.is_active)
         self.assertFalse(account.has_usable_password())
         self.assertIsNone(account.credential_until)
@@ -220,14 +227,24 @@ class StudentRegistrationTests(TestCase):
         reviewer = Client()
         reviewer.force_login(staff)
         credential = reverse("credential", args=[account.pk])
+        self.assertContains(reviewer.get(credential), account.email)
         self.assertContains(reviewer.post(credential, {"action": "activate", "reason": "Matrícula verificada"}), "Este campo")
         account.refresh_from_db()
         self.assertFalse(account.activation_token_hash)
-        response = reviewer.post(credential, {
+        approval = {
             "action": "activate", "reason": "Matrícula verificada",
             "confirmed": "on", "validity": timezone.localdate().isoformat(),
-        })
-        activation = urlsplit(response.context["activation_link"]).path
+        }
+        with patch("accounts.views.send_mail", side_effect=OSError), self.captureOnCommitCallbacks(execute=True):
+            response = reviewer.post(credential, approval)
+        self.assertRedirects(response, credential)
+        self.assertEqual(len(mail.outbox), 0)
+        with self.captureOnCommitCallbacks(execute=True):
+            response = reviewer.post(credential, approval)
+        self.assertRedirects(response, credential)
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(mail.outbox[0].to, ["estudante@example.test"])
+        activation = urlsplit(mail.outbox[0].body.splitlines()[2]).path
         password = "Palavra-passe de teste individual 158!"
         self.assertRedirects(self.client.post(activation, {
             "new_password1": password, "new_password2": password,
