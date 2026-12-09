@@ -45,8 +45,7 @@ with sync_playwright() as playwright:
         page.wait_for_function("""window.portalAnimatedElements.some(element =>
             element.matches('.portal-hero-content')) && window.portalAnimatedElements.some(element =>
             element.matches('.portal-hero-image'))""")
-        brand_location = ".site-header .brand" if mobile else ".management-sidebar .management-mark"
-        brand = page.locator(f"{brand_location} .brand-icon")
+        brand = page.get_by_role("banner").locator(".brand .brand-icon")
         expect(brand).to_be_visible()
         expect(brand.locator("img")).to_have_js_property("naturalWidth", 103)
         header = page.get_by_role("banner")
