@@ -504,6 +504,7 @@ html:has(body.management) { scroll-padding-block-start: 112px; }
     scrollbar-width: thin;
     align-content: start;
     overscroll-behavior-y: contain;
+    scroll-padding-block: 4px;
   }
   .management .management-navigation a { min-height: 44px; }
 
