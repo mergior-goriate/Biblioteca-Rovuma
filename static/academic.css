@@ -38,26 +38,48 @@
 .academic-results h2, .academic-results p { margin: 0 0 .6rem; }
 .academic-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 23rem), 1fr));
   align-items: start;
   gap: .8rem;
 }
-.academic-unit.panel { min-width: 0; padding: clamp(.85rem, 2vw, 1.25rem); }
-.academic-unit header { margin-bottom: .6rem; }
+.academic-unit.panel {
+  min-width: 0;
+  padding: clamp(.85rem, 2vw, 1.25rem);
+  border-block-start: 3px solid var(--admin-accent);
+}
+.academic-unit header { margin-bottom: .9rem; }
+.academic-unit h4 { margin: 0 0 .5rem; font-size: .85rem; color: var(--muted); }
 .academic-unit h3 { margin: .15rem 0; overflow-wrap: anywhere; }
 .academic-level { margin: 0; color: var(--muted); font-size: .82rem; font-weight: 650; }
 .academic-parent, .academic-no-works { margin: .35rem 0 0; font-size: .88rem; overflow-wrap: anywhere; }
 .academic-works, .academic-memberships ul { list-style: none; margin: 0; padding: 0; }
-.academic-works li { border-top: 1px solid var(--line); }
+.academic-works { display: grid; gap: .55rem; }
+.academic-works li { min-width: 0; }
 .academic-works a {
   display: grid;
-  gap: .2rem;
-  padding: .6rem .25rem;
+  grid-template-columns: 3rem minmax(0, 1fr);
+  align-items: center;
+  gap: .7rem;
+  padding: .55rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--admin-canvas);
+  color: var(--ink);
   text-decoration: none;
   overflow-wrap: anywhere;
 }
-.academic-works a:hover span { text-decoration: underline; }
-.academic-works small { color: var(--muted); }
+.academic-works a:hover { border-color: var(--admin-accent); background: var(--pale); }
+.academic-works a:hover strong { text-decoration: underline; }
+.academic-works img {
+  display: block;
+  width: 100%;
+  height: 4rem;
+  object-fit: contain;
+  border-radius: 4px;
+  background: var(--portal-cover-mat);
+}
+.academic-work-details { display: grid; gap: .25rem; }
+.academic-work-details small { color: var(--muted); }
 .academic-edit { margin-top: .6rem; }
 .academic-memberships li {
   display: flex;
