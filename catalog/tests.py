@@ -269,7 +269,7 @@ class ResearchTest(TestCase):
         cache.clear()
         self.addCleanup(cache.clear)
         fetch.return_value.__enter__.return_value.read.return_value = b"""
-            {"response":{"docs":[
+            {"response":{"numFound":9,"docs":[
                 {"identifier":"manual-rovuma","title":"Manual de botanica",
                  "creator":["A. Matola","B. Langa"],"year":"1923"},
                 {"identifier":"../bad","title":"Registo inesperado"}
@@ -280,11 +280,17 @@ class ResearchTest(TestCase):
         self.assertContains(response, "Manual de botanica")
         self.assertContains(response, "A. Matola, B. Langa")
         self.assertContains(response, "https://archive.org/details/manual-rovuma")
+        self.assertContains(response, "https://archive.org/services/img/manual-rovuma")
+        self.assertContains(response, "pagina=2")
         self.assertNotContains(response, "Registo inesperado")
         requested_url = fetch.call_args.args[0].full_url
         self.assertTrue(requested_url.startswith("https://archive.org/advancedsearch.php?"))
         self.assertIn("mediatype%3Atexts", requested_url)
         self.assertIn("fl%5B%5D=identifier&fl%5B%5D=title", requested_url)
+        second = self.client.get(reverse("research"), {"fonte": "internet_archive", "q": "botanica", "pagina": "2"})
+        self.assertContains(second, "Página 2")
+        self.assertContains(second, "pagina=1")
+        self.assertIn("page=2", fetch.call_args.args[0].full_url)
 
         fetch.side_effect = OSError
         fallback = self.client.get(reverse("research"), {"fonte": "internet_archive", "q": "manual indisponível"})

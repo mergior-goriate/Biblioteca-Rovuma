@@ -255,6 +255,35 @@ html:has(.catalogue-page) { scroll-padding-block-start: 155px; }
   margin-block-end: .75rem;
 }
 .portal-research-form > div { min-inline-size: 0; }
+.catalogue-source-links { margin-block-end: 1rem; }
+.research-results {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr));
+  gap: .85rem;
+}
+.research-result { min-width: 0; }
+.research-result-link { display: flex; flex-direction: column; height: 100%; color: var(--ink); text-decoration: none; }
+.research-result-link:focus-visible { outline-offset: -3px; }
+.research-result-cover {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  background: var(--portal-cover-mat) url("cover-default.svg") center / auto 72% no-repeat;
+}
+.research-result-cover img {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: var(--portal-cover-mat);
+}
+.research-result .card-body { display: grid; gap: .45rem; padding: .8rem; overflow-wrap: anywhere; }
+.research-result .card-body :is(h3, p) { margin: 0; }
+.research-result h3 { font-family: inherit; font-size: 1rem; line-height: 1.35; }
+.research-open { color: var(--blue); font-size: .86rem; font-weight: 650; }
+.research-result-link:hover .research-open { text-decoration: underline; }
+@media (max-width: 600px) {
+  .research-results { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
+}
 .reader-portal .work-detail img { border-radius: 10px; max-inline-size: 100%; }
 @media (max-width: 740px) {
   .portal-research-form { grid-template-columns: minmax(0, 1fr); }
