@@ -1,5 +1,6 @@
 from django.http import JsonResponse
 from django.shortcuts import render
+from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 
 from accounts.access import EDITOR, permission, require, student
@@ -8,6 +9,7 @@ from .models import Bookmark, Progress
 
 
 @require(read_permission)
+@never_cache
 def reader(request, pk):
     return render_reader(request, pk)
 

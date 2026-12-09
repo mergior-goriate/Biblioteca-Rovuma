@@ -10,18 +10,36 @@
 {% if work.subjects.all or work.keywords %}<div class="tags">{% for subject in work.subjects.all %}<span>{{ subject }}</span>{% endfor %}{% if work.keywords %}<span>{{ work.keywords }}</span>{% endif %}</div>{% endif %}
 {% if collections %}<p class="small">Colecções: {% for collection in collections %}<a href="{% url 'catalogue' %}?coleccao={{ collection.pk }}">{{ collection.name }}</a>{% if not forloop.last %} · {% endif %}{% endfor %}</p>{% endif %}
 {% if work.terms %}<h2>Condições de utilização</h2>{{ work.terms|linebreaks }}{% endif %}
-{% if nav_student %}
-<form method="post" action="{% url 'save_work' work.pk %}">
-  {% csrf_token %}
-  {% if saved %}<button class="secondary" name="action" value="remove">Retirar das obras guardadas</button>
-  {% else %}<button class="secondary" name="action" value="save">Guardar obra</button>{% endif %}
-</form>
-{% endif %}
 </div>
 </article>
 <div class="two-col section">
 <section class="panel"><h2>Leitura digital</h2>
-{% for version in versions %}<div class="row"><div><strong>{{ version.document.edition.label }}</strong><div class="small muted">{{ version.get_access_mode_display }} · {{ version.pages }} páginas</div></div>{% if version.loan_policy and nav_student %}<a class="primary" href="{% url 'loan_page' version.pk %}">Empréstimo</a>{% else %}<a class="primary" href="{% url 'reader' version.pk %}">Ler</a>{% endif %}{% if nav_editor and version.access_mode == 'read' %}<a href="{% url 'loan_configure' version.pk %}">Configurar empréstimo</a>{% endif %}</div>{% empty %}<p class="muted">Sem versão digital publicada.</p>{% endfor %}</section>
+{% for version in versions %}
+<div class="record">
+  <strong>{{ version.document.edition.label }}</strong>
+  <p class="small muted">{{ version.get_access_mode_display }} · {{ version.pages }} páginas</p>
+  {% if version.loan_policy and nav_student %}
+    {% if version.borrowed %}
+      <p>Tem um empréstimo activo.</p>
+      <div class="actions">
+        <a class="primary" href="{% url 'reader' version.pk %}">Ler</a>
+        <a class="secondary" href="{% url 'loan_page' version.pk %}">Ver prazo e devolver</a>
+      </div>
+    {% elif version.loan_available %}
+      <p>Prazo do empréstimo: {{ version.loan_policy.days }} dia{{ version.loan_policy.days|pluralize }}.</p>
+      <form method="post" action="{% url 'loan_borrow' version.pk %}">
+        {% csrf_token %}
+        <button class="primary">Fazer empréstimo</button>
+      </form>
+    {% else %}
+      <p>Indisponível para empréstimo neste momento.</p>
+    {% endif %}
+  {% else %}
+    <a class="primary" href="{% url 'reader' version.pk %}">Ler</a>
+  {% endif %}
+  {% if nav_editor and version.access_mode == 'read' %}<a href="{% url 'loan_configure' version.pk %}">Configurar empréstimo</a>{% endif %}
+</div>
+{% empty %}<p class="muted">Sem versão digital publicada.</p>{% endfor %}</section>
 <section class="panel"><h2>Exemplares físicos</h2><p>Consulta local na biblioteca</p>
 {% if copies %}<p><strong>{{ copies|length }}</strong> exemplar{{ copies|length|pluralize:" catalogado,es catalogados" }} para consulta local.</p>{% endif %}
 {% for copy in copies %}<div class="record"><strong>{{ copy.get_state_display }}</strong><p>{{ copy.location }}</p>{% if copy.location.placement %}<p>{{ copy.location.placement }}</p>{% endif %}{% if copy.location.description %}<p>{{ copy.location.description }}</p>{% endif %}<small>{{ copy.edition.label }} · {{ copy.inventory }}</small></div>{% empty %}<p class="muted">Sem exemplares catalogados para consulta local.</p>{% endfor %}<p class="small muted">O acervo físico continua em actualização.</p></section></div>

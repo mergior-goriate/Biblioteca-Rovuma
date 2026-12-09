@@ -45,8 +45,7 @@ with sync_playwright() as playwright:
         page.wait_for_function("""window.portalAnimatedElements.some(element =>
             element.matches('.portal-hero-content')) && window.portalAnimatedElements.some(element =>
             element.matches('.portal-hero-image'))""")
-        brand_location = ".site-header .brand" if mobile else ".management-sidebar .management-mark"
-        brand = page.locator(f"{brand_location} .brand-icon")
+        brand = page.get_by_role("banner").locator(".brand .brand-icon")
         expect(brand).to_be_visible()
         expect(brand.locator("img")).to_have_js_property("naturalWidth", 103)
         header = page.get_by_role("banner")
@@ -136,12 +135,7 @@ with sync_playwright() as playwright:
                 page.get_by_role("link", name=re.compile(f"Descarregar {format} para")).click()
             assert export.value.suggested_filename.endswith(f".{extension}")
             assert "Escrita académica" in export.value.path().read_text(encoding="utf-8")
-        page.get_by_role("button", name="Guardar obra", exact=True).click()
-        portal_nav.get_by_role("link", name="Minhas leituras", exact=True).click()
-        saved_works = page.get_by_role("region", name="Obras guardadas")
-        expect(saved_works.get_by_role("link", name="Escrita académica", exact=True)).to_be_visible()
-        saved_works.get_by_role("button", name="Retirar Escrita académica das obras guardadas").click()
-        expect(saved_works.get_by_role("link", name="Escrita académica", exact=True)).to_have_count(0)
+        expect(page.get_by_role("button", name="Guardar obra", exact=True)).to_have_count(0)
         portal_nav.get_by_role("link", name="Início", exact=True).click()
         page.locator("#home-q").fill("Fundamentos de biologia")
         page.get_by_role("button", name="Pesquisar").click()

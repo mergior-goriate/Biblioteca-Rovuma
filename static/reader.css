@@ -1,0 +1,76 @@
+.reader-heading { margin-block-end: 1rem; }
+.reader-heading .back { margin-block-end: .4rem; }
+.reader-heading h1 { margin: 0 0 .5rem; overflow-wrap: anywhere; }
+.reader-heading-actions, .reader-loan {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .6rem 1rem;
+}
+.reader-heading-actions p, .reader-loan p { margin: 0; }
+.reader-loan {
+  margin-block-start: .75rem;
+  padding: .55rem .75rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--pale);
+}
+
+.reader .reader-toolbar, .reader-search-row { padding: .7rem; }
+.reader .reader-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .6rem 1rem;
+  background: var(--white);
+}
+.reader-controls {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  min-width: 0;
+}
+.reader-controls .page-control input { width: 4rem; margin: 0; }
+.reader-controls #page-total {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.reader-controls :is(#zoom-out, #zoom-in) { min-inline-size: 42px; }
+.reader-toolbar #marker { margin-inline-start: auto; }
+.reader-toolbar #marker[aria-pressed="true"] { background: var(--soft-blue); }
+.reader-toolbar button:disabled { opacity: .55; cursor: default; }
+.reader-search-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .55rem 1rem;
+  border-block-end: 1px solid var(--line);
+}
+.reader-search {
+  display: flex;
+  gap: .4rem;
+  flex: 1 1 17rem;
+  max-inline-size: 26rem;
+}
+.reader-search input { flex: 1; }
+.reader-search button { flex: 0 0 auto; }
+.reader-search-row .reader-status {
+  padding: 0;
+  color: var(--muted);
+  font-size: .875rem;
+  font-variant-numeric: tabular-nums;
+}
+.reader .canvas-wrap { min-block-size: 14rem; background: var(--admin-canvas); }
+.reader .canvas-wrap:focus-visible { outline-offset: -3px; }
+.reader .canvas-wrap[hidden] { display: none; }
+.reader .transcript { border-block-start: 1px solid var(--line); }
+.reader .transcript summary { cursor: pointer; font-weight: 650; }
+.reader .transcript p { max-inline-size: 75ch; overflow-wrap: anywhere; }
+
+@media (max-width: 600px) {
+  .reader .reader-toolbar, .reader-search-row { padding: .55rem; }
+  .reader-toolbar #marker { margin-inline-start: 0; }
+  .reader-controls .page-control input { width: 3.4rem; }
+}

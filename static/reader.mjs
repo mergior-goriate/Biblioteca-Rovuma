@@ -9,10 +9,10 @@ const pageInput = document.querySelector('#page');
 const status = document.querySelector('#reader-status');
 const transcript = document.querySelector('#page-text');
 const marker = document.querySelector('#marker');
-const token = document.querySelector('[name=csrfmiddlewaretoken]').value;
+const token = document.querySelector('#pdf-search [name=csrfmiddlewaretoken]').value;
 const previous = document.querySelector('#previous');
 const next = document.querySelector('#next');
-let doc, activeRender;
+let doc, activeRender, loadingTask;
 let page = Number(root.dataset.page);
 let zoom = null;
 let revision = 0;
@@ -124,14 +124,49 @@ document.querySelector('#pdf-search').addEventListener('submit', async event => 
     }
 });
 
+const loanEndsAt = root.dataset.loanExpires
+    ? Date.now() + (Number(root.dataset.loanExpires) - Number(root.dataset.serverTime)) * 1000
+    : null;
+let loanTimer;
+let expired = false;
+function checkLoanExpiry() {
+    if (loanEndsAt === null || expired) return;
+    clearTimeout(loanTimer);
+    const remaining = loanEndsAt - Date.now();
+    if (remaining > 0) {
+        loanTimer = setTimeout(checkLoanExpiry, Math.min(remaining, 60_000));
+        return;
+    }
+    expired = true;
+    revision++;
+    searchNumber++;
+    activeRender?.cancel();
+    loadingTask?.destroy().catch(() => {});
+    doc = undefined;
+    wrap.hidden = true;
+    canvas.width = 0;
+    transcript.textContent = '';
+    status.textContent = 'O prazo do empréstimo terminou.';
+    window.location.replace(root.dataset.loanUrl);
+}
+
+if (loanEndsAt !== null) {
+    document.addEventListener('visibilitychange', checkLoanExpiry);
+    window.addEventListener('pageshow', checkLoanExpiry);
+    checkLoanExpiry();
+}
+
 try {
-    doc = await getDocument({
-        url: root.dataset.pdf, cMapUrl: asset + 'cmaps/', cMapPacked: true,
-        standardFontDataUrl: asset + 'standard_fonts/', wasmUrl: asset + 'wasm/',
-        disableAutoFetch: true, disableStream: true, isEvalSupported: false, useWasm: false,
-    }).promise;
-    document.querySelector('#page-total').textContent = '/ ' + doc.numPages;
-    show(page);
+    if (!expired) {
+        loadingTask = getDocument({
+            url: root.dataset.pdf, cMapUrl: asset + 'cmaps/', cMapPacked: true,
+            standardFontDataUrl: asset + 'standard_fonts/', wasmUrl: asset + 'wasm/',
+            disableAutoFetch: true, disableStream: true, isEvalSupported: false, useWasm: false,
+        });
+        doc = await loadingTask.promise;
+        document.querySelector('#page-total').textContent = '/ ' + doc.numPages;
+        show(page);
+    }
 } catch {
-    status.textContent = 'O documento não abriu. Verifique a ligação ou volte a iniciar sessão.';
+    if (!expired) status.textContent = 'O documento não abriu. Verifique a ligação ou volte a iniciar sessão.';
 }
