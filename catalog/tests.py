@@ -307,7 +307,7 @@ class ResearchTest(TestCase):
         self.assertContains(response, "Resultados do Internet Archive")
         self.assertContains(response, "Manual de botanica")
         self.assertContains(response, "A. Matola, B. Langa")
-        self.assertContains(response, "https://archive.org/details/manual-rovuma")
+        self.assertContains(response, reverse("archive_reader", args=["manual-rovuma"]))
         self.assertContains(response, "https://archive.org/services/img/manual-rovuma")
         self.assertContains(response, "pagina=2")
         self.assertNotContains(response, "Registo inesperado")
@@ -324,6 +324,38 @@ class ResearchTest(TestCase):
         fallback = self.client.get(reverse("research"), {"fonte": "internet_archive", "q": "manual indisponível"})
         self.assertContains(fallback, "Pesquisar no sítio oficial")
         self.assertContains(fallback, "https://archive.org/search?query=")
+
+    @patch("catalog.research.get_json")
+    def test_internet_archive_reader_embeds_only_public_full_text(self, fetch):
+        from django.core.cache import cache
+
+        cache.clear()
+        self.addCleanup(cache.clear)
+        metadata = {"mediatype": "texts", "title": "Manual de botânica"}
+        public_pdf = {"name": "manual.pdf", "format": "Text PDF"}
+        fetch.return_value = {"metadata": metadata, "files": [public_pdf]}
+        reader = self.client.get(reverse("archive_reader", args=["manual-publico"]), {
+            "q": "botânica", "pagina": "2",
+        })
+        self.assertContains(reader, 'src="https://archive.org/embed/manual-publico"')
+        self.assertContains(reader, 'https://archive.org/details/manual-publico')
+        self.assertContains(reader, "pagina=2")
+
+        for identifier, record in [
+            ("emprestimo", {"metadata": {**metadata, "access-restricted-item": "true"}, "files": [public_pdf]}),
+            ("livro-privado", {"metadata": metadata, "files": [{**public_pdf, "private": "true"}]}),
+            ("amostra", {"metadata": metadata, "files": [{**public_pdf, "name": "manual_preview.pdf"}]}),
+        ]:
+            with self.subTest(identifier=identifier):
+                fetch.return_value = record
+                response = self.client.get(reverse("archive_reader", args=[identifier]))
+                self.assertRedirects(response, f"https://archive.org/details/{identifier}",
+                                     fetch_redirect_response=False)
+                self.assertNotContains(response, "<iframe", status_code=302)
+
+        fetch.side_effect = OSError
+        unavailable = self.client.get(reverse("archive_reader", args=["fora-de-servico"]))
+        self.assertRedirects(unavailable, "https://archive.org/details/fora-de-servico", fetch_redirect_response=False)
 
     @patch("catalog.research.urlopen")
     def test_arxiv_search_renders_preprints_in_the_portal(self, fetch):

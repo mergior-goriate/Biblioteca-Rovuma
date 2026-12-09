@@ -9,7 +9,10 @@ from urllib.request import Request, urlopen
 from defusedxml.common import DefusedXmlException
 from defusedxml.ElementTree import fromstring
 from django.core.cache import cache
-from django.shortcuts import render
+from django.http import Http404
+from django.shortcuts import redirect, render
+from django.urls import reverse
+from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_safe
 
 from accounts.access import require
@@ -83,6 +86,8 @@ SOURCES = [
 API_SOURCES = {key for key, _, _, _, _, mode in SOURCES if mode == 'API'}
 ARCHIVE_PAGE_SIZE = 8
 ARCHIVE_MAX_RESULTS = 10_000
+ARCHIVE_IDENTIFIER = re.compile(r'[A-Za-z0-9_][A-Za-z0-9_.-]{0,199}')
+ARCHIVE_ORIGIN = 'https://archive.org'
 
 
 def get_json(endpoint, params=None, headers=None):
@@ -123,7 +128,7 @@ def archive_results(term, page):
     results = []
     for item in response['docs'][:ARCHIVE_PAGE_SIZE]:
         identifier = item.get('identifier', '')
-        if not isinstance(identifier, str) or not re.fullmatch(r'[A-Za-z0-9_][A-Za-z0-9_.-]{0,199}', identifier):
+        if not isinstance(identifier, str) or not ARCHIVE_IDENTIFIER.fullmatch(identifier):
             continue
         creators = item.get('creator', '')
         if isinstance(creators, list):
@@ -135,9 +140,73 @@ def archive_results(term, page):
         if result:
             result['cover_url'] = 'https://archive.org/services/img/' + identifier
             result['kind'] = 'Texto digitalizado'
+            result['archive_identifier'] = identifier
             results.append(result)
     total = min(int(response['numFound']), ARCHIVE_MAX_RESULTS)
     return results, total
+
+
+def archive_full_text_title(record):
+    metadata = record.get('metadata', {})
+    false_flags = (None, False, '', 'false', '0')
+    if (metadata.get('mediatype') != 'texts'
+            or record.get('is_dark') not in false_flags
+            or metadata.get('access-restricted-item') not in false_flags
+            or metadata.get('source') == 'lendinglibrary'):
+        return ''
+
+    collections = metadata.get('collection') or []
+    if isinstance(collections, str):
+        collections = [collections]
+    if {'inlibrary', 'printdisabled'} & set(collections):
+        return ''
+
+    for file in record.get('files', []):
+        name = file.get('name', '')
+        if (file.get('private') in false_flags
+                and file.get('format') in {'PDF', 'Text PDF', 'Grayscale PDF', 'Image Container PDF'}
+                and name.lower().endswith('.pdf')
+                and not name.lower().endswith(('_preview.pdf', '_sample.pdf'))):
+            title = metadata.get('title', '')
+            if isinstance(title, list):
+                title = next((part for part in title if isinstance(part, str) and part.strip()), '')
+            return title.strip()[:400] if isinstance(title, str) else ''
+    return ''
+
+
+@require(allowed)
+@require_safe
+@never_cache
+def archive_reader(request, identifier):
+    if not ARCHIVE_IDENTIFIER.fullmatch(identifier):
+        raise Http404
+    source_url = f'{ARCHIVE_ORIGIN}/details/{identifier}'
+    cache_key = f'archive-embed-title:{identifier}'
+    title = cache.get(cache_key)
+    if title is None:
+        if not admit(request, 'research', 30):
+            return redirect(source_url)
+        try:
+            title = archive_full_text_title(get_json(f'{ARCHIVE_ORIGIN}/metadata/{identifier}'))
+        except (OSError, ValueError, TypeError, AttributeError, KeyError):
+            return redirect(source_url)
+        cache.set(cache_key, title, 300)
+    if not title:
+        return redirect(source_url)
+
+    params = {'fonte': 'internet_archive'}
+    term = request.GET.get('q', '').strip()[:150]
+    if term:
+        params['q'] = term
+        page = request.GET.get('pagina', '')
+        if re.fullmatch(r'[0-9]{1,4}', page):
+            params['pagina'] = page
+    return render(request, 'archive_reader.html', {
+        'title': title,
+        'embed_url': f'{ARCHIVE_ORIGIN}/embed/{identifier}',
+        'source_url': source_url,
+        'search_url': reverse('research') + '?' + urlencode(params),
+    })
 
 
 def search(provider, term):

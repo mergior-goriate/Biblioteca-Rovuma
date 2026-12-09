@@ -1,0 +1,15 @@
+{% extends "portal_base.html" %}
+{% block title %}{{ title }} · Biblioteca Rovuma{% endblock %}
+{% block content %}
+<a class="back" href="{{ search_url }}">← Voltar aos resultados</a>
+<header class="portal-page-heading archive-reader-heading">
+  <div>
+    <h1>{{ title }}</h1>
+    <p class="muted">Leitor do Internet Archive</p>
+  </div>
+  <a class="secondary" href="{{ source_url }}" target="_blank" rel="noopener noreferrer">Abrir no Internet Archive ↗</a>
+</header>
+<iframe class="archive-reader-frame" src="{{ embed_url }}" title="Leitura de {{ title }}"
+        referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin"
+        allowfullscreen></iframe>
+{% endblock %}

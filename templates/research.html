@@ -10,12 +10,16 @@
 {% elif searched %}
   <section class="panel">
     <h2>Resultados{% if provider == 'internet_archive' %} do Internet Archive{% endif %}</h2>
-    {% if provider == 'internet_archive' %}<p class="muted">Consulte no registo original se a obra está em acesso livre ou disponível para empréstimo.</p>{% endif %}
+    {% if provider == 'internet_archive' %}<p class="muted">Seleccione uma obra. Quando a leitura integral está disponível, o leitor abre aqui. Se a obra exigir empréstimo, abre no Internet Archive.</p>{% endif %}
     {% if results %}
       <div class="research-results">
         {% for item in results %}
           <article class="work-card research-result">
-            {% if item.url %}<a class="research-result-link" href="{{ item.url }}" target="_blank" rel="noopener noreferrer">{% endif %}
+            {% if item.archive_identifier %}
+              <a class="research-result-link" href="{% url 'archive_reader' item.archive_identifier %}?q={{ term|urlencode }}&amp;pagina={{ archive_page }}">
+            {% elif item.url %}
+              <a class="research-result-link" href="{{ item.url }}" target="_blank" rel="noopener noreferrer">
+            {% endif %}
             <div class="research-result-cover" aria-hidden="true">
               {% if item.cover_url %}<img src="{{ item.cover_url }}" alt="" loading="lazy" referrerpolicy="no-referrer" data-research-cover>{% endif %}
             </div>
@@ -23,7 +27,7 @@
               {% if item.kind %}<p class="small muted">{{ item.kind }}</p>{% endif %}
               <h3>{{ item.title }}</h3>
               {% if item.authors or item.year %}<p class="small muted">{% if item.authors %}{{ item.authors }}{% endif %}{% if item.authors and item.year %} · {% endif %}{{ item.year }}</p>{% endif %}
-              {% if item.url %}<span class="research-open">{% if provider == 'internet_archive' %}Abrir no Internet Archive{% else %}Abrir na fonte{% endif %} ↗</span>{% endif %}
+              {% if item.url %}<span class="research-open">{% if item.archive_identifier %}Abrir obra{% else %}Abrir na fonte ↗{% endif %}</span>{% endif %}
             </div>
             {% if item.url %}</a>{% endif %}
           </article>
