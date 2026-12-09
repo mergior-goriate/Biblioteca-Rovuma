@@ -5,12 +5,16 @@
     {% if unit.parent %}<p class="academic-parent muted">{{ unit.parent.get_level_display }} · {{ unit.parent.name }}</p>{% endif %}
   </header>
   {% if unit.published_works %}
-    <ul class="academic-works" aria-label="Obras de apoio">
+    <h4 id="academic-works-{{ unit.pk }}">Obras de apoio</h4>
+    <ul class="academic-works" aria-labelledby="academic-works-{{ unit.pk }}">
       {% for work in unit.published_works %}
       <li>
         <a href="{% url 'work' work.pk %}">
-          <span>{{ work.title }}</span>
-          <small>{{ work.get_kind_display }}{% if work.language %} · {{ work.language }}{% endif %}{% if work.digital %} · Digital{% endif %}{% if work.physical %} · Consulta local{% endif %}</small>
+          <img src="{% url 'cover' work.pk %}" width="48" height="64" loading="lazy" alt="">
+          <span class="academic-work-details">
+            <strong>{{ work.title }}</strong>
+            <small>{{ work.get_kind_display }}{% if work.language %} · {{ work.language }}{% endif %}{% if work.digital %} · Digital{% endif %}{% if work.physical %} · Consulta local{% endif %}</small>
+          </span>
         </a>
       </li>
       {% endfor %}
