@@ -1,5 +1,7 @@
 from django import forms
+from django.core.paginator import Paginator
 from django.db import transaction, IntegrityError
+from django.db.models import Exists, OuterRef, Prefetch, Q
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from django.utils import timezone
@@ -7,8 +9,15 @@ from django.views.decorators.http import require_POST
 from accounts.access import permission, EDITOR, require
 from accounts.models import User
 from audit.models import record
-from .models import AcademicUnit, Copy, LocalConsultation, Work
-from .views import allowed
+from .models import AcademicMembership, AcademicUnit, Copy, Edition, LocalConsultation, Work
+from .views import allowed, with_formats
+
+
+ACADEMIC_FORMATS = (
+    ('digital', 'Digital'),
+    ('fisico', 'Consulta local'),
+    ('ambos', 'Digital e consulta local'),
+)
 
 
 class UnitForm(forms.ModelForm):
@@ -42,8 +51,62 @@ def units(request, pk=None):
 
 @require(allowed)
 def academic_portal(request):
-    units = AcademicUnit.objects.select_related('parent').prefetch_related('works')
-    return render(request, 'academic.html', {'units': units})
+    units, filters = academic_directory(request, AcademicUnit.objects.all(), AcademicUnit.objects.all())
+    page = Paginator(units, 12).get_page(request.GET.get('pagina'))
+    return render(request, 'academic.html', {'page': page, **filters})
+
+
+def academic_directory(request, units, hierarchy):
+    query = request.GET.get('q', '').strip()[:100]
+    kind = request.GET.get('tipo', '')
+    language = request.GET.get('idioma', '')
+    year = request.GET.get('ano', '')
+    format_ = request.GET.get('formato', '')
+    kind = kind if kind in Work.Kind.values else ''
+    format_ = format_ if format_ in dict(ACADEMIC_FORMATS) else ''
+
+    published = Work.objects.filter(state=Work.State.PUBLISHED)
+    accessible = published.filter(academic_units__in=units)
+    languages = list(accessible.exclude(language='').order_by('language').values_list('language', flat=True).distinct())
+    years = list(Edition.objects.filter(work__in=accessible, year__isnull=False).order_by('-year')
+                 .values_list('year', flat=True).distinct())
+    curricular_years = [
+        (f'curricular-{unit.pk}', unit)
+        for unit in hierarchy.filter(level=AcademicUnit.Level.YEAR).select_related('parent')
+    ]
+    language = language if language in languages else ''
+    year_id = next((unit.pk for value, unit in curricular_years if year == value), None)
+    publication_year = next((item for item in years if year == str(item)), None)
+    year = year if year_id is not None or publication_year is not None else ''
+    if year_id is not None:
+        units = units.filter(pk__in=descendant_scope([year_id]))
+
+    works = with_formats(published.only('id', 'title', 'kind', 'language'), edition_year=publication_year)
+    works = works.order_by('title', 'pk')
+    if kind:
+        works = works.filter(kind=kind)
+    if language:
+        works = works.filter(language=language)
+    if publication_year is not None:
+        works = works.filter(pk__in=Edition.objects.filter(year=publication_year).values('work_id'))
+    if format_ in ('digital', 'ambos'):
+        works = works.filter(digital=True)
+    if format_ in ('fisico', 'ambos'):
+        works = works.filter(physical=True)
+
+    if kind or language or publication_year is not None or format_:
+        units = units.filter(Exists(works.filter(academic_units=OuterRef('pk'))))
+    if query:
+        title_matches = works.filter(academic_units=OuterRef('pk'), title__icontains=query)
+        units = units.filter(Q(name__icontains=query) | Q(parent__name__icontains=query) | Exists(title_matches))
+
+    units = units.select_related('parent').prefetch_related(Prefetch('works', queryset=works, to_attr='published_works'))
+    return units, {
+        'unit_query': query, 'selected_kind': kind, 'selected_language': language, 'selected_year': year,
+        'selected_format': format_, 'kinds': Work.Kind.choices, 'languages': languages, 'years': years,
+        'curricular_years': curricular_years, 'formats': ACADEMIC_FORMATS,
+        'filters_active': bool(query or kind or language or year or format_),
+    }
 
 
 class ConsultationForm(forms.Form):
@@ -80,9 +143,6 @@ def return_copy(request, pk):
     return redirect('consultations')
 
 
-from .models import AcademicMembership
-
-
 class MembershipForm(forms.ModelForm):
     class Meta:
         model = AcademicMembership
@@ -112,12 +172,16 @@ def revoke_membership(request, pk):
 
 @require(allowed)
 def my_academic(request):
-    memberships = AcademicMembership.objects.filter(user=request.user).select_related('unit')
+    memberships = AcademicMembership.objects.filter(user=request.user).select_related('unit').order_by('unit__name', 'role')
     # Academic memberships grant access to assigned units and their descendants.
     scope = descendant_scope(memberships.values_list('unit_id', flat=True))
     editable = descendant_scope(memberships.filter(role__in=['coordinator','head']).values_list('unit_id', flat=True))
-    units = AcademicUnit.objects.filter(pk__in=scope).prefetch_related('works')
-    return render(request, 'my_academic.html', {'memberships': memberships, 'units': units, 'editable': editable})
+    units = AcademicUnit.objects.filter(pk__in=scope)
+    filters = {}
+    if scope:
+        hierarchy = AcademicUnit.objects.filter(pk__in=scope | ancestor_scope(scope))
+        units, filters = academic_directory(request, units, hierarchy)
+    return render(request, 'my_academic.html', {'memberships': memberships, 'units': units, 'editable': editable, **filters})
 
 
 def descendant_scope(ids):
@@ -128,6 +192,17 @@ def descendant_scope(ids):
         scope.update(children)
         pending = children
     return scope
+
+
+def ancestor_scope(ids):
+    ancestors = set()
+    pending = set(ids)
+    while pending:
+        parents = set(AcademicUnit.objects.filter(pk__in=pending, parent__isnull=False)
+                      .values_list('parent_id', flat=True))
+        pending = parents - ancestors
+        ancestors.update(pending)
+    return ancestors
 
 
 class UnitWorksForm(forms.Form):

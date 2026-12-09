@@ -1,0 +1,57 @@
+<form class="academic-filters panel" method="get" role="search" aria-label="Filtrar materiais académicos">
+  <div class="academic-filter-row">
+    <div class="academic-query">
+      <label for="academic-search">Unidade ou obra</label>
+      <input id="academic-search" type="search" name="q" value="{{ unit_query }}" maxlength="100" placeholder="Nome ou título">
+    </div>
+    <div>
+      <label for="academic-kind">Tipo</label>
+      <select id="academic-kind" name="tipo">
+        <option value="">Todos os tipos</option>
+        {% for value, label in kinds %}
+          <option value="{{ value }}"{% if value == selected_kind %} selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label for="academic-language">Idioma</label>
+      <select id="academic-language" name="idioma">
+        <option value="">Todos os idiomas</option>
+        {% for language in languages %}
+          <option value="{{ language }}"{% if language == selected_language %} selected{% endif %}>{{ language }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label for="academic-year">Ano</label>
+      <select id="academic-year" name="ano">
+        <option value="">Todos os anos</option>
+        {% if curricular_years %}
+          <optgroup label="Ano curricular">
+            {% for option, unit in curricular_years %}
+              <option value="{{ option }}"{% if option == selected_year %} selected{% endif %}>{{ unit.name }}{% if unit.parent %} · {{ unit.parent.name }}{% endif %}</option>
+            {% endfor %}
+          </optgroup>
+        {% endif %}
+        {% if years %}
+          <optgroup label="Ano da edição">
+            {% for year in years %}
+              <option value="{{ year }}"{% if year|stringformat:"s" == selected_year %} selected{% endif %}>{{ year }}</option>
+            {% endfor %}
+          </optgroup>
+        {% endif %}
+      </select>
+    </div>
+    <div>
+      <label for="academic-format">Formato</label>
+      <select id="academic-format" name="formato">
+        <option value="">Todos os formatos</option>
+        {% for value, label in formats %}
+          <option value="{{ value }}"{% if value == selected_format %} selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button class="primary" type="submit">Filtrar</button>
+  </div>
+  {% if filters_active %}<a class="academic-clear" href="{{ request.path }}">Limpar filtros</a>{% endif %}
+</form>

@@ -1,2 +1,34 @@
-{% extends 'portal_base.html' %}{% block content %}<header class="portal-page-heading"><h1>Área académica</h1><a class="secondary" href="{% url 'my_academic' %}">A minha área académica</a></header>
-{% for unit in units %}<section class="panel"><h2>{{ unit }}</h2>{% if unit.parent %}<p>{{ unit.parent }}</p>{% endif %}{% for work in unit.works.all %}{% if work.state == 'published' %}<p><a href="{% url 'work' work.pk %}">{{ work.title }}</a></p>{% endif %}{% endfor %}</section>{% empty %}<p>Estrutura académica em preparação.</p>{% endfor %}{% endblock %}
+{% extends "academic_base.html" %}
+{% block title %}Área Académica · Biblioteca Rovuma{% endblock %}
+{% block academic_content %}
+{% include "academic_filters.html" %}
+
+{% if page %}
+<section aria-labelledby="academic-units">
+  <div class="academic-results">
+    <h2 id="academic-units">Unidades académicas</h2>
+    <p class="muted">{{ page.paginator.count }} unidade{{ page.paginator.count|pluralize }}</p>
+  </div>
+  <div class="academic-grid">
+    {% for unit in page %}{% include "academic_unit.html" %}{% endfor %}
+  </div>
+  {% if page.has_other_pages %}
+  <nav class="academic-pagination" aria-label="Páginas de unidades académicas">
+    {% if page.has_previous %}<a class="secondary" href="{% querystring pagina=page.previous_page_number %}">Anterior</a>{% endif %}
+    <span>Página {{ page.number }} de {{ page.paginator.num_pages }}</span>
+    {% if page.has_next %}<a class="secondary" href="{% querystring pagina=page.next_page_number %}">Seguinte</a>{% endif %}
+  </nav>
+  {% endif %}
+</section>
+{% else %}
+<section class="panel academic-empty">
+  {% if filters_active %}
+    <h2>Nenhuma unidade encontrada</h2>
+    <p>Altere os filtros para encontrar outras obras de apoio.</p>
+  {% else %}
+    <h2>Estrutura académica em preparação</h2>
+    <p>As unidades e as respectivas obras de apoio aparecerão à medida que forem disponibilizadas.</p>
+  {% endif %}
+</section>
+{% endif %}
+{% endblock %}

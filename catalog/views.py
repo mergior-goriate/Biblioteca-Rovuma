@@ -40,10 +40,15 @@ def visible():
     )
 
 
-def with_formats(works):
+def with_formats(works, edition_year=None):
+    digital = Version.objects.filter(document__edition__work=OuterRef("pk"), state=Version.State.PUBLISHED)
+    physical = Copy.objects.filter(edition__work=OuterRef("pk"), state=Copy.State.LOCAL)
+    if edition_year is not None:
+        digital = digital.filter(document__edition__year=edition_year)
+        physical = physical.filter(edition__year=edition_year)
     return works.annotate(
-        digital=Exists(Version.objects.filter(document__edition__work=OuterRef("pk"), state=Version.State.PUBLISHED)),
-        physical=Exists(Copy.objects.filter(edition__work=OuterRef("pk"), state=Copy.State.LOCAL)),
+        digital=Exists(digital),
+        physical=Exists(physical),
     )
 
 
