@@ -145,3 +145,16 @@ A migração `catalog.0007` cria as novas tabelas. Não altera a configuração 
 - Indicadores agregados: aberturas do leitor e pedidos de descarregamento autorizados nos últimos 30 dias (não são contagens de pessoas únicas nem confirmação de transferência completa).
 - Exportação de metadados publicados em JSON com campos alinhados com Dublin Core, sem ficheiros ou dados de contas. O envio a repositório externo e autenticação institucional continuam dependentes dos parâmetros oficiais e autorização da Universidade: URL do serviço, protocolo, credenciais, mapeamento de atributos, política de acesso/embargo e ambiente de ensaio.
 - Importação CSV aceita ficheiro ou texto, exige confirmação da pré-visualização e revalida duplicados. Migrações novas em `catalog` e `documents`. Não modificar Railway nem Neon antes de validar migrações, backups e testes de PostgreSQL.
+
+### Fontes científicas externas
+
+A página **Bases de dados científicas** usa APIs públicas para pesquisar obras e dados. O adaptador do AfricArXiv consulta a sua colecção no Zenodo. No bioRxiv e no medRxiv, a pesquisa aceita um DOI ou um intervalo de até 31 dias, no formato `AAAA-MM-DD/AAAA-MM-DD`, com uma amostra de resultados do intervalo. A pesquisa no CORE é disponibilizada quando o serviço tem `CORE_API_KEY`.
+
+O SciELO Preprints, a OAPEN Library e o DOAB disponibilizam recolha de metadados via OAI-PMH. Para tornar os registos pesquisáveis no portal, aplique a migração e execute a sincronização com acesso à mesma base de dados do serviço Web.
+
+```sh
+python manage.py migrate --noinput
+python manage.py sync_scientific_sources
+```
+
+Cada execução processa até 25 páginas por fonte e guarda a posição. Programe o comando num processo agendado para retomar a primeira recolha e manter o índice actualizado. Pode limitar a execução a uma fonte com `--source scielo_preprints`, `--source oapen` ou `--source doab`, e ajustar o lote com `--max-pages`. A saída indica se a fonte foi actualizada ou se ainda restam páginas. O portal abre os documentos no respectivo repositório.

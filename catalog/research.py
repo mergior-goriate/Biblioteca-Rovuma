@@ -18,6 +18,7 @@ from django.views.decorators.http import require_safe
 
 from accounts.access import require
 from accounts.throttling import admit
+from . import scientific_harvest, scientific_sources
 from .views import allowed
 
 
@@ -33,7 +34,7 @@ SOURCES = [
     ('ajol', 'African Journals Online', 'África', 'Revistas publicadas em África; nem todos os artigos são de acesso aberto.', 'https://www.ajol.info/', 'Ligação externa'),
     ('aim', 'African Index Medicus', 'África', 'Literatura africana de saúde, indexada pela OMS.', 'https://indexmedicus.afro.who.int/', 'Ligação externa'),
     ('scholar', 'Google Académico', 'Multidisciplinar', 'Motor de pesquisa de literatura académica.', 'https://scholar.google.com/', 'Ligação externa'),
-    ('doab', 'DOAB', 'Livros', 'Directório de livros académicos de acesso aberto.', 'https://doabooks.org/', 'Ligação externa'),
+    ('doab', 'DOAB', 'Livros', 'Directório de livros académicos de acesso aberto.', 'https://doabooks.org/', 'API'),
     ('internet_archive', 'Internet Archive', 'Livros e documentos', 'Pesquisa de livros, manuais e outros textos digitalizados. Consulte as condições de acesso na fonte.', 'https://archive.org/', 'API'),
     ('arxiv', 'arXiv', 'Ciência e tecnologia', 'Preprints; nem todos foram revistos por pares.', 'https://arxiv.org/', 'API'),
     ('agris', 'AGRIS', 'Agricultura e ambiente', 'Literatura sobre alimentação e agricultura da FAO.', 'https://agris.fao.org/', 'Ligação externa'),
@@ -45,7 +46,7 @@ SOURCES = [
     ('lilacs', 'LILACS', 'Saúde e biomedicina', 'Literatura latino-americana e das Caraíbas em ciências da saúde.', 'https://lilacs.bvsalud.org/', 'Ligação externa'),
     ('embase', 'Embase', 'Saúde e biomedicina', 'Índice biomédico e farmacológico da Elsevier; requer autorização.', 'https://www.embase.com/', 'Subscrição'),
     ('capes', 'Portal de Periódicos CAPES', 'Multidisciplinar', 'Portal brasileiro de periódicos; conteúdos restritos dependem da elegibilidade institucional.', 'https://www.periodicos.capes.gov.br/', 'Acesso variável'),
-    ('bdtd', 'BDTD', 'Teses e dissertações', 'Biblioteca Digital Brasileira de Teses e Dissertações do IBICT.', 'https://bdtd.ibict.br/vufind/', 'Ligação externa'),
+    ('bdtd', 'BDTD', 'Teses e dissertações', 'Biblioteca Digital Brasileira de Teses e Dissertações do IBICT.', 'https://bdtd.ibict.br/vufind/', 'API'),
     ('researchgate', 'ResearchGate', 'Rede académica', 'Rede de investigadores e partilha académica; acesso às obras depende dos direitos.', 'https://www.researchgate.net/', 'Ligação externa'),
     ('psycinfo', 'APA PsycInfo', 'Psicologia', 'Índice bibliográfico de psicologia e ciências do comportamento; acesso licenciado.', 'https://www.apa.org/pubs/databases/psycinfo', 'Subscrição'),
     ('semantic', 'Semantic Scholar', 'Multidisciplinar', 'Pesquisa de literatura científica multidisciplinar.', 'https://www.semanticscholar.org/', 'Ligação externa'),
@@ -54,7 +55,7 @@ SOURCES = [
     ('acm', 'ACM Digital Library', 'Engenharia e informática', 'Literatura de informática e computação.', 'https://dl.acm.org/', 'Acesso variável'),
     ('redalyc', 'Redalyc', 'Multidisciplinar', 'Revistas científicas de acesso aberto.', 'https://www.redalyc.org/', 'Ligação externa'),
     ('rcaap', 'RCAAP', 'Repositórios', 'Repositórios científicos portugueses de acesso aberto.', 'https://www.rcaap.pt/', 'Ligação externa'),
-    ('zenodo', 'Zenodo', 'Dados e repositórios', 'Repositório de resultados de investigação.', 'https://zenodo.org/', 'Ligação externa'),
+    ('zenodo', 'Zenodo', 'Dados e repositórios', 'Repositório de resultados de investigação.', 'https://zenodo.org/', 'API'),
     ('dimensions', 'Dimensions', 'Multidisciplinar', 'Índice de investigação e citações; acesso variável.', 'https://www.dimensions.ai/', 'Acesso variável'),
     ('hinari', 'Research4Life', 'Multidisciplinar', 'Acesso a literatura científica para instituições elegíveis.', 'https://www.research4life.org/', 'Acesso institucional'),
 
@@ -71,30 +72,58 @@ SOURCES = [
     ('latindex', 'Latindex', 'Directórios científicos', 'Directório e catálogo de revistas científicas ibero-americanas, com pesquisa de artigos.', 'https://www.latindex.org/latindex/', 'Ligação externa'),
     ('opendoar', 'OpenDOAR', 'Directórios científicos', 'Directório internacional de repositórios de acesso aberto.', 'https://opendoar.ac.uk/', 'Ligação externa'),
     ('openaire', 'OpenAIRE Explore', 'Repositórios', 'Pesquisa de publicações, dados, software e outros produtos científicos.', 'https://explore.openaire.eu/', 'Ligação externa'),
-    ('core', 'CORE', 'Repositórios', 'Agregador de literatura científica de repositórios e revistas de acesso aberto.', 'https://core.ac.uk/', 'Ligação externa'),
+    ('core', 'CORE', 'Repositórios', 'Agregador de literatura científica. A pesquisa interna requer uma chave.', 'https://core.ac.uk/', 'Requer chave'),
     ('base', 'BASE (Bielefeld Academic Search Engine)', 'Repositórios', 'Motor de pesquisa de recursos académicos e repositórios.', 'https://www.base-search.net/', 'Ligação externa'),
     ('lareferencia', 'LA Referencia', 'Repositórios', 'Rede de repositórios científicos da América Latina e Espanha.', 'https://www.lareferencia.info/', 'Ligação externa'),
-    ('africarxiv', 'AfricArXiv', 'África', 'Repositório de produção científica africana; depósito não equivale a revisão por pares.', 'https://repository.africarxiv.org/', 'Ligação externa'),
+    ('africarxiv', 'AfricArXiv', 'África', 'Produção científica africana depositada na colecção AfricArXiv do Zenodo.', 'https://repository.africarxiv.org/', 'API'),
     ('worldcat', 'WorldCat', 'Livros e catálogos', 'Catálogo colectivo internacional de bibliotecas.', 'https://search.worldcat.org/', 'Ligação externa'),
     ('repec', 'RePEc', 'Economia', 'Literatura de economia, incluindo artigos e documentos de trabalho.', 'https://repec.org/', 'Ligação externa'),
-    ('oapen', 'OAPEN Library', 'Livros', 'Livros académicos de acesso aberto.', 'https://library.oapen.org/', 'Ligação externa'),
+    ('oapen', 'OAPEN Library', 'Livros', 'Livros académicos de acesso aberto.', 'https://library.oapen.org/', 'API'),
 
     ('trove', 'Trove – National Library of Australia', 'Bibliotecas internacionais', 'Pesquisa de livros, teses, artigos e colecções digitais de instituições australianas.', 'https://trove.nla.gov.au/', 'Ligação externa'),
     ('informit', 'Informit', 'Multidisciplinar', 'Revistas, livros e relatórios da Austrália e Nova Zelândia; inclui recursos abertos.', 'https://search.informit.org/', 'Acesso variável'),
     ('researchdataau', 'Research Data Australia', 'Dados e repositórios', 'Catálogo australiano de dados de investigação.', 'https://www.researchdata.ardc.edu.au/', 'Ligação externa'),
 
+    ('hal', 'HAL', 'Repositórios', 'Manuscritos, artigos e teses de várias áreas.', 'https://hal.science/', 'API'),
+    ('scielo_preprints', 'SciELO Preprints', 'Manuscritos', 'Preprints multidisciplinares, incluindo trabalhos em português.', 'https://preprints.scielo.org/', 'API'),
+    ('biorxiv', 'bioRxiv', 'Ciências da vida', 'Preprints de biologia. Consulta por DOI ou intervalo de datas.', 'https://www.biorxiv.org/', 'API'),
+    ('medrxiv', 'medRxiv', 'Saúde e biomedicina', 'Preprints de saúde. Consulta por DOI ou intervalo de datas.', 'https://www.medrxiv.org/', 'API'),
+    ('osf', 'OSF Preprints', 'Manuscritos', 'Pesquisa por título em comunidades científicas do OSF.', 'https://osf.io/preprints/', 'API'),
+    ('openreview', 'OpenReview', 'Informática', 'Manuscritos, artigos e pareceres públicos na ficha de origem.', 'https://openreview.net/', 'API'),
+    ('dataverse', 'Harvard Dataverse', 'Dados e repositórios', 'Conjuntos de dados científicos de várias disciplinas.', 'https://dataverse.harvard.edu/', 'API'),
+    ('figshare', 'Figshare', 'Dados e repositórios', 'Dados, figuras e outros materiais de investigação.', 'https://figshare.com/', 'API'),
+    ('dryad', 'Dryad', 'Dados e repositórios', 'Conjuntos de dados ligados a publicações científicas.', 'https://datadryad.org/', 'API'),
+
 ]
 API_SOURCES = {key for key, _, _, _, _, mode in SOURCES if mode == 'API'}
+RXIV_SOURCES = {'biorxiv', 'medrxiv'}
 ARCHIVE_PAGE_SIZE = 8
 ARCHIVE_MAX_RESULTS = 10_000
 ARCHIVE_IDENTIFIER = re.compile(r'[A-Za-z0-9_][A-Za-z0-9_.-]{0,199}')
 ARCHIVE_ORIGIN = 'https://archive.org'
 
 
-def get_json(endpoint, params=None, headers=None):
+class NoCredentialRedirect(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if req.has_header('Authorization') or any(name.lower().startswith('x-api') or name.lower().startswith('x-els')
+                                                for name, _ in req.header_items()):
+            return None
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+credentialled_api = build_opener(NoCredentialRedirect())
+
+
+def get_json(endpoint, params=None, headers=None, *, payload=None):
     url = endpoint + ('?' + urlencode(params, doseq=True) if params else '')
-    req = Request(url, headers={'Accept': 'application/json', 'User-Agent': 'BibliotecaRovuma/1.0', **(headers or {})})
-    with urlopen(req, timeout=7) as res:
+    request_headers = {'Accept': 'application/json', 'User-Agent': 'BibliotecaRovuma/1.0', **(headers or {})}
+    data = None
+    if payload is not None:
+        data = json.dumps(payload).encode()
+        request_headers['Content-Type'] = 'application/json'
+    req = Request(url, data=data, headers=request_headers)
+    open_url = credentialled_api.open if headers else urlopen
+    with open_url(req, timeout=7) as res:
         data = res.read(2_000_001)
     if len(data) > 2_000_000:
         raise ValueError('Resposta demasiado grande')
@@ -278,6 +307,12 @@ def archive_pdf(request, identifier):
 
 
 def search(provider, term):
+    if provider in scientific_harvest.FEEDS:
+        return scientific_harvest.search(provider, term)
+    if provider in RXIV_SOURCES:
+        return scientific_sources.rxiv(provider, term, get_json)
+    if provider in scientific_sources.ADAPTERS:
+        return scientific_sources.ADAPTERS[provider](term, get_json)
     if provider == 'arxiv':
         # The public API asks clients to space requests at least three seconds apart.
         if not cache.add('research:arxiv:request', True, 3):
@@ -303,7 +338,7 @@ def search(provider, term):
             year = entry.findtext('a:published', '', atom)[:4]
             result = row(title, authors, year, 'https://arxiv.org/abs/' + identifier)
             if result:
-                result['kind'] = 'Preprint'
+                result['kind'] = scientific_sources.PREPRINT
                 results.append(result)
         return results
     if provider == 'scopus' and os.getenv('SCOPUS_API_KEY'):
@@ -320,11 +355,23 @@ def search(provider, term):
         return [row(i.get('title'), ', '.join(a.get('displayName', '') for a in i.get('names', {}).get('authors', [])[:8]),
                     i.get('source', {}).get('publishYear'), doi=i.get('identifiers', {}).get('doi')) for i in items]
     if provider == 'crossref':
-        params = {'query.bibliographic': term, 'rows': 8, 'select': 'title,author,published,DOI'}
+        params = {'query.bibliographic': term, 'rows': 8, 'select': 'title,author,published,DOI,relation,type'}
         if os.getenv('RESEARCH_CONTACT_EMAIL'):
             params['mailto'] = os.environ['RESEARCH_CONTACT_EMAIL']
         items = get_json('https://api.crossref.org/works', params).get('message', {}).get('items', [])
-        return [row(i.get('title'), ', '.join(' '.join(filter(None,(a.get('given'),a.get('family')))) for a in i.get('author', [])[:8]), (i.get('published', {}).get('date-parts') or [['']])[0][0], doi=i.get('DOI')) for i in items]
+        results = []
+        for item in items:
+            authors = ', '.join(scientific_sources.person(a, 'given', 'family') for a in item.get('author', [])[:8])
+            year = (item.get('published', {}).get('date-parts') or [['']])[0][0]
+            links = (item.get('relation') or {}).get('is-preprint-of') or []
+            published = next((link.get('id') for link in links if link.get('id-type') == 'doi'
+                              and scientific_sources.doi_link(link.get('id'))), '')
+            kind = scientific_sources.PREPRINT if published else ''
+            if not kind and item.get('type') == 'posted-content':
+                kind = 'Texto depositado'
+            results.append(scientific_sources.result(item.get('title'), authors, year, doi=item.get('DOI'),
+                                                     published=published, kind=kind))
+        return results
     if provider == 'openalex':
         params = {'search': term, 'per-page': 8, 'select': 'id,display_name,publication_year,authorships,doi'}
         if os.getenv('OPENALEX_API_KEY'):
@@ -344,9 +391,6 @@ def search(provider, term):
             return []
         result = get_json(root+'esummary.fcgi', dict(params, id=','.join(ids))).get('result', {})
         return [row(result.get(i, {}).get('title'), ', '.join(a.get('name','') for a in result.get(i,{}).get('authors',[])[:8]), str(result.get(i,{}).get('pubdate',''))[:4], 'https://pubmed.ncbi.nlm.nih.gov/'+i+'/') for i in ids]
-    if provider == 'europepmc':
-        items = get_json('https://www.ebi.ac.uk/europepmc/webservices/rest/search', {'query': term, 'format':'json','pageSize':8,'resultType':'lite'}).get('resultList',{}).get('result',[])
-        return [row(i.get('title'),i.get('authorString'),i.get('pubYear'),doi=i.get('doi')) for i in items]
     if provider == 'datacite':
         items = get_json('https://api.datacite.org/dois', {'query':term,'page[size]':8}).get('data',[])
         attrs = [i.get('attributes',{}) for i in items]
@@ -367,7 +411,7 @@ def research(request):
     from hashlib import sha256
     provider = request.GET.get('fonte','')
     term = request.GET.get('q','').strip()[:150]
-    api_sources = API_SOURCES | {key for key, env in [('scopus', 'SCOPUS_API_KEY'), ('wos', 'WOS_API_KEY')] if os.getenv(env)}
+    api_sources = API_SOURCES | {key for key, env in [('scopus', 'SCOPUS_API_KEY'), ('wos', 'WOS_API_KEY'), ('core', 'CORE_API_KEY')] if os.getenv(env)}
     is_archive = provider == 'internet_archive'
     page_param = request.GET.get('pagina', '')
     page = int(page_param) if is_archive and re.fullmatch(r'[0-9]{1,4}', page_param) else 1
@@ -386,6 +430,8 @@ def research(request):
                     else:
                         results = [r for r in search(provider, term) if r][:8]
                     cache.set(key, (results, total), 300)
+                except scientific_sources.InvalidSearch as exc:
+                    error = str(exc)
                 except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError, ParseError, DefusedXmlException):
                     error = 'A fonte externa não respondeu ou retornou um formato inesperado. Use a ligação oficial e tente novamente mais tarde.'
         else:
@@ -411,4 +457,5 @@ def research(request):
         'archive_previous': page - 1 if is_archive and page > 1 else None,
         'archive_next': page + 1 if is_archive and page * ARCHIVE_PAGE_SIZE < total else None,
         'archive_page': page,
+        'rxiv_search': provider in RXIV_SOURCES,
     })

@@ -160,3 +160,25 @@ class AcademicMembership(models.Model):
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=('user', 'unit', 'role'), name='unique_academic_membership')]
+
+
+class ScientificRecord(models.Model):
+    source = models.CharField(max_length=24)
+    identifier = models.CharField(max_length=512)
+    title = models.CharField(max_length=400)
+    authors = models.CharField(max_length=500, blank=True)
+    year = models.CharField(max_length=4, blank=True)
+    url = models.URLField(max_length=2048)
+    search_text = models.TextField()
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=('source', 'identifier'), name='scientific_record_source_id'),
+        ]
+
+
+class ScientificHarvest(models.Model):
+    source = models.CharField(max_length=24, primary_key=True)
+    token = models.TextField(blank=True)
+    started_on = models.DateField(null=True)
+    completed_through = models.DateField(null=True)

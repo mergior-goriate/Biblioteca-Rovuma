@@ -1,16 +1,17 @@
 {% extends 'portal_base.html' %}{% load static %}{% block title %}Bases de dados científicas · Biblioteca Rovuma{% endblock %}{% block content %}
 <header class="portal-page-heading"><div><p class="eyebrow">Investigação científica</p><h1>Bases de dados científicas</h1><p class="muted">Descubra artigos, livros e dados de investigação nas principais fontes externas.</p></div></header>
-<section class="panel"><h2>Pesquisar publicações</h2><form class="portal-research-form" method="get" action="{% url 'research' %}"><div><label for="research-source">Base de dados</label><select id="research-source" name="fonte" required>{% for source in sources %}<option value="{{ source.key }}"{% if source.key == provider %} selected{% endif %}>{{ source.name }} — {{ source.mode }}</option>{% endfor %}</select></div><div><label for="research-q">Palavras-chave, título ou autor</label><input id="research-q" type="search" name="q" value="{{ term }}" maxlength="150" required></div><button class="primary">Pesquisar</button></form><p class="small muted">O termo é enviado apenas à fonte seleccionada. Não introduza dados pessoais. Os resultados contêm metadados; o acesso ao texto integral depende da licença. <a href="https://www.ncbi.nlm.nih.gov/About/disclaimer.html" target="_blank" rel="noopener noreferrer">Aviso NCBI</a>.</p></section>
+<section class="panel"><h2>Pesquisar publicações</h2><form class="portal-research-form" method="get" action="{% url 'research' %}"><div><label for="research-source">Base de dados</label><select id="research-source" name="fonte" required>{% for source in sources %}<option value="{{ source.key }}"{% if source.key == provider %} selected{% endif %}>{{ source.name }} — {% if source.key == "biorxiv" or source.key == "medrxiv" %}DOI ou datas{% else %}{{ source.mode }}{% endif %}</option>{% endfor %}</select></div><div><label for="research-q">{% if rxiv_search %}DOI ou intervalo de datas{% elif provider == "osf" %}Título do preprint{% else %}Palavras-chave, título ou autor{% endif %}</label><input id="research-q" type="search" name="q" value="{{ term }}" maxlength="150" required></div><button class="primary">Pesquisar</button></form><p class="small muted">A pesquisa consulta a fonte seleccionada ou o respectivo índice local. Não introduza dados pessoais. Os resultados contêm metadados; o acesso ao texto integral depende da licença. <a href="https://www.ncbi.nlm.nih.gov/About/disclaimer.html" target="_blank" rel="noopener noreferrer">Aviso NCBI</a>.</p></section>
 {% if term and selected_source and not searched %}<section class="panel"><h2>{{ selected_source.name }}</h2><p>A pesquisa desta fonte decorre no sítio oficial. Pode exigir acesso institucional.</p><a href="{% if selected_source.search_url %}{{ selected_source.search_url }}{% else %}{{ selected_source.url }}{% endif %}" target="_blank" rel="noopener noreferrer">Abrir fonte ↗</a></section>{% endif %}
 {% if error %}
   <div class="panel" role="alert">
     <p>{{ error }}</p>
-    {% if selected_source.search_url %}<a href="{{ selected_source.search_url }}" target="_blank" rel="noopener noreferrer">Pesquisar no sítio oficial ↗</a>{% endif %}
+    <a href="{{ selected_source.search_url|default:selected_source.url }}" target="_blank" rel="noopener noreferrer">Pesquisar no sítio oficial ↗</a>
   </div>
 {% elif searched %}
   <section class="panel">
     <h2>Resultados{% if provider == 'internet_archive' %} do Internet Archive{% endif %}</h2>
     {% if provider == 'internet_archive' %}<p class="muted">Seleccione uma obra. Quando a leitura integral está disponível, o leitor abre aqui. Se a obra exigir empréstimo, abre no Internet Archive.</p>{% endif %}
+    {% if rxiv_search %}<p class="muted">Para consultar preprints por data, indique um intervalo de até 31 dias no formato AAAA-MM-DD/AAAA-MM-DD.</p>{% endif %}
     {% if results %}
       <div class="research-results">
         {% for item in results %}
@@ -30,6 +31,12 @@
               {% if item.url %}<span class="research-open">{% if item.archive_identifier %}Abrir obra{% else %}Abrir na fonte ↗{% endif %}</span>{% endif %}
             </div>
             {% if item.url %}</a>{% endif %}
+            {% if item.full_text_url or item.published_url %}
+              <div class="card-body">
+                {% if item.full_text_url %}<a href="{{ item.full_text_url }}" target="_blank" rel="noopener noreferrer">Ler texto integral ↗</a>{% endif %}
+                {% if item.published_url %}<a href="{{ item.published_url }}" target="_blank" rel="noopener noreferrer">Ver versão publicada ↗</a>{% endif %}
+              </div>
+            {% endif %}
           </article>
         {% endfor %}
       </div>
