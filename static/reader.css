@@ -68,6 +68,12 @@
 .reader .transcript { border-block-start: 1px solid var(--line); }
 .reader .transcript summary { cursor: pointer; font-weight: 650; }
 .reader .transcript p { max-inline-size: 75ch; overflow-wrap: anywhere; }
+.page-note { padding: .65rem .8rem; background: var(--pale); border-bottom: 1px solid var(--line); }
+.page-note summary { cursor: pointer; font-weight: 650; }
+.page-note textarea { display: block; width: 100%; margin-block: .7rem; resize: vertical; }
+.page-note .toolbar { justify-content: flex-start; }
+.page-note button[hidden] { display: none; }
+.page-note p { margin: .5rem 0 0; font-size: .875rem; }
 
 @media (max-width: 600px) {
   .reader .reader-toolbar, .reader-search-row { padding: .55rem; }

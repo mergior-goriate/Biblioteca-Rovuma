@@ -18,7 +18,7 @@ from documents.models import Document, Job, Licence, Version
 from documents.storage import original, part
 from documents.worker import Rejected, main as worker_main, validate_odt, validate_text
 from ops.verify_processor import write_probe_odt
-from reading.models import Bookmark
+from reading.models import Bookmark, PageNote
 
 
 @override_settings(PASSWORD_HASHERS=["django.contrib.auth.hashers.MD5PasswordHasher"])
@@ -319,6 +319,77 @@ class LibraryTest(TestCase):
         self.assertEqual(self.client.get(self.url("reader", self.version.pk)).context["page"], 2)
         self.assertEqual(Bookmark.objects.get(user=self.student).page, 2)
         self.assertFalse(self.client.post(url, {"page": 2, "action": "unmark"}).json()["marked"])
+
+    def test_page_note_validation_edit_and_delete(self):
+        self.enter()
+        url = self.url("reading_update", self.version.pk)
+        for page, text in [(0, "Teste"), (4, "Teste"), (2, "  "), (2, "a" * 2001), (2, "a\x00b")]:
+            response = self.client.post(url, {"page": page, "action": "save_note", "text": text})
+            self.assertEqual(response.status_code, 400)
+        self.assertFalse(PageNote.objects.exists())
+        for text in ("a" * 2000, "Rever a hipótese"):
+            result = self.client.post(url, {"page": 2, "action": "save_note", "text": text})
+            self.assertEqual(result.json()["note"], text)
+            self.assertIn("no-store", result["Cache-Control"])
+        self.assertEqual(PageNote.objects.get().text, "Rever a hipótese")
+        self.assertEqual(self.client.post(url, {"page": 1}).json()["note"], "")
+        self.assertEqual(self.client.post(url, {"page": 2}).json()["note"], "Rever a hipótese")
+        self.client.post(url, {"page": 2, "action": "mark"})
+        self.assertEqual(self.client.post(url, {"page": 2, "action": "delete_note"}).json()["note"], "")
+        self.assertFalse(PageNote.objects.exists())
+        self.assertEqual(Bookmark.objects.get().page, 2)
+
+    def test_notebook_search_and_filtered_export(self):
+        self.enter()
+        url = self.url("notebook")
+        PageNote.objects.create(user=self.student, version=self.version, page=2, text="Hipótese <exemplo>\nRever")
+        PageNote.objects.create(user=self.student, version=self.version, page=3, text="Conclusão")
+        self.assertContains(self.client.get(self.url("library")), url)
+        self.assertContains(self.client.get(url, {"q": "científico"}), "Conclusão")
+        results = self.client.get(url, {"q": "hipótese"})
+        self.assertContains(results, "Hipótese &lt;exemplo&gt;")
+        self.assertNotContains(results, "Conclusão")
+        self.assertContains(results, self.url("reader", self.version.pk) + "?pagina=2#nota")
+        export = self.client.get(url, {"q": "hipótese", "formato": "txt"})
+        self.assertIn("attachment", export["Content-Disposition"])
+        self.assertIn("no-store", export["Cache-Control"])
+        text = b"".join(export.streaming_content).decode()
+        self.assertIn("Método científico · 1.ª edição · Página 2", text)
+        self.assertIn("Hipótese <exemplo>\nRever", text)
+        self.assertNotIn("Conclusão", text)
+
+    def test_notes_are_private_and_follow_access(self):
+        from documents.models import LoanPolicy, DigitalLoan
+
+        self.enter()
+        url = self.url("notebook")
+        update = self.url("reading_update", self.version.pk)
+        PageNote.objects.create(user=self.student, version=self.version, page=1, text="Apontamento pessoal")
+        other = Client()
+        other.force_login(User.objects.create_user(username="0042", institutional_number="0042",
+            state=User.State.ACTIVE, credential_until=timezone.localdate() + timedelta(days=1)))
+
+        def assert_hidden(client):
+            self.assertNotContains(client.get(url), "Apontamento pessoal")
+            export = client.get(url, {"formato": "txt"})
+            self.assertNotIn(b"Apontamento pessoal", b"".join(export.streaming_content))
+
+        self.assertEqual(self.editor.get(url).status_code, 403)
+        self.assertNotContains(self.editor.get(self.url("reader_preview", self.version.pk)), 'id="note-form"')
+        self.assertEqual(other.post(update, {"page": 1}).json()["note"], "")
+        other.post(update, {"page": 1, "action": "delete_note"})
+        assert_hidden(other)
+        Work.objects.filter(pk=self.work.pk).update(state=Work.State.ARCHIVED)
+        assert_hidden(self.client)
+        Work.objects.filter(pk=self.work.pk).update(state=Work.State.PUBLISHED)
+        LoanPolicy.objects.create(version=self.version, authorization="Teste")
+        assert_hidden(self.client)
+        self.client.post(self.url("loan_borrow", self.version.pk))
+        self.assertContains(self.client.get(url), "Apontamento pessoal")
+        DigitalLoan.objects.update(expires=timezone.now() - timedelta(seconds=1))
+        assert_hidden(self.client)
+        self.assertEqual(self.client.post(update, {"page": 1, "action": "delete_note"}).status_code, 403)
+        self.assertTrue(PageNote.objects.exists())
 
     def test_management_dashboard_and_audit_scope(self):
         from audit.models import record

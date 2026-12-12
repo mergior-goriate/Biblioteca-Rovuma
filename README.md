@@ -15,6 +15,8 @@ O [PR #10](https://github.com/MergiorGoriate/Biblioteca-Rovuma/pull/10) integrou
 - O catálogo pode ser filtrado pelas colecções publicadas pela biblioteca. Na ficha da obra, é possível descarregar a referência de cada edição em RIS ou BibTeX. Os estudantes podem guardar obras digitais ou físicas em **Minhas leituras**.
 - Inventário físico com unidade, sala, estante e prateleira. A contagem indica os exemplares registados para consulta local. A disponibilidade imediata confirma-se na biblioteca.
 - Leitor de PDF no navegador com navegação por página, ajuste de largura, pesquisa no texto quando disponível, marcadores e retoma da última página. **Minhas leituras** reúne o progresso e os marcadores do estudante.
+- **Notas privadas por página.** No leitor, abra **Nota privada**, escreva até 2 000 caracteres e escolha **Guardar nota**. Pode editar ou apagar a nota sem afectar o marcador. Cada nota pertence ao estudante e à versão consultada.
+- **Minhas leituras → Caderno de notas** permite pesquisar por texto ou título, voltar à página anotada e exportar todas as notas disponíveis ou apenas os resultados em TXT. O ficheiro inclui título, edição, página, data e nota, sem o conteúdo do PDF. As notas só aparecem enquanto a obra e a versão estiverem publicadas e o estudante tiver acesso. Um novo empréstimo da mesma versão volta a dar acesso às notas.
 - No ambiente de teste, o portal e o painel têm uma interface adaptada a computador e telemóvel, com navegação por ícones e modos claro e escuro que guardam a preferência. As barras superiores de pesquisa ficam fixas durante a deslocação. No catálogo, os filtros ficam na barra superior e a barra de deslocação fica na extremidade direita da página.
 
 ### Painel administrativo
@@ -53,10 +55,10 @@ O ambiente de teste tem quatro livros fictícios com capas próprias. Três têm
 
 ## Executar localmente
 
-Clone o repositório e instale as dependências com Python 3.12. O ramo `main` já inclui a interface do painel integrada pelo PR #10.
+Clone o repositório e instale as dependências com Python 3.12. Se estiver a actualizar uma instalação existente, execute `python manage.py migrate` para criar a tabela de notas antes de iniciar a nova versão.
 
 ```sh
-git clone https://github.com/MergiorGoriate/Biblioteca-Rovuma.git
+git clone https://github.com/mergior-goriate/Biblioteca-Rovuma.git
 cd Biblioteca-Rovuma
 python -m venv .venv
 . .venv/bin/activate
