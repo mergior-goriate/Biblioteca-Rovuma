@@ -12,6 +12,7 @@
     <h2>Resultados{% if provider == 'internet_archive' %} do Internet Archive{% endif %}</h2>
     {% if provider == 'internet_archive' %}<p class="muted">Seleccione uma obra. Quando a leitura integral está disponível, o leitor abre aqui. Se a obra exigir empréstimo, abre no Internet Archive.</p>{% endif %}
     {% if rxiv_search %}<p class="muted">Para consultar preprints por data, indique um intervalo de até 31 dias no formato AAAA-MM-DD/AAAA-MM-DD.</p>{% endif %}
+    {% if partial_index %}<p class="muted">A primeira sincronização está em curso. A pesquisa abrange os registos já recolhidos.</p>{% endif %}
     {% if results %}
       <div class="research-results">
         {% for item in results %}

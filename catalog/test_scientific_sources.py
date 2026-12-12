@@ -82,8 +82,11 @@ class ScientificSourceTests(TestCase):
             fromstring('<OAI-PMH xmlns="http://www.openarchives.org/OAI/2.0/">'
                        '<error code="noRecordsMatch"/></OAI-PMH>'),
         ]
-        for _ in range(2):
-            call_command('sync_scientific_sources', source='scielo_preprints', max_pages=1)
+        call_command('sync_scientific_sources', source='scielo_preprints', max_pages=1)
+        partial = self.client.get(reverse('research'), {'fonte': 'scielo_preprints', 'q': 'amostragem'})
+        self.assertContains(partial, 'Texto inicial')
+        self.assertContains(partial, 'A primeira sincronização está em curso')
+        call_command('sync_scientific_sources', source='scielo_preprints', max_pages=1)
         state = ScientificHarvest.objects.get(source='scielo_preprints')
         self.assertEqual(fetch.call_args_list[1].args[1], 'page&next')
         self.assertIsNotNone(state.completed_through)

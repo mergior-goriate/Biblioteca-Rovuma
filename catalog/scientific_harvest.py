@@ -25,13 +25,17 @@ def search_text(value):
                    if not unicodedata.combining(char))
 
 
+def index_ready(source):
+    return ScientificHarvest.objects.filter(source=source, completed_through__isnull=False).exists()
+
+
 def search(source, term):
-    if not ScientificHarvest.objects.filter(source=source, completed_through__isnull=False).exists():
+    matches = ScientificRecord.objects.filter(source=source)
+    if not index_ready(source) and not matches.exists():
         raise InvalidSearch('A primeira sincronização desta fonte está pendente. Pode consultar o sítio oficial.')
     words = re.findall(r'[^\W_]+', search_text(term))
     if not words:
         return []
-    matches = ScientificRecord.objects.filter(source=source)
     for word in dict.fromkeys(words):
         matches = matches.filter(search_text__contains=word)
     return [result(item.title, item.authors, item.year, item.url, kind=FEEDS[source][2])

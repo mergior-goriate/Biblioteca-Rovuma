@@ -413,6 +413,7 @@ def research(request):
     term = request.GET.get('q','').strip()[:150]
     api_sources = API_SOURCES | {key for key, env in [('scopus', 'SCOPUS_API_KEY'), ('wos', 'WOS_API_KEY'), ('core', 'CORE_API_KEY')] if os.getenv(env)}
     is_archive = provider == 'internet_archive'
+    partial_index = bool(term and provider in scientific_harvest.FEEDS and not scientific_harvest.index_ready(provider))
     page_param = request.GET.get('pagina', '')
     page = int(page_param) if is_archive and re.fullmatch(r'[0-9]{1,4}', page_param) else 1
     page = max(1, min(page, ARCHIVE_MAX_RESULTS // ARCHIVE_PAGE_SIZE))
@@ -429,7 +430,8 @@ def research(request):
                         results, total = archive_results(term, page)
                     else:
                         results = [r for r in search(provider, term) if r][:8]
-                    cache.set(key, (results, total), 300)
+                    if not partial_index:
+                        cache.set(key, (results, total), 300)
                 except scientific_sources.InvalidSearch as exc:
                     error = str(exc)
                 except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError, ParseError, DefusedXmlException):
@@ -458,4 +460,5 @@ def research(request):
         'archive_next': page + 1 if is_archive and page * ARCHIVE_PAGE_SIZE < total else None,
         'archive_page': page,
         'rxiv_search': provider in RXIV_SOURCES,
+        'partial_index': partial_index,
     })
