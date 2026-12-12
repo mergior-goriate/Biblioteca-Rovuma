@@ -1,0 +1,30 @@
+{% extends "portal_base.html" %}
+{% block title %}Caderno de notas · Biblioteca Rovuma{% endblock %}
+{% block content %}
+<a class="back" href="{% url 'library' %}">← Minhas leituras</a>
+<header class="portal-page-heading">
+  <h1>Caderno de notas</h1>
+  {% if page %}<a class="secondary" href="{% querystring formato='txt' page=None %}">Exportar {% if query %}resultados{% else %}notas{% endif %} (TXT)</a>{% endif %}
+</header>
+<section class="panel notebook" aria-label="Notas privadas">
+  <form class="toolbar" role="search" aria-label="Notas privadas" method="get">
+    <label class="sr-only" for="note-query">Pesquisar nas notas ou por título</label>
+    <input type="search" id="note-query" name="q" value="{{ query }}" maxlength="200" placeholder="Pesquisar nas notas ou por título">
+    <button class="primary">Pesquisar notas</button>
+    {% if query %}<a href="{% url 'notebook' %}">Limpar pesquisa</a>{% endif %}
+  </form>
+  {% if page %}<p class="muted">{{ page.paginator.count }} nota{{ page.paginator.count|pluralize }} · Mais recentes primeiro</p>{% endif %}
+  {% for note in page %}
+    <article class="record">
+      <h2><a href="{% url 'reader' note.version_id %}?pagina={{ note.page }}#nota">{{ note.version.document.edition.work.title }} · Página {{ note.page }}</a></h2>
+      <p class="muted">{{ note.version.document.edition.label }} · <time datetime="{{ note.updated|date:'c' }}">{{ note.updated|date:"d/m/Y, H:i" }}</time></p>
+      <p class="note-text">{{ note.text }}</p>
+    </article>
+  {% empty %}
+    {% if query %}<p>Não encontrou nenhuma nota. Experimente outro termo ou limpe a pesquisa.</p>
+    {% else %}<p>Não há notas disponíveis. Abra uma obra no <a href="{% url 'catalogue' %}">catálogo</a> e escolha “Nota privada” no leitor para começar.</p>{% endif %}
+  {% endfor %}
+  {% include "pagination.html" %}
+  <p class="muted">Só aparecem notas de obras a que tem acesso. Se o empréstimo terminou, volte a requisitar a obra para consultar as notas.</p>
+</section>
+{% endblock %}

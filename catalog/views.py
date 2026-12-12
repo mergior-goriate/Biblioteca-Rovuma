@@ -10,7 +10,7 @@ from django import forms
 from django.contrib import messages
 from django.core.paginator import Paginator
 from django.db.models import Count, Q, Exists, OuterRef, Prefetch
-from django.http import FileResponse, Http404, HttpResponse
+from django.http import FileResponse, Http404, HttpResponse, StreamingHttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
@@ -20,7 +20,7 @@ from accounts.access import EDITOR, can_manage, has, permission, require, studen
 from audit.models import record
 from documents.loans import EXCLUSIVE_KINDS, work_has_active_loan
 from documents.models import DigitalLoan, Version, SearchText
-from reading.models import Bookmark, Progress, SavedWork
+from reading.models import Bookmark, PageNote, Progress, SavedWork
 from .availability import has_consultable_format, unpublish_if_unavailable
 from .bibliography import as_apa, as_bibtex, as_ris
 from .models import Author, Collection, Copy, Edition, Identifier, Location, Subject, Work
@@ -194,6 +194,7 @@ def cover(request, pk):
 
 
 @require(student)
+@never_cache
 def library(request):
     recent = available_readings(Progress, request.user).order_by("-updated")[:50]
     bookmarks = available_readings(Bookmark, request.user).order_by("-created")[:100]
@@ -201,6 +202,31 @@ def library(request):
     saved = saved.order_by("-saved_entries__created", "-pk")
     page = Paginator(saved, 24).get_page(request.GET.get("page"))
     return render(request, "library.html", {"recent": recent, "bookmarks": bookmarks, "page": page})
+
+
+@require(student)
+@require_safe
+@never_cache
+def notebook(request):
+    query = request.GET.get("q", "").strip()[:200]
+    notes = available_readings(PageNote, request.user).order_by("-updated", "-pk")
+    if query:
+        notes = notes.filter(Q(text__icontains=query) | Q(version__document__edition__work__title__icontains=query))
+    if request.GET.get("formato") == "txt":
+        return StreamingHttpResponse(
+            export_notes(notes), content_type="text/plain; charset=utf-8",
+            headers={"Content-Disposition": 'attachment; filename="notas-rovuma.txt"'},
+        )
+    page = Paginator(notes, 12).get_page(request.GET.get("page"))
+    return render(request, "notebook.html", {"page": page, "query": query})
+
+
+def export_notes(notes):
+    yield "Biblioteca Rovuma — Notas de leitura\n\n"
+    for note in notes.iterator(chunk_size=100):
+        edition = note.version.document.edition
+        date = timezone.localtime(note.updated).strftime("%d/%m/%Y %H:%M")
+        yield f"{edition.work.title} · {edition.label} · Página {note.page} · {date}\n{note.text}\n\n"
 
 
 @require(student)

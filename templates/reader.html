@@ -55,6 +55,21 @@
     </form>
     <p id="reader-status" class="reader-status" role="status">A abrir o documento…</p>
   </div>
+  {% if personal %}
+  <details class="page-note" id="nota">
+    <summary>Nota privada · Página <span id="note-page">{{ page }}</span><span id="note-indicator"></span></summary>
+    <form id="note-form" method="post">
+      <label class="sr-only" for="note-text">Nota privada desta página</label>
+      <textarea id="note-text" rows="4" required disabled maxlength="{{ note_limit }}" placeholder="Escreva uma ideia ou pergunta sobre esta página…"></textarea>
+      <div class="toolbar">
+        <button class="primary" id="save-note" disabled>Guardar nota</button>
+        <button type="button" class="secondary" id="delete-note" hidden>Apagar nota</button>
+        <a href="{% url 'notebook' %}">Caderno de notas</a>
+      </div>
+      <p class="muted" id="note-status" role="status">A carregar a nota…</p>
+    </form>
+  </details>
+  {% endif %}
   <div class="canvas-wrap" id="canvas-wrap" tabindex="0" aria-label="Área da página do documento">
     <canvas id="page-canvas" aria-label="Página do documento"></canvas>
   </div>

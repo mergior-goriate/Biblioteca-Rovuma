@@ -50,6 +50,7 @@ urlpatterns = [
     path("obra/<int:pk>/edicao/<int:edition_pk>/exportar/<slug:format>/", catalog.export_bibliography, name="work_bibliography"),
     path("obra/<int:pk>/guardar/", catalog.save_work, name="save_work"),
     path("leituras/", catalog.library, name="library"),
+    path("leituras/notas/", catalog.notebook, name="notebook"),
     path("emprestimo/<uuid:pk>/", loans.loan_page, name="loan_page"),
     path("emprestimo/<uuid:pk>/requisitar/", loans.borrow, name="loan_borrow"),
     path("emprestimo/<uuid:pk>/devolver/", loans.give_back, name="loan_return"),
