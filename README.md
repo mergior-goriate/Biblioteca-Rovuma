@@ -1,5 +1,7 @@
 # Biblioteca Rovuma FC
 
+[Pesquisa unificada e indexação autorizada](docs/descoberta.md)
+
 [Repositório institucional · depósito, revisão e OAI-PMH](docs/repositorio.md)
 
 [Operações de circulação, políticas e relatórios](docs/operacoes-circulacao.md)

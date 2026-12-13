@@ -1,0 +1,36 @@
+{% extends 'portal_base.html' %}{% load static %}
+{% block title %}Pesquisa unificada · Biblioteca Rovuma FC{% endblock %}
+{% block styles %}{{ block.super }}<link rel="stylesheet" href="{% static 'discovery.css' %}">{% endblock %}
+{% block content %}
+<div class="science">
+<header class="portal-page-heading"><div><p class="eyebrow">Investigação científica</p><h1>Pesquisa unificada</h1></div>
+{% if nav_editor or nav_student %}<a href="{% url 'research' %}">Bases de dados</a>{% endif %}</header>
+<form class="panel" method="get" role="search">
+<div class="finder"><div>{{ form.q.as_field_group }}</div><div>{{ form.order.as_field_group }}</div><button class="primary">Pesquisar</button></div>
+{{ form.non_field_errors }}
+<details{% if form.sources.errors %} open{% endif %}><summary>Fontes e acesso externo</summary>
+<p>Seleccione até três APIs por pesquisa. A consulta envia o termo às fontes externas seleccionadas. Não inclua dados pessoais. CORE, OpenAlex e BASE exigem chave nesta instalação.</p>
+{{ form.sources.errors }}{{ form.sources }}</details>
+<details{% if form.errors %} open{% endif %}><summary>Filtros avançados e texto integral</summary>
+<div class="science-grid">{% for field in form %}{% if field.name != "sources" and field.name != "q" and field.name != "order" %}<div>{{ field.as_field_group }}</div>{% endif %}{% endfor %}</div></details>
+<p class="small muted">Por omissão, a pesquisa é local. Cada API devolve até oito registos. Os filtros aplicam-se aos dados disponíveis. O índice de texto inclui apenas documentos autorizados.</p>
+</form>
+{% for warning in warnings %}<p role="status">{{ warning }}</p>{% endfor %}
+{% if form.is_valid %}
+<div class="section-head"><h2>{{ page.paginator.count }} resultado{{ page.paginator.count|pluralize }}</h2><a href="{% url 'discover' %}">Limpar pesquisa</a></div>
+{% for r in page %}
+<article class="panel">
+<p class="eyebrow">{% if r.source != "catalog" and r.source != "repo" %}Fonte externa · {% endif %}{{ r.origin }}</p>
+<h2><a href="{{ r.url }}" rel="noreferrer">{{ r.title }}</a></h2>
+<p>{{ r.authors }} {% if r.year %} · {{ r.year }}{% endif %} {% if r.kind %} · {{ r.kind }}{% endif %}</p>
+{% if r.doi %}<p>DOI {{ r.doi }}</p>{% endif %}
+{% if r.citations != None %}<p>{{ r.citations }} citações</p>{% endif %}
+{% if r.abstract %}<details><summary>Resumo</summary><p>{{ r.abstract }}</p></details>{% else %}<p class="small muted">Metadados</p>{% endif %}
+{% if r.full_text_url %}<a href="{{ r.full_text_url }}" rel="noreferrer">Texto integral · verificar licença</a>{% endif %}
+{% for name, url in r.also %}<p>Também em <a href="{{ url }}" rel="noreferrer">{{ name }}</a></p>{% endfor %}
+</article>
+{% empty %}<p>Sem resultados para estes filtros.</p>{% endfor %}
+{% include 'pagination.html' %}
+{% endif %}
+</div>
+{% endblock %}
