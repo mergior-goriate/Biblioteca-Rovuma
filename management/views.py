@@ -7,7 +7,8 @@ from django.views.decorators.cache import never_cache
 from accounts.access import EDITOR, can_manage, has, permission, require
 from accounts.models import User
 from audit.views import visible_events
-from catalog.models import Copy, Work, LocalConsultation, AcademicUnit
+from catalog.availability import copies_with_availability
+from catalog.models import Copy, Work, AcademicUnit
 from documents.models import Job, Version, UsageCount
 
 
@@ -29,9 +30,12 @@ def dashboard(request):
         )
         from datetime import timedelta
         context["usage"] = UsageCount.objects.filter(day__gte=timezone.localdate()-timedelta(days=29)).aggregate(reads=Sum("readers", default=0), downloads=Sum("downloads", default=0))
-        context["open_consultations"] = LocalConsultation.objects.filter(closed__isnull=True).count()
         context["academic_units"] = AcademicUnit.objects.count()
-        context["local_copies"] = Copy.objects.filter(state=Copy.State.LOCAL).count()
+        context.update(copies_with_availability().aggregate(
+            local_copies=Count("pk", filter=Q(state=Copy.State.LOCAL)),
+            free_copies=Count("pk", filter=Q(free_now=True)),
+            open_consultations=Count("pk", filter=Q(in_consultation=True)),
+        ))
         context["documents"] = Version.objects.aggregate(**{
             key: Count("pk", filter=condition) for key, (_, condition) in DOCUMENT_FILTERS.items()
         })

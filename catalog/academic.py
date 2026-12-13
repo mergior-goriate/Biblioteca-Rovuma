@@ -9,6 +9,7 @@ from django.views.decorators.http import require_POST
 from accounts.access import permission, EDITOR, require
 from accounts.models import User
 from audit.models import record
+from .availability import copies_with_availability
 from .models import AcademicMembership, AcademicUnit, Copy, Edition, LocalConsultation, Work
 from .views import allowed, with_formats
 
@@ -120,8 +121,15 @@ def consultations(request):
     if request.method == 'POST' and form.is_valid():
         try:
             with transaction.atomic():
-                copy = Copy.objects.select_for_update().get(inventory=form.cleaned_data['inventory'], state=Copy.State.LOCAL)
-                reader = User.objects.get(institutional_number=form.cleaned_data['number'], state=User.State.ACTIVE, is_active=True, credential_until__gte=timezone.localdate())
+                copy_id = Copy.objects.select_for_update().values_list('pk', flat=True).get(
+                    inventory=form.cleaned_data['inventory'],
+                )
+                # Read again after acquiring the lock, including any newly committed consultation.
+                copy = copies_with_availability().get(pk=copy_id, free_now=True)
+                reader = User.objects.select_for_update().get(
+                    institutional_number=form.cleaned_data['number'], state=User.State.ACTIVE,
+                    is_active=True, credential_until__gte=timezone.localdate(),
+                )
                 entry = LocalConsultation.objects.create(copy=copy, reader=reader)
                 record(request.user, 'collection', 'Iniciou consulta local', entry.pk)
         except (Copy.DoesNotExist, User.DoesNotExist, IntegrityError):
@@ -136,6 +144,8 @@ def consultations(request):
 @require_POST
 def return_copy(request, pk):
     with transaction.atomic():
+        copy_id = get_object_or_404(LocalConsultation, pk=pk, closed__isnull=True).copy_id
+        Copy.objects.select_for_update().get(pk=copy_id)
         item = get_object_or_404(LocalConsultation.objects.select_for_update(), pk=pk, closed__isnull=True)
         item.closed = timezone.now()
         item.save(update_fields=['closed'])

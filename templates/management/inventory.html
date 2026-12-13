@@ -58,6 +58,8 @@
     <div class="admin-inventory-field">
       <span class="sr-only admin-inventory-label">Estado</span>
       <span class="admin-work-state" data-state="{{ copy.state }}">{{ copy.get_state_display }}</span>
+      {% if copy.in_consultation %}<p class="small"><strong>Em consulta</strong></p>
+      {% elif copy.free_now %}<p class="small">Livre agora</p>{% endif %}
       {% if copy.condition %}<p class="small muted">{{ copy.condition }}</p>{% endif %}
     </div>
     <a class="admin-text-link admin-inventory-edit" href="{% url 'edit_related' 'exemplar' copy.edition_id copy.pk %}" aria-label="Editar exemplar {{ copy.inventory }}">Editar exemplar{% include "management/icon.html" with icon="arrow" %}</a>

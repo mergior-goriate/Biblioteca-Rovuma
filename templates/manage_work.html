@@ -70,7 +70,7 @@
         <ul class="admin-divided-list">
           {% for copy in edition.copies.all %}
           <li>
-            <div><strong>{{ copy.inventory }}</strong><span class="small muted">{{ copy.location }} · {{ copy.get_state_display }}</span></div>
+            <div><strong>{{ copy.inventory }}</strong><span class="small muted">{{ copy.location }} · {{ copy.get_state_display }}{% if copy.in_consultation %} · Em consulta{% elif copy.free_now %} · Livre agora{% endif %}</span></div>
             <a class="admin-text-link" href="{% url 'edit_related' 'exemplar' edition.pk copy.pk %}">Editar<span class="sr-only"> exemplar {{ copy.inventory }}</span></a>
           </li>
           {% empty %}<li class="small muted">Sem exemplares registados.</li>{% endfor %}

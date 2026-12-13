@@ -34,6 +34,7 @@
       <option value="">Formato</option>
       <option value="digital"{% if format == 'digital' %} selected{% endif %}>Leitura digital</option>
       <option value="fisico"{% if format == 'fisico' %} selected{% endif %}>Consulta local</option>
+      <option value="livre"{% if format == 'livre' %} selected{% endif %}>Livre agora na biblioteca</option>
       <option value="ambos"{% if format == 'ambos' %} selected{% endif %}>Ambos</option>
     </select>
     {% include "management/icon.html" with icon="chevron" %}

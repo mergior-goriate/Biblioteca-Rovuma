@@ -4,6 +4,9 @@
     <p class="portal-book-kind">{{ work.get_kind_display }}{% if work.is_demo %}<span>· Demonstração</span>{% endif %}</p>
     <h3><a href="{% url 'work' work.pk %}">{{ work.title }}</a></h3>
     {% if work.authors.all %}<p class="small muted">{{ work.authors.all|join:", " }}</p>{% endif %}
-    <div class="tags">{% if work.digital %}<span>Digital</span>{% endif %}{% if work.physical %}<span>Consulta local</span>{% endif %}</div>
+    <div class="tags">
+      {% if work.digital %}<span>Digital</span>{% endif %}
+      {% if work.physical %}<span>Consulta local</span><span>{% if work.local_free %}Livre agora{% else %}Em consulta{% endif %}</span>{% endif %}
+    </div>
   </div>
 </article>
