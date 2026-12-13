@@ -41,7 +41,9 @@ def permission(code):
 
 def navigation(request):
     user = request.user
-    return {"nav_student": student(user), "nav_editor": has(user, EDITOR),
+    from circulation.models import Notice
+    unread = Notice.objects.filter(recipient=user, read_at=None).count() if student(user) else 0
+    return {"notice_count": unread, "nav_student": student(user), "nav_editor": has(user, EDITOR),
             "nav_credential": has(user, "accounts.manage_credential"),
             "nav_correct": has(user, "accounts.correct_number"),
             "nav_audit": has(user, "audit.view_event")}

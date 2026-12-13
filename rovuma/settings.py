@@ -16,6 +16,7 @@ INSTALLED_APPS = [
 PHYSICAL_LOANS_ENABLED = False
 PHYSICAL_RESERVATIONS_ENABLED = False
 CIRCULATION_NOTICES_ENABLED = False
+CIRCULATION_EMAIL_ENABLED = os.getenv("CIRCULATION_EMAIL_ENABLED") == "1"
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware", "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware", "django.middleware.common.CommonMiddleware",
