@@ -7,6 +7,7 @@ const canvas = document.querySelector('#page-canvas');
 const wrap = document.querySelector('#canvas-wrap');
 const pageInput = document.querySelector('#page');
 const status = document.querySelector('#reader-status');
+const progress = document.querySelector('#page-progress');
 const transcript = document.querySelector('#page-text');
 const marker = document.querySelector('#marker');
 const notePanel = document.querySelector('#nota');
@@ -38,7 +39,10 @@ async function persist(action, number, text = '') {
     const result = await response.json();
     if (marker && page === number && 'marked' in result) {
         marker.setAttribute('aria-pressed', String(result.marked));
-        marker.textContent = result.marked ? 'Remover marcador' : 'Guardar marcador';
+        const label = result.marked ? 'Remover marcador' : 'Guardar marcador';
+        marker.querySelector('span').textContent = label;
+        marker.setAttribute('aria-label', label);
+        marker.title = label;
     }
     return result;
 }
@@ -91,7 +95,7 @@ async function changeNote(remove) {
 }
 
 if (notePanel) {
-    if (location.hash === '#nota') notePanel.open = true;
+    if (location.hash === '#nota' || getComputedStyle(notePanel.parentElement).display === 'grid') notePanel.open = true;
     document.querySelector('#note-form').addEventListener('submit', event => {
         event.preventDefault();
         changeNote(false);
@@ -136,7 +140,8 @@ async function show(number) {
         const item = await doc.getPage(page);
         if (serial !== revision) return;
         const initial = item.getViewport({scale: 1});
-        const fit = Math.min(2, (wrap.clientWidth - 16) / initial.width);
+        const padding = parseFloat(getComputedStyle(wrap).paddingInlineStart);
+        const fit = Math.min(2, (wrap.clientWidth - 2 * padding) / initial.width);
         lastFit = fit;
         const logical = item.getViewport({scale: zoom ?? fit});
         const ratio = Math.max(0.2, Math.min(devicePixelRatio || 1, 2, Math.sqrt(12_000_000 / (logical.width * logical.height))));
@@ -148,6 +153,8 @@ async function show(number) {
         await activeRender.promise;
         if (serial !== revision) return;
         status.textContent = feedback || 'Página ' + page + ' de ' + doc.numPages;
+        progress.max = doc.numPages;
+        progress.value = page;
         if (marker) marker.disabled = false;
         if (root.dataset.update && !pageLoad) loadPageState(page);
         const content = await item.getTextContent();

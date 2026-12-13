@@ -142,11 +142,12 @@ html:has(.catalogue-page) { scroll-padding-block-start: 155px; }
   .reader-portal .management-rail { padding: 5px; margin: 0; }
   .reader-portal .management-navigation { display: flex; flex-wrap: wrap; gap: 3px; }
   .reader-portal .management-navigation a {
-    flex: 1 0 53px;
+    flex: 1 0 48px;
+    overflow-wrap: normal;
     flex-direction: column;
     justify-content: center;
     gap: 3px;
-    padding: 6px 3px;
+    padding: 6px 1px;
     min-height: 49px;
     line-height: 1.1;
     text-align: center;
