@@ -1,0 +1,14 @@
+{% extends "portal_base.html" %}
+{% load static %}
+{% block title %}Os meus empréstimos físicos{% endblock %}
+{% block styles %}{{ block.super }}<link rel="stylesheet" href="{% static 'circulation.css' %}">{% endblock %}
+{% block content %}
+  <a href="{% url 'library' %}">← Minhas leituras</a>
+  <h1>Os meus empréstimos físicos</h1>
+  <section class="panel">
+    {% for loan in page %}
+      <article class="loan-entry">{% include "circulation/record.html" with staff=False %}</article>
+    {% empty %}<p>Não tem empréstimos físicos registados.</p>{% endfor %}
+    {% include "pagination.html" %}
+  </section>
+{% endblock %}

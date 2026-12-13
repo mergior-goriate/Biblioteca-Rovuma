@@ -22,6 +22,9 @@
       <li class="dashboard-metric-static"><span>Aberturas do leitor (30 dias)</span><strong>{{ usage.reads }}</strong></li>
       <li class="dashboard-metric-static"><span>Pedidos de descarregamento autorizados (30 dias)</span><strong>{{ usage.downloads }}</strong></li>
       <li><a href="{% url 'consultations' %}"><span>Consultas locais em curso</span><strong>{{ open_consultations }}</strong></a></li>
+      {% if physical_operator %}
+        <li><a href="{% url 'physical_desk' %}"><span>Empréstimos físicos</span><span class="small">{% if physical_enabled %}Abrir balcão{% else %}Saídas suspensas{% endif %}</span></a></li>
+      {% endif %}
       <li><a href="{% url 'academic_manage' %}"><span>Unidades académicas</span><strong>{{ academic_units }}</strong></a></li>
     </ul>
     <a class="admin-text-link dashboard-module-link" href="{% url 'collection' %}">Gerir acervo{% include "management/icon.html" with icon="arrow" %}</a>

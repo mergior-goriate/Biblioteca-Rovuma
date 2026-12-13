@@ -4,6 +4,7 @@ from django.urls import path, re_path, reverse_lazy
 
 from accounts import views as account
 from audit.views import events
+from circulation import views as circulation
 from catalog import views as catalog, academic, research
 from documents import views as document, loans
 from reading import views as reading
@@ -40,6 +41,11 @@ urlpatterns = [
     path("gestao-biblioteca/academica/", academic.units, name="academic_manage"),
     path("gestao-biblioteca/academica/<int:pk>/", academic.units, name="academic_edit"),
     path("gestao-biblioteca/consultas/", academic.consultations, name="consultations"),
+    path("gestao-biblioteca/emprestimos-fisicos/", circulation.desk, name="physical_desk"),
+    path("gestao-biblioteca/emprestimos-fisicos/entregar/", circulation.issue, name="physical_issue"),
+    path("gestao-biblioteca/emprestimos-fisicos/<int:pk>/renovar/", circulation.renew, name="physical_renew"),
+    path("gestao-biblioteca/emprestimos-fisicos/<int:pk>/devolver/", circulation.receive, name="physical_return"),
+    path("leituras/emprestimos-fisicos/", circulation.history, name="physical_history"),
     path("gestao-biblioteca/consultas/<int:pk>/devolver/", academic.return_copy, name="return_copy"),
     path("bases-de-dados/", research.research, name="research"),
     path("bases-de-dados/internet-archive/<str:identifier>/", research.archive_reader, name="archive_reader"),

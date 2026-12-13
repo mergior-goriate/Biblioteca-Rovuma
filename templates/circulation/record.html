@@ -1,0 +1,18 @@
+<header>
+  <h3>{{ loan.title }}</h3>
+  {% if loan.returned_at %}<strong>Devolvido em {{ loan.returned_at|date:"d/m/Y" }}</strong>
+  {% elif loan.overdue %}<strong class="loan-late">Em atraso · Prazo de {{ loan.due|date:"d/m/Y" }}</strong>
+  {% else %}<strong>Devolver até {{ loan.due|date:"d/m/Y" }}</strong>{% endif %}
+</header>
+<p class="small muted">Inventário {{ loan.inventory }}{% if staff %} · Leitor {{ loan.reader.institutional_number }}{% endif %} · Entregue em {{ loan.issued_at|date:"d/m/Y" }}</p>
+<details>
+  <summary>Histórico do empréstimo</summary>
+  <ol>
+    <li>{{ loan.issued_at|date:"d/m/Y H:i" }} · Entrega com prazo até {{ loan.initial_due|date:"d/m/Y" }}</li>
+    {% for renewal in loan.renewals.all %}
+      <li>{{ renewal.recorded_at|date:"d/m/Y H:i" }} · Renovado de {{ renewal.previous_due|date:"d/m/Y" }} para {{ renewal.new_due|date:"d/m/Y" }}</li>
+    {% endfor %}
+    {% if loan.returned_at %}<li>{{ loan.returned_at|date:"d/m/Y H:i" }} · Devolução</li>{% endif %}
+  </ol>
+  {% if staff %}<p class="small muted">Regra aplicada · {{ loan.reference }}</p>{% endif %}
+</details>

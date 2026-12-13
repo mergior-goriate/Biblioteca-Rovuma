@@ -1,0 +1,62 @@
+{% extends "management/base.html" %}
+{% load static %}
+{% block title %}Empréstimos físicos{% endblock %}
+{% block styles %}{{ block.super }}<link rel="stylesheet" href="{% static 'circulation.css' %}">{% endblock %}
+{% block content %}
+<header class="admin-page-heading">
+  <h1>Empréstimos físicos</h1>
+  <a class="secondary" href="{% url 'consultations' %}">Consultas locais</a>
+</header>
+{% if enabled %}
+<section class="panel" aria-labelledby="issue-heading">
+  <h2 id="issue-heading">Registar entrega</h2>
+  <p class="small muted">Confirme a identidade do leitor e o exemplar. O prazo é calculado pela regra aprovada.</p>
+  <form class="desk-fields" action="{% url 'physical_issue' %}" method="post">
+    {% csrf_token %}{{ form.non_field_errors }}
+    <div>{{ form.inventory.as_field_group }}</div>
+    <div>{{ form.number.as_field_group }}</div>
+    <button class="primary">Registar entrega</button>
+  </form>
+</section>
+{% else %}
+<section class="panel" aria-labelledby="closed-heading">
+  <h2 id="closed-heading">Saídas e renovações desactivadas</h2>
+  <p>O balcão aceita apenas devoluções de empréstimos em curso. Para utilização dentro da biblioteca, registe uma consulta local.</p>
+</section>
+{% endif %}
+<section class="section panel" aria-labelledby="loans-heading">
+  <div class="section-head"><h2 id="loans-heading">Registos do balcão</h2><span class="small muted">{{ page.paginator.count }} registo{{ page.paginator.count|pluralize }}</span></div>
+  <form class="desk-fields" method="get">
+    <div><label for="loan-q">Inventário ou obra</label><input type="search" id="loan-q" name="q" maxlength="100" value="{{ q }}"></div>
+    <div><label for="status">Estado</label>
+      <select id="status" name="estado">
+        <option value="abertos"{% if state == 'abertos' %} selected{% endif %}>Em curso</option>
+        <option value="atrasados"{% if state == 'atrasados' %} selected{% endif %}>Em atraso</option>
+        <option value="devolvidos"{% if state == 'devolvidos' %} selected{% endif %}>Devolvidos</option>
+      </select>
+    </div>
+    <button class="secondary">Filtrar</button>
+  </form>
+  {% for loan in page %}
+    <article class="loan-entry">
+      {% include "circulation/record.html" with staff=True %}
+      {% if not loan.returned_at %}
+        <div class="loan-actions">
+          {% if enabled and not loan.overdue and loan.renewals.all|length < loan.max_renewals %}
+            <form method="post" action="{% url 'physical_renew' loan.pk %}">{% csrf_token %}
+              <input type="hidden" name="due" value="{{ loan.due|date:'Y-m-d' }}">
+              <button class="secondary">Renovar por {{ loan.days }} dia{{ loan.days|pluralize }}</button>
+            </form>
+          {% endif %}
+          <details><summary>Registar devolução</summary>
+            <form method="post" action="{% url 'physical_return' loan.pk %}">{% csrf_token %}
+              <button class="primary">Confirmar recepção de {{ loan.inventory }}</button>
+            </form>
+          </details>
+        </div>
+      {% endif %}
+    </article>
+  {% empty %}<p class="muted">Sem empréstimos para estes filtros.</p>{% endfor %}
+  {% include "pagination.html" %}
+</section>
+{% endblock %}

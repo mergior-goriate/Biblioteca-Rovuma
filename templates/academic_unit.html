@@ -13,7 +13,7 @@
           <img src="{% url 'cover' work.pk %}" width="48" height="64" loading="lazy" alt="">
           <span class="academic-work-details">
             <strong>{{ work.title }}</strong>
-            <small>{{ work.get_kind_display }}{% if work.language %} · {{ work.language }}{% endif %}{% if work.digital %} · Digital{% endif %}{% if work.physical %} · Consulta local · {% if work.local_free %}Livre agora{% else %}Em consulta{% endif %}{% endif %}</small>
+            <small>{{ work.get_kind_display }}{% if work.language %} · {{ work.language }}{% endif %}{% if work.digital %} · Digital{% endif %}{% if work.physical %} · Consulta local · {% if work.local_free %}Livre agora{% elif work.physical_loan %}Sem exemplares livres{% else %}Em consulta{% endif %}{% endif %}</small>
           </span>
         </a>
       </li>
