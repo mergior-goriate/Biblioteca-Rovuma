@@ -10,7 +10,7 @@ ALLOWED_HOSTS = os.getenv("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1,testserve
 INSTALLED_APPS = [
     "django.contrib.auth", "django.contrib.contenttypes", "django.contrib.sessions",
     "django.contrib.messages", "django.contrib.staticfiles", "django.contrib.postgres",
-    "accounts", "catalog", "documents", "reading", "audit", "circulation",
+    "accounts", "catalog", "documents", "reading", "audit", "circulation", "repository",
 ]
 # Remains closed until institutional approval. No environment or web switch.
 PHYSICAL_LOANS_ENABLED = False
@@ -85,6 +85,7 @@ EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "")
 EMAIL_USE_TLS = os.getenv("EMAIL_USE_TLS", "1") == "1"
 EMAIL_TIMEOUT = 8
 DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "biblioteca@example.invalid")
+OAI_ADMIN_EMAIL = os.getenv("OAI_ADMIN_EMAIL", DEFAULT_FROM_EMAIL)
 PRIVATE_ROOT = Path(os.getenv("PRIVATE_ROOT", BASE / "var/private"))
 SPOOL_ROOT = Path(os.getenv("SPOOL_ROOT", BASE / "var/spool"))
 UPLOAD_MAX_BYTES = int(os.getenv("UPLOAD_MAX_BYTES", 1024**3))

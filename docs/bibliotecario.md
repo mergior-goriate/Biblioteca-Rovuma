@@ -1,5 +1,9 @@
 # Manual breve do bibliotecário
 
+## Produção científica e circulação
+
+Consulte o [fluxo de revisão e publicação](repositorio.md) e as [políticas, comprovativos e relatórios](operacoes-circulacao.md).
+
 ## Consulta presencial
 
 Para saídas e levantamentos, consulte o [balcão de empréstimos físicos](emprestimos-fisicos.md) e o [guia de reservas e relatórios](reservas-e-relatorios.md). Uma reserva atribuída ocupa o exemplar até ao levantamento ou libertação do pedido.

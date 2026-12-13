@@ -14,6 +14,8 @@ O [diagrama fornecido para o projecto](arquitectura-referencia.png) define a arq
 
 ## Fluxos de referência
 
+O [repositório institucional](repositorio.md) mantém originais privados separados do catálogo, uma fila própria de análise e um índice de metadados públicos servido pela aplicação Django. As [operações de circulação](operacoes-circulacao.md) incluem um comando periódico independente.
+
 O módulo [circulation](reservas-e-relatorios.md) partilha o cálculo de ocupação com o catálogo. A atribuição bloqueia a obra em PostgreSQL antes de verificar os exemplares. O processamento periódico corre num comando Django independente da fila de documentos. Os avisos ficam na base da aplicação e os relatórios são calculados no âmbito do operador.
 
 **Estudante.** Depois da autenticação e da validação do credenciamento, pesquisa no catálogo e abre a ficha da obra. Para exemplares físicos, consulta o inventário e a localização. Para documentos digitais, o servidor verifica a autorização antes de servir páginas ou descarregamentos. A modalidade da versão determina se a aplicação permite descarregar o original.

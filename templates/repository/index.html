@@ -1,0 +1,27 @@
+{% extends "repository/base.html" %}
+{% block repository %}
+<header class="repo-banner">
+<p>Universidade Rovuma</p>
+<h1>{% if area == 'revisao' %}Revisão bibliotecária{% elif area == 'meus' %}Os meus depósitos{% else %}Produção científica{% endif %}</h1>
+<div class="actions">
+{% if submitter %}<a href="{% url 'submit_deposit' %}">Depositar trabalho</a><a href="?area=meus">Os meus depósitos</a>{% endif %}
+{% if reviewer %}<a href="?area=revisao">Fila de revisão</a>{% endif %}
+<a href="{% url 'oai' %}?verb=Identify">OAI-PMH</a></div>
+</header>
+<form class="repo-search" method="get" role="search">
+<input type="hidden" name="area" value="{{ area }}">
+<label>Pesquisar<input type="search" name="q" value="{{ q }}" placeholder="Título, autor, assunto ou unidade"></label>
+<label>Tipo de trabalho<select name="tipo"><option value="">Todos os tipos</option>{% for code, name in kinds %}<option{% if code == kind %} selected{% endif %}>{{ name }}</option>{% endfor %}</select></label>
+<button class="primary">Pesquisar</button></form>
+{% if request.GET.orcid or request.GET.faculdade %}<p>{{ request.GET.orcid }} {{ request.GET.faculdade }} · <a href="{% url 'repository' %}">Limpar filtro</a></p>{% endif %}
+<p>{{ page.paginator.count }} resultado{{ page.paginator.count|pluralize }}</p>
+{% for row in page %}
+<article class="panel">
+<small>{{ row.kind }} · {{ row.year }} · Versão {{ row.number }} · {{ row.get_state_display }}</small>
+<h2><a href="{% url 'revision' row.pk %}">{{ row.title }}</a></h2>
+<p>{{ row.authors|linebreaksbr }}</p><p>{{ row.faculty }} · {{ row.department.name }}</p>
+<p>{{ row.abstract|truncatewords:42 }}</p>
+</article>
+{% empty %}<p>Não há trabalhos para esta pesquisa.</p>{% endfor %}
+{% include "pagination.html" %}
+{% endblock %}
