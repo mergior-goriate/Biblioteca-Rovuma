@@ -4,7 +4,7 @@
 
 As saídas e renovações estão **desactivadas** em `rovuma/settings.py`. Não há activação por formulário ou variável de ambiente. Não existem regras iniciais, balcões autorizados por omissão ou prazos institucionais predefinidos. O painel só permite registar uma devolução já devida a um operador habilitado. A consulta presencial e o empréstimo digital continuam independentes.
 
-A definição e a autorização de um piloto pertencem à Universidade. O desenvolvimento simula regras com dados fictícios. O exemplo de sete dias dos testes não é uma recomendação. A entrega não inclui reservas, avisos automáticos, multas, sanções, reconhecimento de feriados ou gestão de políticas pela interface.
+A definição e a autorização de um piloto pertencem à Universidade. O desenvolvimento simula regras com dados fictícios. Os sete dias usados nos testes servem apenas de exemplo. As [reservas e os avisos](reservas-e-relatorios.md) têm controlos próprios. Não se aplicam multas, sanções ou ajustes por feriado. A gestão das regras é técnica.
 
 ## Balcão
 
@@ -19,7 +19,7 @@ A conta precisa de estar activa e reunir as permissões `catalog.manage_collecti
 
 ## Estudante
 
-Em **Minhas leituras**, a ligação **Empréstimos físicos** aparece quando existe histórico na sua conta. Pode consultar a entrega, o prazo, as alterações de data, o atraso e a devolução. Apenas o balcão regista a renovação. O catálogo indica a ocupação sem identificar o leitor. O histórico próprio requer sessão e credencial válidas.
+Em **Minhas leituras → Empréstimos e reservas → Físicos**, consulte a entrega, o prazo, as alterações de data, o atraso e a devolução. Apenas o balcão regista a renovação. O catálogo indica a ocupação sem identificar o leitor. O histórico próprio requer sessão e credencial válidas.
 
 ## Dados e protecções
 

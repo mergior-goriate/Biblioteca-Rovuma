@@ -14,6 +14,8 @@ O [diagrama fornecido para o projecto](arquitectura-referencia.png) define a arq
 
 ## Fluxos de referência
 
+O módulo [circulation](reservas-e-relatorios.md) partilha o cálculo de ocupação com o catálogo. A atribuição bloqueia a obra em PostgreSQL antes de verificar os exemplares. O processamento periódico corre num comando Django independente da fila de documentos. Os avisos ficam na base da aplicação e os relatórios são calculados no âmbito do operador.
+
 **Estudante.** Depois da autenticação e da validação do credenciamento, pesquisa no catálogo e abre a ficha da obra. Para exemplares físicos, consulta o inventário e a localização. Para documentos digitais, o servidor verifica a autorização antes de servir páginas ou descarregamentos. A modalidade da versão determina se a aplicação permite descarregar o original.
 
 **Bibliotecário.** Cria o rascunho, regista a licença, escolhe a modalidade e carrega o PDF ou DOCX em partes. Se a análise ou a conversão falhar, a fila apresenta o motivo. Após o processamento, o bibliotecário revê o PDF e confirma a publicação. A substituição preserva a versão anterior no histórico.

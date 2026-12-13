@@ -2,6 +2,8 @@
 
 ## Consulta presencial
 
+Para saídas e levantamentos, consulte o [balcão de empréstimos físicos](emprestimos-fisicos.md) e o [guia de reservas e relatórios](reservas-e-relatorios.md). Uma reserva atribuída ocupa o exemplar até ao levantamento ou libertação do pedido.
+
 1. No painel, abra **Exemplares livres agora**. A lista exclui manutenção, indisponibilidade, retirada e consultas em curso. O filtro **Consulta local** inclui todos os exemplares destinados a essa modalidade.
 2. Em **Consultas locais**, confirme o inventário e o número institucional. Registe a consulta antes da entrega. Se o registo for recusado, confirme a credencial e procure o exemplar em **Em consulta**. A pesquisa anterior não garante a entrega.
 3. Registe a devolução ao receber o exemplar. Enquanto a consulta estiver aberta, pode anotar a conservação, mas deve aguardar a devolução para mudar o inventário, a localização ou o estado. O leitor vê apenas a disponibilidade e os dados do exemplar.

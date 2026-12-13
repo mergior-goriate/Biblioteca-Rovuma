@@ -45,6 +45,8 @@ No serviço web do ambiente de homologação, defina `EMAIL_BACKEND=rovuma.resen
 
 ## Tarefas agendadas
 
+O comando `python manage.py process_circulation` trata prazos e avisos internos. Não é instalado por omissão. Antes de qualquer piloto, valide as [opções, migração e recuperação da circulação](reservas-e-relatorios.md) com uma cópia restaurada em ambiente isolado.
+
 Configure o agendador do servidor para executar diariamente, a partir da pasta do projecto, `docker compose exec -T web python manage.py clean_uploads` e `bash ops/backup.sh`. Programe a cópia para um período de baixa utilização, pois o procedimento suspende temporariamente os escritores. Encaminhe a saída para o registo operacional. Configure `BACKUP_ALERT_COMMAND` com o caminho de um executável de alerta, quando existir um canal aprovado, e configure a renovação de assinaturas do ClamAV.
 
 O proxy Caddy fornece o endereço observado da ligação através de `X-Rovuma-Client`, substituindo o cabeçalho recebido. Active `TRUST_ROVUMA_PROXY=1` apenas se o serviço Web for acessível exclusivamente por um proxy que sobrescreva esse cabeçalho. Noutras instalações, a aplicação utiliza o endereço da ligação apresentado pelo servidor de aplicação. Verifique o comportamento de limitação quando os utilizadores partilham um proxy ou uma rede.

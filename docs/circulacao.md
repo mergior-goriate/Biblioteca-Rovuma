@@ -9,6 +9,7 @@ A entrega é presencial e destina-se à consulta dentro da biblioteca. Só um fu
 | Consulta local, sem consulta aberta | Sim, se a obra estiver publicada | Sim, se publicada | Sim, após validação |
 | Consulta local, com consulta aberta | Sim, como ocupado, se publicada | Não | Não |
 | Exemplar com empréstimo externo aberto | Sim, como emprestado, se publicado para consulta | Não | Não |
+| Exemplar atribuído para levantamento | Sim, como reservado, se publicado | Não | Não |
 | Manutenção, indisponível ou retirado | Não | Não | Não |
 
 O portal não identifica o leitor que ocupa o exemplar. O estado é o observado quando a página é carregada. O balcão confirma de novo a situação dentro da transacção. Se o exemplar estiver ocupado, a ficha da obra continua acessível. O filtro de ano aplica-se à edição que satisfaz o formato escolhido. No inventário, uma consulta aberta continua visível para regularização mesmo que o estado de registos antigos seja inconsistente.
@@ -30,6 +31,8 @@ Não há reserva, empréstimo externo ou multa activados por esta entrega. Os re
 | Canais de aviso, consentimento, acesso ao histórico, retenção e eliminação | Responsáveis institucionais por dados e comunicação | Pendente |
 
 ## Validação e recuperação
+
+Esta secção cobre a consulta local da fase 1A. Consulte também as migrações e os procedimentos de recuperação dos [empréstimos](emprestimos-fisicos.md) e das [reservas e avisos](reservas-e-relatorios.md).
 
 1. Em PostgreSQL descartável, execute `python manage.py test catalog.test_availability`. O teste de concorrência usa duas ligações independentes. SQLite não testa os bloqueios de linha.
 2. Em homologação, use dois balcões e dois leitores de teste para solicitar a última cópia. Confirme uma entrega, uma recusa e um único evento de abertura. Actualize a ficha, o painel e os filtros. Confirme que a obra continua publicada, que o nome do leitor não aparece no portal e que as alterações de estado ficam bloqueadas.
