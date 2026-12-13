@@ -122,6 +122,7 @@ Na verificação de 17 de Novembro de 2026, o projecto tinha um ambiente `teste`
 
 ## Documentação
 
+- [Auditoria técnica e funcional da Fase 0](docs/fase-0/relatorio.md) · [Inventário e testes](docs/fase-0/inventario.md) · [Plano de execução](docs/fase-0/plano.md)
 - [Instalação, actualização e recuperação](docs/operacoes.md)
 - [Manual do bibliotecário](docs/bibliotecario.md)
 - [Arquitectura de referência](docs/arquitectura.md) e [diagrama técnico](docs/arquitectura.svg)
