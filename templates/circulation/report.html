@@ -1,0 +1,34 @@
+{% extends "management/base.html" %}
+{% load static %}
+{% block styles %}{{ block.super }}<link rel="stylesheet" href="{% static 'circulation.css' %}">{% endblock %}
+{% block title %}Relatório de circulação{% endblock %}
+{% block content %}
+  <a href="{% url 'physical_desk' %}">← Empréstimos físicos</a>
+  <h1>Relatório de circulação</h1>
+  <section class="panel" aria-label="Filtros">
+    <form class="desk-fields" method="get">
+      {{ form.non_field_errors }}
+      {% for field in form %}<div>{{ field.as_field_group }}</div>{% endfor %}
+      <button class="primary">Aplicar filtros</button>
+      <button class="secondary" name="formato" value="csv">Exportar CSV</button>
+    </form>
+    <p class="small muted">Totais dos seus balcões. As consultas locais abrangem os exemplares actualmente associados às regras seleccionadas.</p>
+  </section>
+  {% if activity %}
+    <div class="loan-report section">
+      <section class="panel">
+        <h2>Movimentos do período</h2>
+        <dl>{% for label, count in activity %}<div><dt>{{ label }}</dt><dd>{{ count }}</dd></div>{% endfor %}</dl>
+      </section>
+      <section class="panel">
+        <h2>Situação actual</h2>
+        <p class="small muted">Estes totais são independentes das datas seleccionadas.</p>
+        <dl>{% for label, count in snapshot %}<div><dt>{{ label }}</dt><dd>{{ count }}</dd></div>{% endfor %}</dl>
+        <div class="actions">
+          <a href="{% url 'physical_desk' %}?estado=atrasados">Ver atrasos</a>
+          <a href="{% url 'desk_reservations' %}">Ver reservas</a>
+        </div>
+      </section>
+    </div>
+  {% endif %}
+{% endblock %}
