@@ -1,0 +1,23 @@
+.desk-fields, .loan-entry header, .loan-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .85rem;
+  align-items: end;
+}
+.desk-fields { margin-block: 1rem; }
+.desk-fields > div { flex: 1 1 14rem; min-width: 0; }
+.desk-fields :is(input, select) { width: 100%; }
+.desk-fields > .errorlist { flex-basis: 100%; }
+.loan-entry { padding-block: 1.25rem; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.loan-entry header { align-items: baseline; justify-content: space-between; }
+.loan-entry h3 { margin: 0; }
+.loan-entry p { margin: .45rem 0; }
+.loan-entry summary { width: fit-content; cursor: pointer; padding-block: .5rem; font-weight: 600; }
+.loan-entry li { margin-bottom: .4rem; }
+.loan-late { background: #ffe4de; color: #822817; padding: .25rem .65rem; border-radius: .45rem; }
+.loan-actions { margin-top: .6rem; align-items: start; }
+.loan-actions details, .loan-actions button { max-width: 100%; overflow-wrap: anywhere; white-space: normal; }
+@media (max-width: 540px) {
+  .desk-fields > div, .desk-fields button { flex-basis: 100%; }
+  .loan-entry header { gap: .4rem; }
+}

@@ -16,6 +16,11 @@ erDiagram
     LOCATION ||--o{ COPY : recebe
     COPY ||--o{ LOCAL_CONSULTATION : regista
     USER ||--o{ LOCAL_CONSULTATION : consulta
+    COPY ||--o{ PHYSICAL_LOAN : sai
+    USER ||--o{ PHYSICAL_LOAN : requisita
+    LENDING_RULE }o--o{ COPY : autoriza
+    LENDING_RULE ||--o{ PHYSICAL_LOAN : rege
+    PHYSICAL_LOAN ||--o{ RENEWAL : prolonga
     EDITION ||--o| DOCUMENT : possui
     DOCUMENT ||--o{ VERSION : versiona
     VERSION ||--|| LICENCE : autoriza

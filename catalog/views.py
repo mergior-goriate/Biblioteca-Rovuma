@@ -53,6 +53,7 @@ def with_formats(works, edition_year=None):
         digital=Exists(digital),
         physical=Exists(physical),
         local_free=Exists(physical.filter(free_now=True)),
+        physical_loan=Exists(physical.filter(on_loan=True)),
     )
 
 
@@ -388,7 +389,7 @@ def inventory(request):
     q = request.GET.get("q", "").strip()[:150]
     state = request.GET.get("estado", "")
     copies = copies_with_availability().select_related("edition__work", "location")
-    states = [*Copy.State.choices, ("livre", "Livre agora"), ("ocupado", "Em consulta")]
+    states = [*Copy.State.choices, ("livre", "Livre agora"), ("ocupado", "Em consulta"), ("emprestado", "Emprestado")]
     if q:
         copies = copies.filter(Q(inventory__icontains=q) | Q(edition__work__title__icontains=q)
                                | Q(location__name__icontains=q) | Q(location__unit__icontains=q)
@@ -398,6 +399,8 @@ def inventory(request):
         copies = copies.filter(free_now=True)
     elif state == "ocupado":
         copies = copies.filter(in_consultation=True)
+    elif state == "emprestado":
+        copies = copies.filter(on_loan=True)
     elif state in Copy.State.values:
         copies = copies.filter(state=state)
     else:
@@ -480,7 +483,9 @@ def edit_related(request, kind, parent=None, pk=None):
                         current = get_object_or_404(qs.select_for_update(), pk=pk)
                         changed = any(getattr(current, field) != getattr(instance, field)
                                       for field in ("state", "inventory", "location_id"))
-                        if changed and copies_with_availability().filter(pk=pk, in_consultation=True).exists():
+                        if changed and copies_with_availability().filter(
+                            Q(in_consultation=True) | Q(on_loan=True), pk=pk,
+                        ).exists():
                             raise forms.ValidationError("Registe a devolução antes de alterar o estado, inventário ou localização.")
                 item = form.save()
                 record(request.user, "collection", "Guardou registo", item.pk, kind=kind, fields=form.changed_data)

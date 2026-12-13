@@ -8,6 +8,10 @@
 
 Consulte as [regras e decisões pendentes da circulação](circulacao.md) antes de preparar um piloto.
 
+## Empréstimos físicos
+
+O [balcão de empréstimos físicos](emprestimos-fisicos.md) é separado das consultas presenciais. As saídas e renovações estão desactivadas. Se existirem empréstimos em curso quando o serviço for suspenso, os operadores autorizados continuam a poder confirmar a devolução no painel.
+
 ## Gestão do acervo e das contas
 
 Abra `/gestao-biblioteca/` e entre com a sua conta individual. Se perder a palavra-passe, utilize a recuperação com o endereço previamente validado. Quando a conta ainda não tiver um endereço validado, solicite ao responsável pela instalação uma ligação de recuperação individual e receba-a por um canal reservado. Em computador, use a barra lateral. Em telemóvel, abra **Menu administrativo**. O painel apresenta contagens por estado e liga directamente às listas filtradas. Em **Fila de documentos**, procure por obra ou ficheiro, filtre por processamento, revisão ou falha e seleccione **Gerir documento** para abrir a versão correspondente. Em **Obras e edições**, crie a obra e uma edição. Registe autores e assuntos em **Localizações, autores e assuntos** e seleccione-os na ficha da obra. Pode carregar uma capa em JPEG, PNG ou WebP, até 5 MiB. Acrescente identificadores bibliográficos quando disponíveis.

@@ -8,11 +8,14 @@ A entrega é presencial e destina-se à consulta dentro da biblioteca. Só um fu
 | --- | --- | --- | --- |
 | Consulta local, sem consulta aberta | Sim, se a obra estiver publicada | Sim, se publicada | Sim, após validação |
 | Consulta local, com consulta aberta | Sim, como ocupado, se publicada | Não | Não |
+| Exemplar com empréstimo externo aberto | Sim, como emprestado, se publicado para consulta | Não | Não |
 | Manutenção, indisponível ou retirado | Não | Não | Não |
 
 O portal não identifica o leitor que ocupa o exemplar. O estado é o observado quando a página é carregada. O balcão confirma de novo a situação dentro da transacção. Se o exemplar estiver ocupado, a ficha da obra continua acessível. O filtro de ano aplica-se à edição que satisfaz o formato escolhido. No inventário, uma consulta aberta continua visível para regularização mesmo que o estado de registos antigos seja inconsistente.
 
 ## Decisões a registar antes de qualquer saída física
+
+O [módulo de empréstimos](emprestimos-fisicos.md) está implementado com as saídas e renovações desactivadas. A existência das tabelas e do balcão não vale como autorização. Todas as decisões abaixo continuam pendentes.
 
 Não há reserva, empréstimo externo ou multa activados por esta entrega. Os responsáveis abaixo são propostos. A universidade deve registar a decisão, a data de entrada em vigor e quem a aprovou.
 

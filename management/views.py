@@ -8,6 +8,7 @@ from accounts.access import EDITOR, can_manage, has, permission, require
 from accounts.models import User
 from audit.views import visible_events
 from catalog.availability import copies_with_availability
+from circulation.services import is_operator, operational
 from catalog.models import Copy, Work, AcademicUnit
 from documents.models import Job, Version, UsageCount
 
@@ -24,6 +25,8 @@ DOCUMENT_FILTERS = {
 def dashboard(request):
     context = {}
     if has(request.user, EDITOR):
+        context["physical_operator"] = is_operator(request.user)
+        context["physical_enabled"] = operational()
         context["works"] = Work.objects.aggregate(
             published=Count("pk", filter=Q(state=Work.State.PUBLISHED)),
             draft=Count("pk", filter=Q(state=Work.State.DRAFT)),

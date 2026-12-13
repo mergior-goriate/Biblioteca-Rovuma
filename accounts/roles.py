@@ -4,6 +4,7 @@ ROLES = {
     "bibliotecario": ("catalog.manage_collection", "accounts.manage_credential", "audit.view_event"),
     "administrador": ("catalog.manage_collection", "accounts.manage_credential", "accounts.correct_number", "audit.view_event"),
     "tecnico": (),
+    "circulacao": ("circulation.manage_physical_loans",),
     "correccao": ("accounts.correct_number",),
 }
 
