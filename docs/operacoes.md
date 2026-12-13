@@ -1,5 +1,13 @@
 # Instalação e manutenção
 
+## Verificação antes de publicar
+
+Em ambiente descartável, execute `python manage.py check`, `python manage.py makemigrations --check --dry-run` e `python manage.py test`. Repita a suite com PostgreSQL 17 e execute também `python manage.py test catalog.tests.ResearchTest --reverse`. O workflow PostgreSQL usa uma base temporária própria. Nunca aponte estes ensaios para a base institucional.
+
+No volume de teste, carregue um ficheiro por partes, retome e confirme que existe apenas uma versão na fila. A aplicação tenta uma ligação física entre o parcial e o original. Se os volumes forem distintos, faltar suporte ou o Windows recusar a ligação com erro 5, usa uma cópia exclusiva antes de confirmar a transacção. Reserve espaço para ambos os ficheiros, além da margem configurada. Com resposta 507, liberte espaço e retome com o mesmo ficheiro. Não apague o parcial para repetir a conclusão. O original continua sujeito à análise normal.
+
+Valide o menu administrativo por teclado num ecrã de 1280 × 550 e o carregamento em computador e telemóvel com o ensaio de interface. Em caso de regressão, pause os novos carregamentos, preserve os volumes e reponha a imagem anterior. Estas alterações não exigem migrações.
+
 ## Produção
 
 1. Confirme o domínio, servidor, capacidade, espaço persistente, SMTP, destino externo de cópias e responsáveis. Instale Docker Engine e Docker Compose num ambiente compatível.

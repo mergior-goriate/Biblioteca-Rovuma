@@ -171,6 +171,39 @@ class LibraryTest(TestCase):
         version.refresh_from_db()
         self.assertEqual(version.state, "processing")
 
+    @patch("documents.storage.os.link", side_effect=OSError(errno.EXDEV, "cross-device"))
+    def test_upload_without_hard_links_preserves_source_for_retry(self, link):
+        from documents.models import Upload
+
+        url = self.start("ensaio.txt", 3)
+        self.upload_chunk(url, b"abc", 0)
+        source = part(Upload.objects.get().pk)
+        with patch("documents.storage.shutil.disk_usage") as usage:
+            usage.return_value.free = 2
+            self.assertEqual(self.editor.post(url, {"finish": 1}).status_code, 507)
+        self.assertFalse(Version.objects.filter(original_name="ensaio.txt").exists())
+        self.assertEqual(source.read_bytes(), b"abc")
+        with self.captureOnCommitCallbacks(execute=True):
+            self.assertTrue(self.editor.post(url, {"finish": 1}).json()["complete"])
+            self.assertEqual(source.read_bytes(), b"abc")
+        self.assertFalse(source.exists())
+        self.assertEqual(original(Version.objects.get(original_name="ensaio.txt").pk).read_bytes(), b"abc")
+
+    def test_copy_failure_does_not_leave_partial_or_replace_original(self):
+        from documents.storage import store_upload
+
+        source = original(self.version.pk)
+        dest = source.with_name("another")
+        with patch("documents.storage.os.link", side_effect=OSError(errno.EXDEV, "cross-device")):
+            with patch("documents.storage.os.fsync", side_effect=OSError(errno.ENOSPC, "disk full")):
+                with self.assertRaises(OSError):
+                    store_upload(source, dest)
+            self.assertFalse(dest.exists())
+            dest.write_bytes(b"protected")
+            with self.assertRaises(FileExistsError):
+                store_upload(source, dest)
+            self.assertEqual(dest.read_bytes(), b"protected")
+
     def test_large_upload_above_100_mib_and_resume(self):
         size = 101 * 1024**2 + 123
         url = self.start("grande.pdf", size)

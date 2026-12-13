@@ -387,7 +387,9 @@ class ResearchTest(TestCase):
         self.assertEqual(response["Content-Type"], "application/pdf")
         self.assertIn("no-store", response["Cache-Control"])
         self.assertEqual(b"".join(response.streaming_content), b"%PDF")
-        response.close()
+        # Django's test client closes the response when the stream is exhausted.
+        self.assertTrue(response.closed)
+        self.assertTrue(content.closed)
         request = fetch.call_args.args[0]
         self.assertEqual(request.full_url, "https://archive.org/download/teste-publico/Manual%20de%20teste.pdf")
         self.assertEqual(request.headers["Range"], "bytes=0-3")
