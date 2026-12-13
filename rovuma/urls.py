@@ -1,6 +1,6 @@
 from django.contrib.auth import views as auth
 from django.http import HttpResponsePermanentRedirect
-from django.urls import path, re_path, reverse_lazy
+from django.urls import include, path, re_path, reverse_lazy
 
 from accounts import views as account
 from audit.views import events
@@ -22,6 +22,7 @@ def redirect_legacy_management(request, route=None):
 
 
 urlpatterns = [
+    path("repositorio/", include("repository.urls")),
     path("gestao-biblioteca/politicas/", operations.policies, name="policies"),
     path("gestao-biblioteca/comprovativo/<int:pk>/", operations.receipt, name="receipt"),
     path("", catalog.home, name="home"),

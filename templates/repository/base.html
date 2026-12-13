@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}Repositório institucional · Biblioteca Rovuma FC{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% static 'repository.css' %}">{% endblock %}
+{% block content %}
+<div class="repo">
+<nav class="repo-nav" aria-label="Repositório">
+<a href="{% url 'repository' %}">Repositório institucional</a>
+{% if not user.is_authenticated %}<a href="{% url 'login' %}?next={% url 'repository' %}">Entrar</a>{% endif %}
+</nav>
+{% block repository %}{% endblock %}
+</div>
+{% endblock %}

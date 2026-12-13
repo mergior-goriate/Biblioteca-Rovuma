@@ -1,0 +1,7 @@
+{% extends "repository/base.html" %}
+{% block repository %}
+<h1>{% if item %}Nova versão{% else %}Depositar trabalho{% endif %}</h1>
+<p>O PDF fica em quarentena antes da revisão. O embargo protege o ficheiro. Os metadados tornam-se públicos após publicação.</p>
+<form class="panel" method="post" enctype="multipart/form-data">{% csrf_token %}{{ form.as_p }}
+<button class="primary">Submeter para revisão</button></form>
+{% endblock %}

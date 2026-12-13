@@ -1,0 +1,33 @@
+{% extends "repository/base.html" %}
+{% block repository %}
+<article class="panel">
+<p>{{ row.kind }} · {{ row.year }} · Versão {{ row.number }} · {{ row.get_state_display }}</p>
+<h1>{{ row.title }}</h1><strong>{{ row.authors|linebreaksbr }}</strong>
+{% for author in row.catalog_authors.all %}{% if author.orcid %}<p><a href="{% url 'repository' %}?orcid={{ author.orcid|urlencode }}">{{ author.name }} · ORCID {{ author.orcid }}</a></p>{% endif %}{% endfor %}
+<p><a href="{% url 'repository' %}?faculdade={{ row.faculty|urlencode }}">{{ row.faculty }}</a> · {{ row.department.name }} · {{ row.language }}</p>
+<h2>Resumo</h2>{{ row.abstract|linebreaks }}<p>{{ row.keywords }}</p>
+<h2>Direitos e acesso</h2>
+<p>{{ row.licence }} · {{ row.get_access_display }}{% if row.release %} · Fim do embargo em {{ row.release|date:"d/m/Y" }}{% endif %}</p>
+{% if readable %}<a class="primary" href="{% url 'original_pdf' row.pk %}">Descarregar PDF · {{ row.pages }} pág.</a>{% endif %}
+<p>{{ row.identifier }}</p>
+{% if row.pid %}<p><a href="{{ row.pid }}">{{ row.pid }}</a></p>{% endif %}
+{% if row.state == 'live' %}
+<div class="actions"><a href="{% url 'deposit' row.deposit_id %}">Ligação permanente</a>
+<a href="{% url 'export_dc' row.deposit_id 'json' %}">JSON</a><a href="{% url 'export_dc' row.deposit_id 'xml' %}">Dublin Core XML</a></div>{% endif %}
+</article>
+{% if private %}
+<section class="panel"><h2>Histórico</h2>
+{% if row.feedback %}<p>{{ row.feedback }}</p>{% endif %}
+{% for version in history %}<p><a href="{% url 'revision' version.pk %}">Versão {{ version.number }} · {{ version.get_state_display }} · {{ version.created|date:"d/m/Y H:i" }}</a></p>{% endfor %}
+{% if can_update %}<a href="{% url 'new_revision' row.deposit_id %}">Submeter nova versão</a>{% endif %}
+</section>{% endif %}
+{% if reviewer and row.state != 'live' and row.state != 'old' and row.state != 'returned' %}
+<form class="panel" method="post" action="{% url 'decide' row.pk %}">{% csrf_token %}
+<h2>Decisão bibliotecária</h2>
+<p>Confira autoria, unidade, direitos e condições de acesso. A publicação torna os metadados públicos.</p>
+<label>Motivo da devolução<textarea name="note" maxlength="2000"></textarea></label>
+<button class="secondary" name="decision" value="return">Devolver para correcção</button>
+{% if row.state == 'review' %}<button name="decision" value="approve" class="primary">Aprovar</button>{% endif %}
+{% if row.state == 'approved' %}<button name="decision" value="publish" class="primary">Publicar</button>{% endif %}
+</form>{% endif %}
+{% endblock %}
