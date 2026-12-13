@@ -5,7 +5,7 @@
 {% endblock %}
 {% block body_class %}management{% endblock %}
 {% block header %}
-<a class="brand" href="{% url 'management' %}">{% include 'brand_icon.html' %}<span>Biblioteca Rovuma</span></a>
+<a class="brand" href="{% url 'management' %}">{% include 'brand_icon.html' %}<span>Biblioteca Rovuma FC</span></a>
 {% if nav_editor %}
 <form id="admin-search" class="management-search" action="{% url 'collection' %}" method="get" role="search" aria-label="Pesquisar no acervo">
   <label class="sr-only" for="admin-query">Pesquisar por título</label>
@@ -25,7 +25,7 @@
     <button type="button" id="management-menu-toggle" class="secondary" aria-controls="management-navigation" aria-expanded="true" hidden>{% include "management/icon.html" with icon="menu" %}<span>Menu administrativo</span>{% include "management/icon.html" with icon="chevron" %}</button>
     {% with route=request.resolver_match.url_name kind=request.resolver_match.kwargs.kind %}
     <div id="management-navigation" class="management-rail">
-    <a class="management-mark" href="{% url 'management' %}" aria-label="Biblioteca Rovuma, administração" title="Biblioteca Rovuma">{% include 'brand_icon.html' %}</a>
+    <a class="management-mark" href="{% url 'management' %}" aria-label="Biblioteca Rovuma FC, administração" title="Biblioteca Rovuma FC">{% include 'brand_icon.html' %}</a>
     {% if nav_editor %}<a class="management-create" href="{% url 'new_work' %}" title="Nova obra">{% include "management/icon.html" with icon="plus" %}<span>Nova obra</span></a>{% endif %}
     <nav class="management-navigation" aria-label="Navegação administrativa">
       <a href="{% url 'management' %}" title="Visão geral"{% if route == 'management' %} aria-current="page"{% endif %}>{% include "management/icon.html" with icon="home" %}<span>Visão geral</span></a>

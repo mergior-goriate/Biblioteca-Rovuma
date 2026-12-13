@@ -1,4 +1,4 @@
-Foi pedida a recuperação da senha da Biblioteca Rovuma.
+Foi pedida a recuperação da senha da Biblioteca Rovuma FC.
 
 Defina uma nova senha nos próximos 30 minutos:
 {{ protocol }}://{{ domain }}{% url 'password_reset_confirm' uidb64=uid token=token %}

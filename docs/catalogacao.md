@@ -46,6 +46,8 @@ O endereço autenticado `GET /obra/<pk>/edicao/<edition_pk>/exportar/json/` devo
 
 ## Actualização e recuperação
 
+As migrações independentes de dados de demonstração e de metadados convergem em `0012_merge_brand_and_metadata`, sem operações adicionais. Use os nomes completos das migrações para identificar os dois ramos de 0011. Recuar até 0010 também desfaz a actualização FC dos dados de demonstração. Para manter FC ao retirar apenas os novos campos, valide primeiro o plano para `0011_demo_library_name` e a lista de operações no ambiente isolado. Não presuma que apontar para um dos ramos remove o outro.
+
 A migração `catalog.0011_bibliographic_metadata` acrescenta campos opcionais a Author, Work e Edition e expande as opções de tipo. Preserva os seis códigos existentes. O registo de auditoria de edições manuais inclui os nomes dos campos alterados. Não constitui uma cópia de versões anteriores.
 
 Antes de intervir em dados institucionais, valide uma cópia da base e dos volumes com um restauro isolado, conforme o [guia de operações](operacoes.md). Ensaie a actualização em homologação. Execute `python manage.py migrate --plan`, aplique a migração no ambiente autorizado e confira as obras, autores, identificadores e exemplares. Execute `python manage.py test catalog.test_metadata catalog.tests.CatalogueTest` numa base de testes separada.

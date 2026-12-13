@@ -55,7 +55,7 @@ class Command(BaseCommand):
                 continue
             work = Work.objects.create(title=title, summary=summary, language="Português", is_demo=True,
                                        kind=Work.Kind.BOOK, state=Work.State.PUBLISHED,
-                                       terms="Obra fictícia para testar a Biblioteca Rovuma.")
+                                       terms="Obra fictícia para testar a Biblioteca Rovuma FC.")
             work.subjects.add(Subject.objects.get_or_create(name=subject)[0])
             edition = Edition.objects.create(work=work, label="Edição de demonstração", year=timezone.localdate().year)
             Identifier.objects.create(edition=edition, scheme=SCHEME, value=marker)

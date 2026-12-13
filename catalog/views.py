@@ -184,13 +184,13 @@ def cover(request, pk):
         marker = Identifier.objects.filter(edition__work=work, scheme=SCHEME, value__startswith=PREFIX).values_list("value", flat=True).first()
         key = marker.removeprefix(PREFIX).lower() if marker else ""
         if key in KEYS:
-            path = asset(key, "webp")
+            path = asset(key, "svg")
     try:
         image = path.open("rb")
     except FileNotFoundError:
         from django.templatetags.static import static
         return redirect(static("cover-default.svg"))
-    response = FileResponse(image, content_type="image/webp")
+    response = FileResponse(image, content_type="image/svg+xml" if path.suffix == ".svg" else "image/webp")
     response["Cache-Control"] = "private, no-store"
     return response
 
@@ -224,7 +224,7 @@ def notebook(request):
 
 
 def export_notes(notes):
-    yield "Biblioteca Rovuma — Notas de leitura\n\n"
+    yield "Biblioteca Rovuma FC — Notas de leitura\n\n"
     for note in notes.iterator(chunk_size=100):
         edition = note.version.document.edition
         date = timezone.localtime(note.updated).strftime("%d/%m/%Y %H:%M")

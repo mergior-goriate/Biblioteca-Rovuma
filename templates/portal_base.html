@@ -6,7 +6,7 @@
 {% endblock %}
 {% block body_class %}portal reader-portal{% endblock %}
 {% block header %}
-<a class="brand" href="{% url 'portal' %}">{% include 'brand_icon.html' %}<span>Biblioteca Rovuma<small>Universidade Rovuma</small></span></a>
+<a class="brand" href="{% url 'portal' %}">{% include 'brand_icon.html' %}<span>Biblioteca Rovuma FC<small>Universidade Rovuma</small></span></a>
 {% if nav_student or nav_editor %}
 <form id="portal-search" class="management-search" action="{% url 'catalogue' %}" method="get" role="search" aria-label="Pesquisar no catálogo">
   <label for="home-q" class="sr-only">Pesquisar obras</label>
@@ -23,7 +23,7 @@
 <div class="wrap management-shell">
   <aside class="management-sidebar">
     <div class="management-rail">
-      <a class="management-mark" href="{% url 'portal' %}" aria-label="Biblioteca Rovuma" title="Biblioteca Rovuma">{% include 'brand_icon.html' %}</a>
+      <a class="management-mark" href="{% url 'portal' %}" aria-label="Biblioteca Rovuma FC" title="Biblioteca Rovuma FC">{% include 'brand_icon.html' %}</a>
       {% with route=request.resolver_match.url_name %}
       <nav class="management-navigation" aria-label="Portal da biblioteca">
         <a href="{% url 'portal' %}" title="Início"{% if route == 'portal' %} aria-current="page"{% endif %}>{% include "management/icon.html" with icon="home" %}<span>Início</span></a>

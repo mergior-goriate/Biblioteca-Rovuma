@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 510" width="360" height="510" fill="#cee5be" font-family="Arial, sans-serif">
+  <title>Fundamentos de biologia — Biblioteca Rovuma FC</title>
+  <rect width="360" height="510" fill="#285b55"/>
+  <rect width="10" height="510"/>
+  <text x="29" y="52" font-size="16">BIBLIOTECA ROVUMA FC</text>
+  <path d="M29 76H331" stroke="#cee5be"/>
+  <g font-family="Georgia, serif" font-size="34" font-weight="bold" fill="white">
+    <text x="29" y="139">Fundamentos</text>
+    <text x="29" y="186">de biologia</text>
+  </g>
+  <g stroke="#cee5be" stroke-width="2" fill="none">
+    <rect x="128" y="266" width="114" height="98" rx="57" ry="49"/>
+    <rect x="148" y="281" width="114" height="98" rx="57" ry="49"/>
+    <rect x="168" y="296" width="114" height="98" rx="57" ry="49"/>
+    <rect x="188" y="311" width="114" height="98" rx="57" ry="49"/>
+  </g>
+  <text x="29" y="475" font-size="13">EDIÇÃO DE DEMONSTRAÇÃO</text>
+</svg>

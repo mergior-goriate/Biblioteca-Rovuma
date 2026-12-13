@@ -564,6 +564,7 @@ html:has(body.management) { scroll-padding-block-start: 112px; }
 }
 
 @media (max-width: 580px) {
+  :is(.management, .reader-portal) .site-header .brand { font-size: .88rem; }
   :is(.management, .reader-portal) .header-flex { padding-inline: 12px; }
   .management-account { gap: 4px; }
   .management-account .plain, .management-account .secondary { padding-inline: 7px; font-size: .79rem; }
