@@ -4,6 +4,8 @@ from django.db import models
 class Author(models.Model):
     name = models.CharField(max_length=200, unique=True)
     apa_name = models.CharField("Nome bibliográfico APA (apelido, iniciais ou entidade)", max_length=200, blank=True)
+    orcid = models.CharField("ORCID", max_length=19, unique=True, null=True, blank=True)
+    affiliation = models.CharField("Afiliação institucional", max_length=200, blank=True)
     def __str__(self): return self.name
 
 
@@ -32,15 +34,42 @@ class Work(models.Model):
 
     class Kind(models.TextChoices):
         BOOK = "book", "Livro"
+        EBOOK = "ebook", "E-book"
         MANUAL = "manual", "Manual"
+        ENCYCLOPEDIA = "encyclopedia", "Enciclopédia"
+        DICTIONARY = "dictionary", "Dicionário"
+        JOURNAL = "journal", "Revista científica"
+        PERIODICAL = "periodical", "Periódico"
+        NEWSPAPER = "newspaper", "Jornal"
         MANUSCRIPT = "manuscript", "Manuscrito"
         THESIS = "thesis", "Trabalho académico"
+        DOCTORATE = "doctorate", "Tese de doutoramento"
+        MASTERS = "masters", "Dissertação de mestrado"
+        MONOGRAPH = "monograph", "Monografia"
         ARTICLE = "article", "Artigo"
+        SCIENTIFIC_ARTICLE = "scientific_article", "Artigo científico"
+        REPORT = "report", "Relatório científico"
+        PROCEEDINGS = "proceedings", "Actas de congresso"
+        INSTITUTIONAL = "institutional", "Documento institucional"
+        MAP = "map", "Mapa"
+        ATLAS = "atlas", "Colecção de mapas (atlas)"
+        MULTIMEDIA = "multimedia", "Recurso multimédia"
+        TEACHING = "teaching", "Material didáctico"
+        ARCHIVE = "archive", "Arquivo histórico"
+        SPECIAL_COLLECTION = "special_collection", "Colecção especial"
         OTHER = "other", "Outro"
+
+    class Classification(models.TextChoices):
+        CDU = "CDU", "CDU · Decimal Universal"
+        CDD = "CDD", "CDD · Decimal de Dewey"
+        LCC = "LCC", "LCC · Library of Congress"
+        LOCAL = "local", "Sistema local"
 
     title = models.CharField(max_length=300)
     subtitle = models.CharField(max_length=300, blank=True)
     kind = models.CharField(max_length=20, choices=Kind.choices, default=Kind.BOOK)
+    classification = models.CharField("Sistema de classificação", max_length=10, choices=Classification.choices, blank=True)
+    class_code = models.CharField("Código de classificação", max_length=80, blank=True, db_index=True)
     language = models.CharField(max_length=80)
     summary = models.TextField(blank=True)
     keywords = models.TextField(blank=True)
@@ -70,6 +99,13 @@ class Edition(models.Model):
     pages = models.CharField("Páginas ou número de artigo", max_length=50, blank=True)
     thesis_type = models.CharField("Tipo de trabalho académico", max_length=120, blank=True)
     institution = models.CharField("Instituição", max_length=200, blank=True)
+    programme = models.CharField("Curso ou programa", max_length=200, blank=True)
+    advisor = models.CharField("Orientação científica", max_length=200, blank=True)
+    event = models.CharField("Congresso ou evento", max_length=200, blank=True)
+    scale = models.CharField("Escala cartográfica", max_length=80, blank=True)
+    duration = models.DurationField("Duração", null=True, blank=True, help_text="Horas, minutos e segundos (HH:MM:SS).")
+    series = models.CharField("Série ou fundo documental", max_length=200, blank=True)
+    extent = models.CharField("Descrição física ou suporte", max_length=200, blank=True)
     source_url = models.URLField("Ligação pública da fonte", blank=True)
     edition_number = models.PositiveSmallIntegerField("Número da edição", null=True, blank=True)
     class Meta:
