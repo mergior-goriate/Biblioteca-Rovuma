@@ -1,4 +1,4 @@
-name: Validar interface da Biblioteca Rovuma
+name: Validar interface da Biblioteca Rovuma FC
 on:
   push:
     branches: [reconstrucao-modulos]

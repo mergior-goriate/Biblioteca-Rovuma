@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 510" width="360" height="510" fill="#f9d593" font-family="Arial, sans-serif">
+  <title>Métodos de investigação científica — Biblioteca Rovuma FC</title>
+  <rect width="360" height="510" fill="#233b64"/>
+  <rect width="10" height="510"/>
+  <text x="29" y="52" font-size="16">BIBLIOTECA ROVUMA FC</text>
+  <path d="M29 76H331" stroke="#f9d593"/>
+  <g font-family="Georgia, serif" font-size="34" font-weight="bold" fill="white">
+    <text x="29" y="139">Métodos de</text>
+    <text x="29" y="186">investigação</text>
+    <text x="29" y="233">científica</text>
+  </g>
+  <g stroke="#f9d593" stroke-width="2" fill="none">
+    <rect x="128" y="266" width="114" height="98" rx="10" ry="10"/>
+    <rect x="148" y="281" width="114" height="98" rx="10" ry="10"/>
+    <rect x="168" y="296" width="114" height="98" rx="10" ry="10"/>
+    <rect x="188" y="311" width="114" height="98" rx="10" ry="10"/>
+  </g>
+  <text x="29" y="475" font-size="13">EDIÇÃO DE DEMONSTRAÇÃO</text>
+</svg>

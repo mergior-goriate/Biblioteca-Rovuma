@@ -1,4 +1,6 @@
-# Biblioteca Rovuma
+# Biblioteca Rovuma FC
+
+Ao actualizar uma instalação existente, execute `python manage.py migrate` para actualizar os dados das obras de demonstração. Se criou a obra adicional com `demo_rovuma` no SQLite local, volte a executar esse comando com as suas palavras-passe de demonstração para renovar a cópia local do PDF.
 
 Biblioteca digital e catálogo do acervo físico da Universidade Rovuma. A aplicação reúne a pesquisa e a leitura de obras, a localização de exemplares e a gestão do acervo, dos documentos e do credenciamento de estudantes. O acesso é reservado a contas autorizadas.
 

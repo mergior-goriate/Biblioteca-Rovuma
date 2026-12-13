@@ -1,4 +1,4 @@
-# Arquitectura da Biblioteca Rovuma
+# Arquitectura da Biblioteca Rovuma FC
 
 O [diagrama fornecido para o projecto](arquitectura-referencia.png) define a arquitectura funcional. O [diagrama técnico](arquitectura.svg) mostra os serviços, a fila e os volumes usados na instalação com Docker Compose.
 

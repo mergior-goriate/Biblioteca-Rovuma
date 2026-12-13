@@ -148,6 +148,7 @@ class LocalReset(ThrottledFormView, PasswordResetView):
     rate_scope = "reset"
     rate_limit = 12
     template_name = "registration/password_reset_form.html"
+    subject_template_name = "registration/reset_subject.txt"
     email_template_name = "registration/password_reset_email.html"
     success_url = reverse_lazy("password_reset_done")
     token_generator = ResetToken()
@@ -252,7 +253,7 @@ class CredentialRenewalForm(forms.Form):
 def send_student_activation(request, email, link):
     try:
         sent = send_mail(
-            "Active a sua conta na Biblioteca Rovuma",
+            "Active a sua conta na Biblioteca Rovuma FC",
             "A Biblioteca aprovou o seu pedido de cadastro. Abra a ligação para definir "
             f"a sua palavra-passe:\n\n{link}\n\n"
             "A ligação expira em 30 minutos e pode ser utilizada uma vez.",
