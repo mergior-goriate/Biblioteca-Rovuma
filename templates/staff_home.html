@@ -1,5 +1,5 @@
 {% extends "portal_base.html" %}
-{% block content %}
+{% block content %}<a class="secondary" href="{% url 'discover' %}">Pesquisa unificada</a>
 <a class="primary" href="{% url 'repository' %}">Repositório institucional</a>
 <section class="panel portal-access" aria-labelledby="portal-access-title">
   <div class="portal-access-icon" aria-hidden="true">{% include "management/icon.html" with icon="key" %}</div>

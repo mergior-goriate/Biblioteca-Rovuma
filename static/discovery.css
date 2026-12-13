@@ -1,0 +1,10 @@
+.science {max-width: 74rem; margin: auto; overflow-wrap:anywhere}
+.science .panel {margin-block: 1rem}
+.science .finder, .science .science-grid, .science #id_sources {display:grid; gap:1rem; grid-template-columns:repeat(auto-fit,minmax(min(14rem,100%),1fr))}
+.science .finder {grid-template-columns:minmax(0,1fr) 12rem auto;align-items:end}
+.science :is(input:not([type=checkbox]),textarea,select) {width:100%; min-width:0; box-sizing:border-box;display:block;margin-top:.4rem}
+.science summary {cursor:pointer;font-weight:650; padding-block:.85rem}
+.science details {border-top:1px solid var(--line);margin-top:1rem}
+.science .actions {display:flex; flex-wrap:wrap; gap:1rem; align-items:center; margin-block:1rem}
+.science .actions :is(a,button) {white-space:normal}
+@media(max-width:760px){.science .finder{grid-template-columns:minmax(0,1fr)}}
