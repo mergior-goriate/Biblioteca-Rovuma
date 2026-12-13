@@ -18,6 +18,7 @@ from django.views.decorators.http import require_POST, require_safe
 
 from accounts.access import EDITOR, can_manage, has, permission, require, student
 from audit.models import record
+from circulation import queue
 from documents.loans import EXCLUSIVE_KINDS, work_has_active_loan
 from documents.models import DigitalLoan, Version, SearchText
 from reading.models import Bookmark, PageNote, Progress, SavedWork
@@ -54,6 +55,7 @@ def with_formats(works, edition_year=None):
         physical=Exists(physical),
         local_free=Exists(physical.filter(free_now=True)),
         physical_loan=Exists(physical.filter(on_loan=True)),
+        physical_hold=Exists(physical.filter(reserved=True)),
     )
 
 
@@ -151,6 +153,7 @@ def detail(request, pk):
                   .order_by("-free_now", "location__name", "edition__label", "inventory"))
     return render(request, "work.html", {"work": work, "versions": versions, "copies": copies,
                                          "free_count": sum(copy.free_now for copy in copies),
+                                         "reserve_options": queue.options(request.user, copies, work.kind),
                                          "collections": work.collections.filter(published=True)})
 
 
@@ -389,7 +392,8 @@ def inventory(request):
     q = request.GET.get("q", "").strip()[:150]
     state = request.GET.get("estado", "")
     copies = copies_with_availability().select_related("edition__work", "location")
-    states = [*Copy.State.choices, ("livre", "Livre agora"), ("ocupado", "Em consulta"), ("emprestado", "Emprestado")]
+    states = [*Copy.State.choices, ("livre", "Livre agora"), ("ocupado", "Em consulta"),
+              ("emprestado", "Emprestado"), ("reservado", "Reservado")]
     if q:
         copies = copies.filter(Q(inventory__icontains=q) | Q(edition__work__title__icontains=q)
                                | Q(location__name__icontains=q) | Q(location__unit__icontains=q)
@@ -401,6 +405,8 @@ def inventory(request):
         copies = copies.filter(in_consultation=True)
     elif state == "emprestado":
         copies = copies.filter(on_loan=True)
+    elif state == "reservado":
+        copies = copies.filter(reserved=True)
     elif state in Copy.State.values:
         copies = copies.filter(state=state)
     else:
@@ -484,9 +490,9 @@ def edit_related(request, kind, parent=None, pk=None):
                         changed = any(getattr(current, field) != getattr(instance, field)
                                       for field in ("state", "inventory", "location_id"))
                         if changed and copies_with_availability().filter(
-                            Q(in_consultation=True) | Q(on_loan=True), pk=pk,
+                            Q(in_consultation=True) | Q(on_loan=True) | Q(reserved=True), pk=pk,
                         ).exists():
-                            raise forms.ValidationError("Registe a devolução antes de alterar o estado, inventário ou localização.")
+                            raise forms.ValidationError("Registe a devolução ou encerre a reserva antes de alterar o estado, inventário ou localização.")
                 item = form.save()
                 record(request.user, "collection", "Guardou registo", item.pk, kind=kind, fields=form.changed_data)
                 if model is Copy and unpublish_if_unavailable(work, request.user):
