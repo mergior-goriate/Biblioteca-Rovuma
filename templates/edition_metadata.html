@@ -1,0 +1,12 @@
+{% if edition.institution %}<p class="small muted">Instituição · {{ edition.institution }}</p>{% endif %}
+{% if edition.thesis_type or edition.programme %}<p class="small muted">{{ edition.thesis_type }}{% if edition.thesis_type and edition.programme %} · {% endif %}{{ edition.programme }}</p>{% endif %}
+{% if edition.advisor %}<p class="small muted">Orientação · {{ edition.advisor }}</p>{% endif %}
+{% if edition.journal or edition.volume or edition.issue or edition.pages %}
+<p class="small muted">{{ edition.journal }} {% if edition.volume %}Vol. {{ edition.volume }}{% endif %} {% if edition.issue %}N.º {{ edition.issue }}{% endif %} {% if edition.pages %}Páginas ou artigo · {{ edition.pages }}{% endif %}</p>
+{% endif %}
+{% if edition.event %}<p class="small muted">Evento · {{ edition.event }}</p>{% endif %}
+{% if edition.scale %}<p class="small muted">Escala · {{ edition.scale }}</p>{% endif %}
+{% if edition.duration %}<p class="small muted">Duração · {{ edition.duration }}</p>{% endif %}
+{% if edition.series %}<p class="small muted">Série ou fundo · {{ edition.series }}</p>{% endif %}
+{% if edition.extent %}<p class="small muted">Descrição física · {{ edition.extent }}</p>{% endif %}
+{% if edition.source_url %}<p class="small muted break">Fonte · {{ edition.source_url }}</p>{% endif %}

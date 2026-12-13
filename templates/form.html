@@ -2,5 +2,17 @@
 {% block content %}
 <section class="panel form-panel"><h1>{{ heading }}</h1>
 {% if activation_link %}<div class="notice"><p>Entregue esta ligação ao estudante cuja identidade confirmou. Expira em 30 minutos e pode ser utilizada uma vez.</p><a class="break" href="{{ activation_link }}">{{ activation_link }}</a></div>{% endif %}
-<form method="post" enctype="multipart/form-data">{% csrf_token %}{{ form.as_p }}<button class="primary">{{ submit|default:"Confirmar" }}</button></form>
+<form method="post" enctype="multipart/form-data">{% csrf_token %}
+{% if edition_form %}
+  <p class="muted">{{ form.instance.work.title }} · {{ form.instance.work.get_kind_display }}</p>
+  {{ form.non_field_errors }}
+  {% for title, fields, opened in form.sections %}
+    <details class="edition-group"{% if opened %} open{% endif %}>
+      <summary>{{ title }}</summary>
+      <div>{% for field in fields %}<div>{{ field.as_field_group }}</div>{% endfor %}</div>
+    </details>
+  {% endfor %}
+{% else %}{{ form.as_p }}{% endif %}
+{% for key, values in form.suggestions.items %}<datalist id="{{ key }}">{% for value in values %}<option value="{{ value }}"></option>{% endfor %}</datalist>{% endfor %}
+<button class="primary">{{ submit|default:"Confirmar" }}</button></form>
 </section>{% endblock %}
