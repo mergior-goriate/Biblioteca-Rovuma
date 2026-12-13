@@ -18,6 +18,7 @@
       <li><a href="{% url 'collection' %}?estado=published"><span>Obras publicadas</span><strong>{{ works.published }}</strong></a></li>
       <li><a href="{% url 'collection' %}?estado=draft"><span>Rascunhos</span><strong>{{ works.draft }}</strong></a></li>
       <li><a href="{% url 'inventory' %}?estado=local"><span>Exemplares para consulta local</span><strong>{{ local_copies }}</strong></a></li>
+      <li><a href="{% url 'inventory' %}?estado=livre"><span>Exemplares livres agora</span><strong>{{ free_copies }}</strong></a></li>
       <li class="dashboard-metric-static"><span>Aberturas do leitor (30 dias)</span><strong>{{ usage.reads }}</strong></li>
       <li class="dashboard-metric-static"><span>Pedidos de descarregamento autorizados (30 dias)</span><strong>{{ usage.downloads }}</strong></li>
       <li><a href="{% url 'consultations' %}"><span>Consultas locais em curso</span><strong>{{ open_consultations }}</strong></a></li>

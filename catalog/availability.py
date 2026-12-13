@@ -1,7 +1,17 @@
+from django.db.models import Exists, OuterRef, Q
+
 from audit.models import record
 from documents.models import Version
 
-from .models import Copy, Work
+from .models import Copy, LocalConsultation, Work
+
+
+def copies_with_availability():
+    """Occupancy is temporary and never changes the cataloguing state."""
+    ongoing = LocalConsultation.objects.filter(copy_id=OuterRef("pk"), closed__isnull=True)
+    return Copy.objects.annotate(in_consultation=Exists(ongoing)).annotate(
+        free_now=Q(state=Copy.State.LOCAL, in_consultation=False),
+    )
 
 
 def has_consultable_format(work):

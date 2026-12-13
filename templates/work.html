@@ -61,9 +61,11 @@
         <h2><span class="admin-section-icon">{% include "management/icon.html" with icon="pin" %}</span>Exemplares físicos</h2>
         {% if copies %}
           <p class="muted"><strong>{{ copies|length }}</strong> exemplar{{ copies|length|pluralize:" catalogado,es catalogados" }} para consulta local.</p>
+          <p class="location-label">{% if free_count %}Livres agora · {{ free_count }} de {{ copies|length }}{% else %}Sem exemplares livres neste momento{% endif %}</p>
           {% for copy in copies %}
             <div class="book-entry">
               <strong>{{ copy.location }}</strong>
+              <span class="small"> · {% if copy.free_now %}Livre agora{% else %}Em consulta{% endif %}</span>
               {% if copy.location.placement %}<p>{{ copy.location.placement }}</p>{% endif %}
               {% if copy.location.description %}<p class="muted">{{ copy.location.description }}</p>{% endif %}
               <small>{{ copy.edition.label }} · {{ copy.inventory }}</small>

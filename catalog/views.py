@@ -21,7 +21,7 @@ from audit.models import record
 from documents.loans import EXCLUSIVE_KINDS, work_has_active_loan
 from documents.models import DigitalLoan, Version, SearchText
 from reading.models import Bookmark, PageNote, Progress, SavedWork
-from .availability import has_consultable_format, unpublish_if_unavailable
+from .availability import copies_with_availability, has_consultable_format, unpublish_if_unavailable
 from .bibliography import as_apa, as_bibtex, as_ris
 from .models import Author, Collection, Copy, Edition, Identifier, Location, Subject, Work
 from .sample_assets import KEYS, PREFIX, SCHEME, asset
@@ -42,13 +42,14 @@ def visible():
 
 def with_formats(works, edition_year=None):
     digital = Version.objects.filter(document__edition__work=OuterRef("pk"), state=Version.State.PUBLISHED)
-    physical = Copy.objects.filter(edition__work=OuterRef("pk"), state=Copy.State.LOCAL)
+    physical = copies_with_availability().filter(edition__work=OuterRef("pk"), state=Copy.State.LOCAL)
     if edition_year is not None:
         digital = digital.filter(document__edition__year=edition_year)
         physical = physical.filter(edition__year=edition_year)
     return works.annotate(
         digital=Exists(digital),
         physical=Exists(physical),
+        local_free=Exists(physical.filter(free_now=True)),
     )
 
 
@@ -102,13 +103,16 @@ def catalogue(request):
                        Q(editions__identifiers__value__icontains=q))
     if kind: qs = qs.filter(kind=kind)
     if language: qs = qs.filter(language=language)
-    if len(year) <= 4 and year.isascii() and year.isdigit():
-        qs = qs.filter(editions__year=int(year))
-    qs = with_formats(qs)
+    edition_year = int(year) if len(year) <= 4 and year.isascii() and year.isdigit() else None
+    if edition_year is not None:
+        qs = qs.filter(editions__year=edition_year)
+    qs = with_formats(qs, edition_year=edition_year)
     if fmt in {"digital", "ambos"}:
         qs = qs.filter(digital=True)
     if fmt in {"fisico", "ambos"}:
         qs = qs.filter(physical=True)
+    if fmt == "livre":
+        qs = qs.filter(local_free=True)
     languages = Work.objects.filter(state=Work.State.PUBLISHED).exclude(language="").order_by("language").values_list("language", flat=True).distinct()
     page = Paginator(qs.distinct().order_by("title", "pk"), 24).get_page(request.GET.get("page"))
     return render(request, "catalogue.html", {"page": page, "q": q, "kind": kind, "language": language,
@@ -140,10 +144,11 @@ def detail(request, pk):
         for version in versions:
             if hasattr(version, "loan_policy"):
                 version.loan_available = not occupied if exclusive else version.active_count < version.loan_policy.seats
-    copies = list(Copy.objects.filter(edition__work=work, state=Copy.State.LOCAL)
+    copies = list(copies_with_availability().filter(edition__work=work, state=Copy.State.LOCAL)
                   .select_related("location", "edition")
-                  .order_by("location__name", "edition__label", "inventory"))
+                  .order_by("-free_now", "location__name", "edition__label", "inventory"))
     return render(request, "work.html", {"work": work, "versions": versions, "copies": copies,
+                                         "free_count": sum(copy.free_now for copy in copies),
                                          "collections": work.collections.filter(published=True)})
 
 
@@ -340,7 +345,8 @@ def edit_work(request, pk=None, upload_document=False):
 
 @permission(EDITOR)
 def manage_work(request, pk):
-    work = get_object_or_404(Work.objects.prefetch_related("editions__copies", "editions__identifiers", "collections"), pk=pk)
+    copies = Prefetch("editions__copies", queryset=copies_with_availability().select_related("location"))
+    work = get_object_or_404(Work.objects.prefetch_related(copies, "editions__identifiers", "collections"), pk=pk)
     versions = Version.objects.filter(document__edition__work=work).select_related("document__edition", "job").order_by("-created")
     return render(request, "manage_work.html", {"work": work, "versions": versions})
 
@@ -367,18 +373,23 @@ def work_state(request, pk):
 def inventory(request):
     q = request.GET.get("q", "").strip()[:150]
     state = request.GET.get("estado", "")
-    copies = Copy.objects.select_related("edition__work", "location")
+    copies = copies_with_availability().select_related("edition__work", "location")
+    states = [*Copy.State.choices, ("livre", "Livre agora"), ("ocupado", "Em consulta")]
     if q:
         copies = copies.filter(Q(inventory__icontains=q) | Q(edition__work__title__icontains=q)
                                | Q(location__name__icontains=q) | Q(location__unit__icontains=q)
                                | Q(location__room__icontains=q) | Q(location__shelf__icontains=q)
                                | Q(location__level__icontains=q))
-    if state in Copy.State.values:
+    if state == "livre":
+        copies = copies.filter(free_now=True)
+    elif state == "ocupado":
+        copies = copies.filter(in_consultation=True)
+    elif state in Copy.State.values:
         copies = copies.filter(state=state)
     else:
         state = ""
     page = Paginator(copies.order_by("edition__work__title", "inventory"), 30).get_page(request.GET.get("page"))
-    return render(request, "management/inventory.html", {"page": page, "q": q, "state": state, "states": Copy.State.choices})
+    return render(request, "management/inventory.html", {"page": page, "q": q, "state": state, "states": states})
 
 
 @permission(EDITOR)
@@ -444,6 +455,12 @@ def edit_related(request, kind, parent=None, pk=None):
             with transaction.atomic():
                 if model is Copy:
                     work = Work.objects.select_for_update().get(pk=instance.edition.work_id)
+                    if pk:
+                        current = get_object_or_404(qs.select_for_update(), pk=pk)
+                        changed = any(getattr(current, field) != getattr(instance, field)
+                                      for field in ("state", "inventory", "location_id"))
+                        if changed and copies_with_availability().filter(pk=pk, in_consultation=True).exists():
+                            raise forms.ValidationError("Registe a devolução antes de alterar o estado, inventário ou localização.")
                 item = form.save()
                 record(request.user, "collection", "Guardou registo", item.pk, kind=kind)
                 if model is Copy and unpublish_if_unavailable(work, request.user):
@@ -453,6 +470,8 @@ def edit_related(request, kind, parent=None, pk=None):
             if relation:
                 return redirect("manage_work", pk=item.edition.work_id)
             return redirect("locations")
+        except forms.ValidationError as error:
+            form.add_error(None, error)
         except IntegrityError:
             form.add_error(None, "Já existe um registo com esses dados.")
     return render(request, "form.html", {"form": form, "heading": "Registo do acervo", "layout": "management/base.html"})

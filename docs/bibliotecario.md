@@ -1,5 +1,15 @@
 # Manual breve do bibliotecário
 
+## Consulta presencial
+
+1. No painel, abra **Exemplares livres agora**. A lista exclui manutenção, indisponibilidade, retirada e consultas em curso. O filtro **Consulta local** inclui todos os exemplares destinados a essa modalidade.
+2. Em **Consultas locais**, confirme o inventário e o número institucional. Registe a consulta antes da entrega. Se o registo for recusado, confirme a credencial e procure o exemplar em **Em consulta**. A pesquisa anterior não garante a entrega.
+3. Registe a devolução ao receber o exemplar. Enquanto a consulta estiver aberta, pode anotar a conservação, mas deve aguardar a devolução para mudar o inventário, a localização ou o estado. O leitor vê apenas a disponibilidade e os dados do exemplar.
+
+Consulte as [regras e decisões pendentes da circulação](circulacao.md) antes de preparar um piloto.
+
+## Gestão do acervo e das contas
+
 Abra `/gestao-biblioteca/` e entre com a sua conta individual. Se perder a palavra-passe, utilize a recuperação com o endereço previamente validado. Quando a conta ainda não tiver um endereço validado, solicite ao responsável pela instalação uma ligação de recuperação individual e receba-a por um canal reservado. Em computador, use a barra lateral. Em telemóvel, abra **Menu administrativo**. O painel apresenta contagens por estado e liga directamente às listas filtradas. Em **Fila de documentos**, procure por obra ou ficheiro, filtre por processamento, revisão ou falha e seleccione **Gerir documento** para abrir a versão correspondente. Em **Obras e edições**, crie a obra e uma edição. Registe autores e assuntos em **Localizações, autores e assuntos** e seleccione-os na ficha da obra. Pode carregar uma capa em JPEG, PNG ou WebP, até 5 MiB. Acrescente identificadores bibliográficos quando disponíveis.
 
 O menu **Exemplares físicos** permite procurar por inventário, obra ou localização e abrir um exemplar para edição. Para livros físicos, crie primeiro a localização em **Localizações, autores e assuntos**. Na edição, escolha **Novo exemplar**, registe o inventário e seleccione a situação administrativa. Publique a obra. A ficha apresenta a localização e a situação registada para consulta local.

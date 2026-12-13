@@ -14,6 +14,8 @@ erDiagram
     EDITION ||--o{ IDENTIFIER : identifica
     EDITION ||--o{ COPY : possui
     LOCATION ||--o{ COPY : recebe
+    COPY ||--o{ LOCAL_CONSULTATION : regista
+    USER ||--o{ LOCAL_CONSULTATION : consulta
     EDITION ||--o| DOCUMENT : possui
     DOCUMENT ||--o{ VERSION : versiona
     VERSION ||--|| LICENCE : autoriza
@@ -24,6 +26,7 @@ erDiagram
     UPLOAD o|--o| VERSION : origina
 ```
 
+- `LocalConsultation` relaciona o exemplar e o leitor. A restrição `one_open_local_consultation` permite uma única consulta sem devolução por exemplar. A disponibilidade é calculada com `EXISTS`. Um exemplar está livre se o estado for `local` e não houver consulta aberta. A ocupação temporária preserva a publicação. A abertura e a devolução bloqueiam a linha de `Copy` no PostgreSQL antes de alterar a consulta. A edição administrativa bloqueia a obra, depois o exemplar, e volta a verificar a ocupação. Não há novas tabelas ou migrações.
 - `User` conserva o número institucional em texto, único e igual ao nome de utilizador. O identificador opaco do futuro fornecedor de identidade é independente do número. `ImportBatch` conserva a referência de origem, o operador e a confirmação. `Attempt` limita tentativas por âmbito e endereço pseudonimizado.
 - `Work` guarda metadados comuns. `Edition` agrupa identificadores, exemplares e o documento digital de uma edição. Cada `Copy` tem inventário único e uma `Location`, uma situação administrativa e uma condição de conservação. A localização discrimina unidade, sala, estante e prateleira. As capas são guardadas como WebP no volume privado, com uma chave derivada do identificador da obra.
 - `Version` tem UUID, modalidade, referência de autorização, hash, total de páginas e estado editorial. Uma restrição só permite uma versão publicada por documento. `Licence` regista quem documentou a autorização. O original e a cópia de leitura usam chaves derivadas do UUID em armazenamento privado.
