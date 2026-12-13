@@ -235,6 +235,8 @@ class LibraryTest(TestCase):
         response = self.client.post(self.url("password_reset"), {"email": self.student.verified_email})
         self.assertRedirects(response, self.url("password_reset_done"))
         self.assertEqual(len(mail.outbox), 1)
+        self.assertIn("Biblioteca Rovuma FC", mail.outbox[0].subject)
+        self.assertIn("Biblioteca Rovuma FC", mail.outbox[0].body)
         self.assertEqual(mail.outbox[0].to, [self.student.verified_email])
         link = next(line for line in mail.outbox[0].body.splitlines() if line.startswith("http"))
         response = self.client.get(link)
@@ -354,6 +356,7 @@ class LibraryTest(TestCase):
         self.assertIn("attachment", export["Content-Disposition"])
         self.assertIn("no-store", export["Cache-Control"])
         text = b"".join(export.streaming_content).decode()
+        self.assertTrue(text.startswith("Biblioteca Rovuma FC — Notas de leitura"))
         self.assertIn("Método científico · 1.ª edição · Página 2", text)
         self.assertIn("Hipótese <exemplo>\nRever", text)
         self.assertNotIn("Conclusão", text)
@@ -390,6 +393,16 @@ class LibraryTest(TestCase):
         assert_hidden(self.client)
         self.assertEqual(self.client.post(update, {"page": 1, "action": "delete_note"}).status_code, 403)
         self.assertTrue(PageNote.objects.exists())
+
+    def test_library_name_on_portal_and_management_pages(self):
+        self.enter()
+        for client, route in [(self.client, "portal"), (self.editor, "management"),
+                              (Client(), "login"), (Client(), "management_login")]:
+            with self.subTest(route=route):
+                response = client.get(self.url(route))
+                self.assertContains(response, "Biblioteca Rovuma FC</title>")
+                self.assertContains(response, "<span>Biblioteca Rovuma FC")
+                self.assertNotContains(response, "Biblioteca Rovuma FC FC")
 
     def test_management_dashboard_and_audit_scope(self):
         from audit.models import record

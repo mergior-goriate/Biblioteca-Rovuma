@@ -48,6 +48,10 @@ class Command(BaseCommand):
         path = original(version.pk)
         path.parent.mkdir(parents=True, exist_ok=True)
         copyfile(fixture, path)
+        checksum = sha256(path.read_bytes()).hexdigest()
+        if version.sha256 != checksum:
+            version.sha256 = checksum
+            version.save(update_fields=["sha256"])
         Job.objects.get_or_create(version=version, defaults={"state": Job.State.DONE})
         Licence.objects.get_or_create(version=version, defaults={"recorded_by": staff, "reference": version.authorization})
         self.stdout.write("Demonstração local pronta. Utilizadores: 000042 e bibliotecario.demo.")

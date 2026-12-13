@@ -2,12 +2,12 @@
 <html lang="pt-MZ">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{% block title %}Biblioteca Rovuma{% endblock %}</title>
+<title>{% block title %}Biblioteca Rovuma FC{% endblock %}</title>
 <link rel="icon" href="{% static 'favicons/favicon.ico' %}?v=3" sizes="any">
 <link rel="icon" href="{% static 'favicons/favicon-16x16.png' %}?v=3" sizes="16x16" type="image/png">
 <link rel="icon" href="{% static 'favicons/favicon-32x32.png' %}?v=3" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="{% static 'favicons/apple-touch-icon.png' %}?v=3" sizes="180x180">
-<link rel="manifest" href="{% static 'favicons/site.webmanifest' %}?v=3">
+<link rel="manifest" href="{% static 'favicons/site.webmanifest' %}?v=4">
 <link rel="stylesheet" href="{% static 'style.css' %}">
 {% block styles %}{% endblock %}
 </head>
@@ -15,7 +15,7 @@
 <a class="skip" href="#conteudo">Saltar para o conteúdo</a>
 <header class="site-header"><div class="wrap header-flex">
 {% block header %}
-<a href="{% url 'portal' %}" class="brand">{% include 'brand_icon.html' %}<span>Biblioteca Rovuma<small>Universidade Rovuma</small></span></a>
+<a href="{% url 'portal' %}" class="brand">{% include 'brand_icon.html' %}<span>Biblioteca Rovuma FC<small>Universidade Rovuma</small></span></a>
 {% if user.is_authenticated %}
 <nav aria-label="Portal da biblioteca">
 {% if nav_student or nav_editor %}<a href="{% url 'catalogue' %}"{% if request.resolver_match.url_name == 'catalogue' %} aria-current="page"{% endif %}>Catálogo</a>{% endif %}
@@ -34,7 +34,7 @@
 {% block content %}{% endblock %}
 </main>
 {% block layout_end %}{% endblock %}
-{% block footer %}<footer class="site-footer"><div class="wrap footer-flex"><span>Biblioteca Rovuma</span><span>Universidade Rovuma · Moçambique</span></div></footer>{% endblock %}
+{% block footer %}<footer class="site-footer"><div class="wrap footer-flex"><span>Biblioteca Rovuma FC</span><span>Universidade Rovuma · Moçambique</span></div></footer>{% endblock %}
 {% block layout_scripts %}{% endblock %}
 {% block scripts %}{% endblock %}
 </body></html>
