@@ -1,61 +1,97 @@
 {% extends "portal_base.html" %}
+{% load static %}
 {% block title %}{{ work.title }} · Biblioteca Rovuma{% endblock %}
+{% block styles %}{{ block.super }}<link rel="stylesheet" href="{% static 'work.css' %}">{% endblock %}
 {% block content %}
-<a class="back" href="{% url 'catalogue' %}">← Catálogo</a>
-<article class="panel work-detail"><img loading="lazy" src="{% url 'cover' work.pk %}" width="200" height="270" alt=""><div>
-<p class="eyebrow">{{ work.get_kind_display }} · {{ work.language }}{% if work.is_demo %} · Demonstração{% endif %}</p><h1>{{ work.title }}</h1>
-{% if work.subtitle %}<p class="lead">{{ work.subtitle }}</p>{% endif %}
-{% if work.authors.all %}<p class="muted">{{ work.authors.all|join:", " }}</p>{% endif %}
-{% if work.summary %}<div>{{ work.summary|linebreaks }}</div>{% endif %}
-{% if work.subjects.all or work.keywords %}<div class="tags">{% for subject in work.subjects.all %}<span>{{ subject }}</span>{% endfor %}{% if work.keywords %}<span>{{ work.keywords }}</span>{% endif %}</div>{% endif %}
-{% if collections %}<p class="small">Colecções: {% for collection in collections %}<a href="{% url 'catalogue' %}?coleccao={{ collection.pk }}">{{ collection.name }}</a>{% if not forloop.last %} · {% endif %}{% endfor %}</p>{% endif %}
-{% if work.terms %}<h2>Condições de utilização</h2>{{ work.terms|linebreaks }}{% endif %}
-</div>
-</article>
-<div class="two-col section">
-<section class="panel"><h2>Leitura digital</h2>
-{% for version in versions %}
-<div class="record">
-  <strong>{{ version.document.edition.label }}</strong>
-  <p class="small muted">{{ version.get_access_mode_display }} · {{ version.pages }} páginas</p>
-  {% if version.loan_policy and nav_student %}
-    {% if version.borrowed %}
-      <p>Tem um empréstimo activo.</p>
-      <div class="actions">
-        <a class="primary" href="{% url 'reader' version.pk %}">Ler</a>
-        <a class="secondary" href="{% url 'loan_page' version.pk %}">Ver prazo e devolver</a>
+<div class="work-page">
+  <a class="admin-text-link admin-back-link" href="{% url 'catalogue' %}">{% include "management/icon.html" with icon="arrow" %} Catálogo</a>
+  <div class="work-grid">
+    <article class="book-overview panel">
+      <div class="book-jacket">
+        <img src="{% url 'cover' work.pk %}" width="200" height="282" alt="">
       </div>
-    {% elif version.loan_available %}
-      <p>Prazo do empréstimo: {{ version.loan_policy.days }} dia{{ version.loan_policy.days|pluralize }}.</p>
-      <form method="post" action="{% url 'loan_borrow' version.pk %}">
-        {% csrf_token %}
-        <button class="primary">Fazer empréstimo</button>
-      </form>
-    {% else %}
-      <p>Indisponível para empréstimo neste momento.</p>
-    {% endif %}
-  {% else %}
-    <a class="primary" href="{% url 'reader' version.pk %}">Ler</a>
-  {% endif %}
-  {% if nav_editor and version.access_mode == 'read' %}<a href="{% url 'loan_configure' version.pk %}">Configurar empréstimo</a>{% endif %}
-</div>
-{% empty %}<p class="muted">Sem versão digital publicada.</p>{% endfor %}</section>
-<section class="panel"><h2>Exemplares físicos</h2><p>Consulta local na biblioteca</p>
-{% if copies %}<p><strong>{{ copies|length }}</strong> exemplar{{ copies|length|pluralize:" catalogado,es catalogados" }} para consulta local.</p>{% endif %}
-{% for copy in copies %}<div class="record"><strong>{{ copy.get_state_display }}</strong><p>{{ copy.location }}</p>{% if copy.location.placement %}<p>{{ copy.location.placement }}</p>{% endif %}{% if copy.location.description %}<p>{{ copy.location.description }}</p>{% endif %}<small>{{ copy.edition.label }} · {{ copy.inventory }}</small></div>{% empty %}<p class="muted">Sem exemplares catalogados para consulta local.</p>{% endfor %}<p class="small muted">O acervo físico continua em actualização.</p></section></div>
-{% if work.editions.all %}
-<section class="panel section"><h2>Edições e referências bibliográficas</h2>
-  {% for edition in work.editions.all %}
-  <div class="record">
-    <strong>{{ edition.label }}</strong> {{ edition.publisher }} {{ edition.year|default_if_none:"" }}
-    {% for identifier in edition.identifiers.all %}<div>{{ identifier.scheme }} <span class="break">{{ identifier.value }}</span></div>{% endfor %}
-    <div class="actions">
-      <a href="{% url 'work_bibliography' work.pk edition.pk 'apa' %}" class="secondary">Referência APA (preliminar)</a>
-      <a href="{% url 'work_bibliography' work.pk edition.pk 'ris' %}" class="secondary" aria-label="Descarregar RIS para {{ edition.label }}">Descarregar RIS</a>
-      <a href="{% url 'work_bibliography' work.pk edition.pk 'bib' %}" class="secondary" aria-label="Descarregar BibTeX para {{ edition.label }}">Descarregar BibTeX</a>
+      <div class="book-info">
+        <header class="book-title">
+          <p class="eyebrow">{{ work.get_kind_display }} · {{ work.language }}{% if work.is_demo %} · Demonstração{% endif %}</p>
+          <h1>{{ work.title }}</h1>
+          {% if work.subtitle %}<p class="lead">{{ work.subtitle }}</p>{% endif %}
+          {% if work.authors.all %}<p class="book-authors">{{ work.authors.all|join:", " }}</p>{% endif %}
+        </header>
+        {% if work.summary %}<div class="book-summary">{{ work.summary|linebreaks }}</div>{% endif %}
+        {% if work.subjects.all or work.keywords %}
+          <div class="tags">{% for subject in work.subjects.all %}<span>{{ subject }}</span>{% endfor %}{% if work.keywords %}<span>{{ work.keywords }}</span>{% endif %}</div>
+        {% endif %}
+        {% if collections %}<p class="small">Colecções: {% for collection in collections %}<a href="{% url 'catalogue' %}?coleccao={{ collection.pk }}">{{ collection.name }}</a>{% if not forloop.last %} · {% endif %}{% endfor %}</p>{% endif %}
+        {% if work.terms %}
+          <section class="book-terms"><h2>Condições de utilização</h2>{{ work.terms|linebreaks }}</section>
+        {% endif %}
+      </div>
+    </article>
+
+    <div class="book-access">
+      <section class="panel book-digital">
+        <h2><span class="admin-section-icon">{% include "management/icon.html" with icon="open-book" %}</span>Leitura digital</h2>
+        {% for version in versions %}
+          <div class="book-entry">
+            <strong>{{ version.document.edition.label }}</strong>
+            <p class="muted">{{ version.get_access_mode_display }} · {{ version.pages }} página{{ version.pages|pluralize }}</p>
+            {% if version.loan_policy and nav_student %}
+              {% if version.borrowed %}
+                <p>Tem um empréstimo activo.</p>
+                <a class="primary" href="{% url 'reader' version.pk %}">{% include "management/icon.html" with icon="open-book" %} Ler</a>
+                <a class="secondary" href="{% url 'loan_page' version.pk %}">Ver prazo e devolver</a>
+              {% elif version.loan_available %}
+                <p>Prazo do empréstimo: {{ version.loan_policy.days }} dia{{ version.loan_policy.days|pluralize }}.</p>
+                <form method="post" action="{% url 'loan_borrow' version.pk %}">
+                  {% csrf_token %}
+                  <button class="primary">Fazer empréstimo</button>
+                </form>
+              {% else %}
+                <p>Indisponível para empréstimo neste momento.</p>
+              {% endif %}
+            {% else %}
+              <a class="primary" href="{% url 'reader' version.pk %}">{% include "management/icon.html" with icon="open-book" %} Ler</a>
+            {% endif %}
+            {% if nav_editor and version.access_mode == 'read' %}<a href="{% url 'loan_configure' version.pk %}">Configurar empréstimo</a>{% endif %}
+          </div>
+        {% empty %}<p class="muted">Sem versão digital publicada.</p>{% endfor %}
+      </section>
+
+      <section class="panel book-copies">
+        <h2><span class="admin-section-icon">{% include "management/icon.html" with icon="pin" %}</span>Exemplares físicos</h2>
+        {% if copies %}
+          <p class="muted"><strong>{{ copies|length }}</strong> exemplar{{ copies|length|pluralize:" catalogado,es catalogados" }} para consulta local.</p>
+          {% for copy in copies %}
+            <div class="book-entry">
+              <strong>{{ copy.location }}</strong>
+              {% if copy.location.placement %}<p>{{ copy.location.placement }}</p>{% endif %}
+              {% if copy.location.description %}<p class="muted">{{ copy.location.description }}</p>{% endif %}
+              <small>{{ copy.edition.label }} · {{ copy.inventory }}</small>
+            </div>
+          {% endfor %}
+          <p class="location-label">Consulta local na biblioteca</p>
+        {% else %}<p class="muted">Sem exemplares catalogados para consulta local.</p>{% endif %}
+        <p class="small muted">O acervo físico continua em actualização.</p>
+      </section>
     </div>
+
+    {% if work.editions.all %}
+      <section class="panel book-editions">
+        <h2><span class="admin-section-icon">{% include "management/icon.html" with icon="books" %}</span>Edições e referências bibliográficas</h2>
+        {% for edition in work.editions.all %}
+          <div class="book-entry">
+            <strong>{{ edition.label }}{% if edition.year %} · {{ edition.year }}{% endif %}</strong>
+            {% if edition.publisher %}<p>{{ edition.publisher }}</p>{% endif %}
+            {% for identifier in edition.identifiers.all %}<p class="muted">{{ identifier.scheme }} <span class="break">{{ identifier.value }}</span></p>{% endfor %}
+            <div class="actions">
+              <a href="{% url 'work_bibliography' work.pk edition.pk 'apa' %}" class="secondary">{% include "management/icon.html" with icon="download" %} Referência APA (preliminar)</a>
+              <a href="{% url 'work_bibliography' work.pk edition.pk 'ris' %}" class="secondary" aria-label="Descarregar RIS para {{ edition.label }}">{% include "management/icon.html" with icon="download" %} Descarregar RIS</a>
+              <a href="{% url 'work_bibliography' work.pk edition.pk 'bib' %}" class="secondary" aria-label="Descarregar BibTeX para {{ edition.label }}">{% include "management/icon.html" with icon="download" %} Descarregar BibTeX</a>
+            </div>
+          </div>
+        {% endfor %}
+      </section>
+    {% endif %}
   </div>
-  {% endfor %}
-</section>
-{% endif %}
+</div>
 {% endblock %}
