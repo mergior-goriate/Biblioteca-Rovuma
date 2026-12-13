@@ -1,3 +1,4 @@
+import errno
 import os
 import re
 import shutil
@@ -20,7 +21,7 @@ from catalog.availability import unpublish_if_unavailable
 from catalog.models import Edition, Work
 from .formats import SUPPORTED_FORMATS, TEXT_MAX_BYTES
 from .models import Document, Job, Licence, Upload, Version
-from .storage import original, original_file, part, reading_pdf
+from .storage import original, original_file, part, reading_pdf, store_upload
 
 
 class UploadForm(forms.Form):
@@ -88,7 +89,13 @@ def chunks(request, upload_id):
                                              original_name=upload.name, access_mode=upload.mode, authorization=upload.authorization)
             dest = original(version.pk)
             dest.parent.mkdir(parents=True, exist_ok=True)
-            os.link(part(upload_id), dest)
+            try:
+                store_upload(part(upload_id), dest)
+            except OSError as exc:
+                if exc.errno != errno.ENOSPC:
+                    raise
+                transaction.set_rollback(True)
+                return data_error("Espaço insuficiente para concluir. Liberte espaço e tente novamente.", 507)
             Job.objects.create(version=version)
             Licence.objects.create(version=version, recorded_by=request.user, reference=upload.authorization)
             upload.version = version
