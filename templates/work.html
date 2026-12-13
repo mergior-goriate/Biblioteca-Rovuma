@@ -18,6 +18,7 @@
           {% if work.authors.all %}<p class="book-authors">{{ work.authors.all|join:", " }}</p>{% endif %}
         </header>
         {% if work.summary %}<div class="book-summary">{{ work.summary|linebreaks }}</div>{% endif %}
+        {% if work.classification %}<p class="small muted">Classificação · {{ work.get_classification_display }} · {{ work.class_code }}</p>{% endif %}
         {% if work.subjects.all or work.keywords %}
           <div class="tags">{% for subject in work.subjects.all %}<span>{{ subject }}</span>{% endfor %}{% if work.keywords %}<span>{{ work.keywords }}</span>{% endif %}</div>
         {% endif %}
@@ -82,9 +83,11 @@
           <div class="book-entry">
             <strong>{{ edition.label }}{% if edition.year %} · {{ edition.year }}{% endif %}</strong>
             {% if edition.publisher %}<p>{{ edition.publisher }}</p>{% endif %}
+            {% include "edition_metadata.html" %}
             {% for identifier in edition.identifiers.all %}<p class="muted">{{ identifier.scheme }} <span class="break">{{ identifier.value }}</span></p>{% endfor %}
             <div class="actions">
               <a href="{% url 'work_bibliography' work.pk edition.pk 'apa' %}" class="secondary">{% include "management/icon.html" with icon="download" %} Referência APA (preliminar)</a>
+              <a href="{% url 'work_bibliography' work.pk edition.pk 'json' %}" class="secondary" aria-label="Descarregar metadados de {{ edition.label }}">Metadados JSON</a>
               <a href="{% url 'work_bibliography' work.pk edition.pk 'ris' %}" class="secondary" aria-label="Descarregar RIS para {{ edition.label }}">{% include "management/icon.html" with icon="download" %} Descarregar RIS</a>
               <a href="{% url 'work_bibliography' work.pk edition.pk 'bib' %}" class="secondary" aria-label="Descarregar BibTeX para {{ edition.label }}">{% include "management/icon.html" with icon="download" %} Descarregar BibTeX</a>
             </div>

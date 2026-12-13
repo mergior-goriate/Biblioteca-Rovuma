@@ -45,6 +45,7 @@
     <header class="admin-edition-heading">
       <div>
         <h3>{{ edition.label }}</h3>
+        {% include "edition_metadata.html" %}
         {% if edition.publisher or edition.year %}<p class="small muted">{% if edition.publisher %}{{ edition.publisher }}{% endif %}{% if edition.publisher and edition.year %} · {% endif %}{{ edition.year|default_if_none:"" }}</p>{% endif %}
       </div>
       <div class="actions admin-work-controls">

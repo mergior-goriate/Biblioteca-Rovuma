@@ -212,6 +212,14 @@ html:has(body.management) { scroll-padding-block-start: 112px; }
   margin-bottom: 24px;
 }
 .admin-page-heading h1 { margin: 0; }
+.edition-group { border-top: 1px solid var(--line); padding: 12px 0; }
+.edition-group summary { cursor: pointer; font-weight: 650; padding: 5px 0; }
+.edition-group > div { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); padding: 12px 0; }
+.edition-group input { width: 100%; }
+.edition-group .helptext { font-size: .85rem; color: var(--muted); }
+.authority-search { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-block: 16px; }
+.authority-search input { flex: 1 1 15rem; min-width: 0; }
+.authority-record { overflow-wrap: anywhere; }
 
 .admin-card {
   min-width: 0;

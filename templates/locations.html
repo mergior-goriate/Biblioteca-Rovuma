@@ -1,2 +1,43 @@
-{% extends "management/base.html" %}{% block content %}<div class="section-head"><h1>Localizações</h1><a class="primary" href="{% url 'new_location' 'localizacao' %}">Nova localização</a></div>
-<section class="panel">{% for location in locations %}<div class="row"><span>{{ location }}</span><a href="{% url 'edit_location' 'localizacao' location.pk %}">Editar</a></div>{% empty %}<p>Nenhuma localização registada.</p>{% endfor %}</section><section class="panel section"><h2>Autores</h2><a href="{% url "new_location" "autor" %}">Novo autor</a>{% for author in authors %}<div class="row"><span>{{ author }}</span><a href="{% url "edit_location" "autor" author.pk %}">Editar</a></div>{% endfor %}</section><section class="panel section"><h2>Assuntos</h2><a href="{% url "new_location" "assunto" %}">Novo assunto</a>{% for subject in subjects %}<div class="row"><span>{{ subject }}</span><a href="{% url "edit_location" "assunto" subject.pk %}">Editar</a></div>{% endfor %}</section>{% endblock %}
+{% extends "management/base.html" %}
+{% block content %}
+<header class="admin-page-heading">
+  <h1>Localizações, autores e assuntos</h1>
+  <a class="primary" href="{% url 'new_location' 'localizacao' %}">Nova localização</a>
+</header>
+<section class="panel">
+  <h2>Localizações</h2>
+  {% for location in locations %}
+    <div class="row"><span>{{ location }}</span><a href="{% url 'edit_location' 'localizacao' location.pk %}">Editar</a></div>
+  {% empty %}<p>Nenhuma localização registada.</p>{% endfor %}
+</section>
+<section id="autores" class="panel section">
+  <div class="section-head">
+    <h2>Autores e entidades</h2>
+    <a class="secondary" href="{% url 'new_location' 'autor' %}">Novo autor</a>
+  </div>
+  <form class="authority-search" role="search" aria-label="Pesquisar autores" action="#autores">
+    <label class="sr-only" for="autor">Nome, ORCID ou afiliação</label>
+    <input type="search" id="autor" name="autor" placeholder="Nome, ORCID ou afiliação" value="{{ author_query }}" maxlength="200">
+    <button type="submit">Pesquisar autores</button>
+    {% if author_query %}<a href="{% url 'locations' %}#autores">Limpar</a>{% endif %}
+  </form>
+  {% for author in page %}
+    <div class="row authority-record">
+      <div>
+        <strong>{{ author }}</strong>
+        <p class="small muted">{{ author.work_count }} obra{{ author.work_count|pluralize }}{% if author.affiliation %} · {{ author.affiliation }}{% endif %}</p>
+        {% if author.apa_name %}<p class="small muted">APA · {{ author.apa_name }}</p>{% endif %}
+        {% if author.orcid %}<p class="small muted">ORCID · {{ author.orcid }}</p>{% endif %}
+      </div>
+      <a href="{% url 'edit_location' 'autor' author.pk %}">Editar<span class="sr-only"> {{ author }}</span></a>
+    </div>
+  {% empty %}<p>Nenhum autor encontrado.</p>{% endfor %}
+  {% include "pagination.html" %}
+</section>
+<section class="panel section">
+  <div class="section-head"><h2>Assuntos</h2><a href="{% url 'new_location' 'assunto' %}">Novo assunto</a></div>
+  {% for subject in subjects %}
+    <div class="row"><span>{{ subject }}</span><a href="{% url 'edit_location' 'assunto' subject.pk %}">Editar</a></div>
+  {% empty %}<p>Nenhum assunto registado.</p>{% endfor %}
+</section>
+{% endblock %}

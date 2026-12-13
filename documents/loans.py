@@ -13,7 +13,7 @@ from catalog.models import Work
 from .models import DigitalLoan, LoanPolicy, Version
 
 
-EXCLUSIVE_KINDS = {Work.Kind.BOOK, Work.Kind.MANUAL}
+EXCLUSIVE_KINDS = {Work.Kind.BOOK, Work.Kind.EBOOK, Work.Kind.MANUAL}
 
 
 def active_loans(policy):

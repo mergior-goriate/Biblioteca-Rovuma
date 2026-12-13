@@ -23,6 +23,9 @@ from documents.models import DigitalLoan, Version, SearchText
 from reading.models import Bookmark, PageNote, Progress, SavedWork
 from .availability import has_consultable_format, unpublish_if_unavailable
 from .bibliography import as_apa, as_bibtex, as_ris
+from .metadata import (
+    AuthorForm, EditionForm, IdentifierForm, as_metadata, check_classification, edition_metadata, metadata_query,
+)
 from .models import Author, Collection, Copy, Edition, Identifier, Location, Subject, Work
 from .sample_assets import KEYS, PREFIX, SCHEME, asset
 
@@ -97,9 +100,7 @@ def catalogue(request):
         # A indexação é opcional e só pesquisa texto de versões publicadas sem empréstimo restrito.
         indexed = SearchText.objects.filter(indexed__isnull=False, version__state=Version.State.PUBLISHED,
             version__loan_policy__isnull=True, text__icontains=q).exclude(authorization='').values('version__document__edition__work_id')
-        qs = qs.filter(Q(pk__in=indexed) | Q(title__icontains=q) | Q(subtitle__icontains=q) | Q(authors__name__icontains=q) |
-                       Q(subjects__name__icontains=q) | Q(keywords__icontains=q) |
-                       Q(editions__identifiers__value__icontains=q))
+        qs = qs.filter(Q(pk__in=indexed) | metadata_query(q))
     if kind: qs = qs.filter(kind=kind)
     if language: qs = qs.filter(language=language)
     if len(year) <= 4 and year.isascii() and year.isdigit():
@@ -155,6 +156,7 @@ def export_bibliography(request, pk, edition_pk, format):
         "apa": (as_apa, "text/plain"),
         "ris": (as_ris, "application/x-research-info-systems"),
         "bib": (as_bibtex, "application/x-bibtex"),
+        "json": (as_metadata, "application/json"),
     }
     if format not in formats:
         raise Http404
@@ -253,7 +255,7 @@ def collection(request):
     state = request.GET.get("estado", "")
     works = Work.objects.all()
     if q:
-        works = works.filter(title__icontains=q)
+        works = works.filter(metadata_query(q)).distinct()
     if state in Work.State.values:
         works = works.filter(state=state)
     else:
@@ -265,6 +267,11 @@ def collection(request):
 
 class WorkForm(forms.ModelForm):
     cover_image = forms.FileField(label="Capa (JPEG, PNG ou WebP)", required=False)
+
+    def clean(self):
+        data = super().clean()
+        check_classification(data.get("classification"), data.get("class_code"))
+        return data
 
     def clean_cover_image(self):
         uploaded = self.cleaned_data["cover_image"]
@@ -285,7 +292,8 @@ class WorkForm(forms.ModelForm):
 
     class Meta:
         model = Work
-        fields = ("title", "subtitle", "kind", "language", "summary", "keywords", "terms", "authors", "subjects", "collections")
+        fields = ("title", "subtitle", "kind", "language", "classification", "class_code",
+                  "summary", "keywords", "terms", "authors", "subjects", "collections")
         labels = {
             "title": "Título",
             "subtitle": "Subtítulo",
@@ -309,13 +317,17 @@ def edit_work(request, pk=None, upload_document=False):
                 if work is None:
                     saved = form.save()
                 else:
+                    current = Work.objects.select_for_update().get(pk=work.pk)
+                    if ((current.kind in EXCLUSIVE_KINDS) != (work.kind in EXCLUSIVE_KINDS)
+                            and work_has_active_loan(current)):
+                        raise forms.ValidationError("Aguarde o fim dos empréstimos digitais antes de mudar o regime da obra.")
                     saved = form.save(commit=False)
                     fields = [name for name in WorkForm.Meta.fields if not Work._meta.get_field(name).many_to_many]
                     saved.save(update_fields=[*fields, "modified"])
                     form.save_m2m()
                 if upload_document:
                     edition = Edition.objects.create(work=saved, label="1.ª edição")
-                record(request.user, "collection", "Guardou obra", saved.pk)
+                record(request.user, "collection", "Guardou obra", saved.pk, fields=form.changed_data)
                 if form.cleaned_data["cover_image"]:
                     path = cover_path(saved.pk)
                     path.parent.mkdir(parents=True, exist_ok=True)
@@ -327,6 +339,8 @@ def edit_work(request, pk=None, upload_document=False):
                     finally:
                         if os.path.exists(temporary):
                             os.unlink(temporary)
+        except forms.ValidationError as error:
+            form.add_error(None, error)
         except OSError as error:
             logger.error("Falha ao guardar a capa no armazenamento privado: errno %s.", error.errno)
             form.add_error("cover_image", "Não foi possível guardar a capa. Volte a seleccionar a imagem ou guarde a obra sem capa.")
@@ -383,8 +397,14 @@ def inventory(request):
 
 @permission(EDITOR)
 def locations(request):
+    q = request.GET.get("autor", "").strip()[:200]
+    authors = Author.objects.order_by("name")
+    if q:
+        authors = authors.filter(Q(name__icontains=q) | Q(apa_name__icontains=q)
+                                 | Q(orcid__icontains=q) | Q(affiliation__icontains=q))
+    page = Paginator(authors.annotate(work_count=Count("work")), 30).get_page(request.GET.get("page"))
     return render(request, "locations.html", {"locations": Location.objects.all(),
-                  "authors": Author.objects.order_by("name"), "subjects": Subject.objects.order_by("name")})
+                  "page": page, "author_query": q, "subjects": Subject.objects.order_by("name")})
 
 
 @permission(EDITOR)
@@ -420,11 +440,11 @@ def edit_collection(request, pk=None):
 @permission(EDITOR)
 def edit_related(request, kind, parent=None, pk=None):
     definitions = {
-        "edicao": (Edition, ("label", "publisher", "year", "journal", "volume", "issue", "pages", "thesis_type", "institution", "source_url", "edition_number"), "work", Work),
-        "identificador": (Identifier, ("scheme", "value"), "edition", Edition),
+        "edicao": (Edition, EditionForm.Meta.fields, "work", Work),
+        "identificador": (Identifier, IdentifierForm.Meta.fields, "edition", Edition),
         "exemplar": (Copy, ("inventory", "location", "state", "condition"), "edition", Edition),
         "localizacao": (Location, ("name", "unit", "room", "shelf", "level", "description"), None, None),
-        "autor": (Author, ("name", "apa_name"), None, None),
+        "autor": (Author, AuthorForm.Meta.fields, None, None),
         "assunto": (Subject, ("name",), None, None),
     }
     if kind not in definitions:
@@ -437,7 +457,8 @@ def edit_related(request, kind, parent=None, pk=None):
     instance = get_object_or_404(qs, pk=pk) if pk else model()
     if relation and not pk:
         setattr(instance, relation + "_id", parent)
-    Form = forms.modelform_factory(model, fields=fields)
+    custom_forms = {Author: AuthorForm, Edition: EditionForm, Identifier: IdentifierForm}
+    Form = custom_forms.get(model) or forms.modelform_factory(model, fields=fields)
     form = Form(request.POST if request.method == "POST" else None, instance=instance)
     if request.method == "POST" and form.is_valid():
         try:
@@ -445,7 +466,7 @@ def edit_related(request, kind, parent=None, pk=None):
                 if model is Copy:
                     work = Work.objects.select_for_update().get(pk=instance.edition.work_id)
                 item = form.save()
-                record(request.user, "collection", "Guardou registo", item.pk, kind=kind)
+                record(request.user, "collection", "Guardou registo", item.pk, kind=kind, fields=form.changed_data)
                 if model is Copy and unpublish_if_unavailable(work, request.user):
                     messages.warning(request, "A obra voltou a rascunho porque já não tem um formato consultável.")
             if kind == "edicao":
@@ -455,7 +476,9 @@ def edit_related(request, kind, parent=None, pk=None):
             return redirect("locations")
         except IntegrityError:
             form.add_error(None, "Já existe um registo com esses dados.")
-    return render(request, "form.html", {"form": form, "heading": "Registo do acervo", "layout": "management/base.html"})
+    headings = {"autor": "Autor ou entidade", "edicao": "Dados da edição", "identificador": "Identificador bibliográfico"}
+    return render(request, "form.html", {"form": form, "heading": headings.get(kind, "Registo do acervo"),
+                                         "layout": "management/base.html", "edition_form": model is Edition})
 
 
 @permission(EDITOR)
@@ -464,6 +487,12 @@ def import_collection(request):
     from .importing import preview, import_rows
     from hashlib import sha256
     rows, errors, content = [], [], ''
+
+    def render_preview():
+        return render(request, 'management/import_collection.html', {
+            'rows': rows, 'errors': errors, 'csv': content, 'kinds': Work.Kind.choices,
+        })
+
     if request.method == 'POST':
         content = request.POST.get('csv', '')
         uploaded = request.FILES.get('file') if request.POST.get('action') != 'confirm' else None
@@ -471,7 +500,8 @@ def import_collection(request):
             try:
                 content = uploaded.read(250001).decode('utf-8-sig')
             except UnicodeDecodeError:
-                return render(request, 'management/import_collection.html', {'errors': ['Use um CSV em UTF-8.']})
+                errors.append('Use um CSV em UTF-8.')
+                return render_preview()
         content = content.replace('\r\n', '\n').replace('\r', '\n')
         if len(content.encode('utf-8')) > 250000:
             errors = ['O CSV excede o tamanho permitido.']
@@ -483,15 +513,17 @@ def import_collection(request):
             if request.POST.get('action') == 'confirm' and rows and not errors:
                 if request.session.pop('collection_preview', None) != digest:
                     errors.append('O CSV mudou ou não foi pré-visualizado. Pré-visualize novamente.')
-                    return render(request, 'management/import_collection.html', {'rows': rows, 'errors': errors, 'csv': content})
+                    return render_preview()
                 try:
                     import_rows(rows, request.user)
+                except forms.ValidationError as error:
+                    errors.append(f'{error.messages[0]} Nenhuma linha foi importada.')
                 except (IntegrityError, Location.DoesNotExist, Work.MultipleObjectsReturned, Edition.MultipleObjectsReturned):
                     errors.append('Conflito no acervo. Nenhuma linha foi importada.')
                 else:
                     messages.success(request, f'{len(rows)} exemplares importados em obras em rascunho.')
                     return redirect('collection')
-    return render(request, 'management/import_collection.html', {'rows': rows, 'errors': errors, 'csv': content})
+    return render_preview()
 
 
 @permission(EDITOR)
@@ -504,6 +536,7 @@ def export_metadata(request):
     for edition in Edition.objects.filter(work__state=Work.State.PUBLISHED).select_related('work').prefetch_related('work__authors', 'work__subjects', 'identifiers'):
         work = edition.work
         records.append({'dc:title': work.title, 'dc:creator': [a.name for a in work.authors.all()],
+                        'rovuma:metadata': edition_metadata(edition),
                         'dc:subject': [s.name for s in work.subjects.all()], 'dc:language': work.language,
                         'dc:type': work.kind, 'dc:publisher': edition.publisher, 'dc:date': str(edition.year or ''),
                         'dc:identifier': [{'scheme': i.scheme, 'value': i.value} for i in edition.identifiers.all()]})

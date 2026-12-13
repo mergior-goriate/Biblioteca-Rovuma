@@ -7,9 +7,26 @@ RIS_TYPES = {
     Work.Kind.MANUSCRIPT: "MANSCPT",
     Work.Kind.THESIS: "THES",
     Work.Kind.ARTICLE: "JOUR",
+    Work.Kind.EBOOK: "EBOOK",
+    Work.Kind.SCIENTIFIC_ARTICLE: "JOUR",
+    Work.Kind.DOCTORATE: "THES",
+    Work.Kind.MASTERS: "THES",
+    Work.Kind.REPORT: "RPRT",
+    Work.Kind.PROCEEDINGS: "CONF",
+    Work.Kind.MAP: "MAP",
+    Work.Kind.MONOGRAPH: "BOOK",
+    Work.Kind.ENCYCLOPEDIA: "ENCYC",
+    Work.Kind.DICTIONARY: "DICT",
+    Work.Kind.MULTIMEDIA: "MULTI",
 }
 
-BIBTEX_TYPES = {Work.Kind.BOOK: "book", Work.Kind.MANUAL: "manual", Work.Kind.ARTICLE: "article"}
+BIBTEX_TYPES = {
+    Work.Kind.BOOK: "book", Work.Kind.EBOOK: "book", Work.Kind.MANUAL: "manual",
+    Work.Kind.ARTICLE: "article", Work.Kind.SCIENTIFIC_ARTICLE: "article",
+    Work.Kind.DOCTORATE: "phdthesis", Work.Kind.MASTERS: "mastersthesis",
+    Work.Kind.REPORT: "techreport", Work.Kind.PROCEEDINGS: "proceedings",
+    Work.Kind.MONOGRAPH: "book", Work.Kind.ATLAS: "book",
+}
 BIBTEX_ESCAPE = str.maketrans({
     "\\": r"\textbackslash{}", "{": r"\textbraceleft{}", "}": r"\textbraceright{}",
     "&": r"\&", "%": r"\%", "$": r"\$", "#": r"\#", "_": r"\_",
@@ -48,6 +65,11 @@ def as_ris(edition):
         ("PY", edition.year),
         ("ET", edition.label),
         ("PB", edition.publisher),
+        ("JO", edition.journal),
+        ("VL", edition.volume),
+        ("IS", edition.issue),
+        ("UR", edition.source_url),
+        ("CN", work.class_code),
         ("LA", work.language),
         ("DO", bibliography_doi(edition)),
         *(("SN", value) for value in identifiers(edition, "isbn")),
@@ -64,6 +86,12 @@ def as_bibtex(edition):
         "year": edition.year,
         "edition": edition.label,
         "publisher": edition.publisher,
+        "journal": edition.journal,
+        "volume": edition.volume,
+        "number": edition.issue,
+        "pages": edition.pages,
+        "url": edition.source_url,
+        "school" if work.kind in (Work.Kind.DOCTORATE, Work.Kind.MASTERS) else "institution": edition.institution,
         "language": work.language,
         "doi": bibliography_doi(edition),
         "isbn": next(identifiers(edition, "isbn"), ""),
@@ -97,14 +125,14 @@ def as_apa(edition):
     title = single_line(full_title(work)).rstrip('.')
     year = edition.year or 's.d.'
     title_suffix = ''
-    if work.kind == Work.Kind.THESIS and edition.thesis_type:
-        description = ', '.join(filter(None, (edition.thesis_type, edition.institution)))
+    if work.kind in (Work.Kind.DOCTORATE, Work.Kind.MASTERS) or (work.kind == Work.Kind.THESIS and edition.thesis_type):
+        description = ', '.join(filter(None, (edition.thesis_type or work.get_kind_display(), edition.institution)))
         title_suffix = f' [{description}]'
-    elif work.kind in (Work.Kind.BOOK, Work.Kind.MANUAL) and edition.edition_number and edition.edition_number > 1:
+    elif work.kind in (Work.Kind.BOOK, Work.Kind.EBOOK, Work.Kind.MANUAL) and edition.edition_number and edition.edition_number > 1:
         title_suffix = f' ({edition.edition_number}.ª ed.)'
     start = f'{author.rstrip(".")}. ({year}). {title}{title_suffix}.' if author else f'{title}{title_suffix}. ({year}).'
     parts = [start]
-    if work.kind == Work.Kind.ARTICLE and edition.journal:
+    if work.kind in (Work.Kind.ARTICLE, Work.Kind.SCIENTIFIC_ARTICLE) and edition.journal:
         publication = edition.journal
         if edition.volume:
             publication += ', ' + edition.volume
