@@ -22,7 +22,9 @@ def enabled():
 def notify(reader_id, key, text):
     # An inbox row becomes visible only on commit. No external transport.
     if settings.CIRCULATION_NOTICES_ENABLED is True:
-        Notice.objects.get_or_create(recipient_id=reader_id, event_key=key, defaults={"text": text})
+        Notice.objects.get_or_create(recipient_id=reader_id, event_key=key, defaults={
+            "text": text, "mail_state": "pending" if settings.CIRCULATION_EMAIL_ENABLED else "off",
+        })
 
 
 def eligible_copies(reader, copies, kind):

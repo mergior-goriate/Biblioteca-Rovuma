@@ -121,6 +121,7 @@ class Reservation(models.Model):
 class Notice(models.Model):
     recipient = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="circulation_notices")
     event_key = models.CharField(max_length=120)
+    mail_state = models.CharField(max_length=10, default="off")
     text = models.TextField()
     created = models.DateTimeField(auto_now_add=True)
     read_at = models.DateTimeField(null=True, blank=True)

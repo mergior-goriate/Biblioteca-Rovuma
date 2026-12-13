@@ -1,0 +1,14 @@
+{% extends 'management/base.html' %}
+{% block content %}
+<a href="{% url 'physical_desk' %}">← Empréstimos físicos</a>
+<h1>Políticas de circulação</h1>
+<section class="panel">
+<p>As novas políticas ficam suspensas. Para mudar prazos, crie uma nova referência. A activação de uma regra respeita a suspensão geral do serviço.</p>
+{% for rule in rules %}
+<article class="record"><h2>{{ rule.reference }} · {{ rule.location }}</h2>
+<p>{{ rule.readers }} · {{ rule.operators }} · {{ rule.days }} dias · {{ rule.max_open }} empréstimos · {{ rule.max_renewals }} renovações</p>
+<form method="post">{% csrf_token %}<button class="secondary" name="toggle" value="{{ rule.pk }}">{% if rule.enabled %}Suspender{% else %}Activar{% endif %} {{ rule.reference }}</button></form></article>
+{% empty %}<p>Sem regras registadas.</p>{% endfor %}
+</section>
+<section class="panel section"><h2>Nova política</h2><form method="post">{% csrf_token %}{{ form.as_p }}<button class="primary">Guardar política</button></form></section>
+{% endblock %}
