@@ -10,7 +10,8 @@ from accounts.models import User
 from audit.models import record
 from catalog.availability import copies_with_availability
 from catalog.models import Copy, Work
-from .models import LendingRule, PhysicalLoan, Renewal
+from . import queue
+from .models import LendingRule, PhysicalLoan, Renewal, Reservation
 
 
 def is_operator(user):
@@ -67,10 +68,19 @@ def applicable_rule(actor, reader, work, copy):
 def issue(actor, inventory, number):
     require_desk(actor)
     work, copy = locked_copy(inventory=inventory)
-    if not copies_with_availability().filter(pk=copy.pk, free_now=True).exists():
+    queue.reconcile(copy.edition_id)
+    availability = copies_with_availability().get(pk=copy.pk)
+    if availability.in_consultation or availability.on_loan:
         raise ValidationError("O exemplar já está em consulta ou emprestado.")
     reader = eligible_reader(actor, institutional_number=number)
     rule = applicable_rule(actor, reader, work, copy)
+    ticket = Reservation.objects.filter(
+        edition_id=copy.edition_id, reader=reader, closed__isnull=True,
+    ).first()
+    if availability.reserved or ticket:
+        if (not queue.enabled() or not ticket or ticket.copy_id != copy.pk or ticket.rule_id != rule.pk
+                or ticket.state != Reservation.State.READY or ticket.expires <= timezone.now()):
+            raise ValidationError("Verifique a reserva e o exemplar atribuído antes da entrega.")
     if PhysicalLoan.objects.filter(reader=reader, returned_at__isnull=True).count() >= rule.max_open:
         raise ValidationError("O leitor atingiu o limite de empréstimos em curso.")
     due = timezone.localdate() + timedelta(days=rule.days)
@@ -79,6 +89,8 @@ def issue(actor, inventory, number):
         reference=rule.reference, days=rule.days, max_renewals=rule.max_renewals, initial_due=due, due=due,
     )
     record(actor, "collection", "Registou empréstimo físico", loan.pk, due=due.isoformat())
+    if ticket:
+        queue.close(ticket, Reservation.State.COLLECTED, actor, loan.issued_at, loan=loan)
     return loan
 
 
@@ -98,6 +110,9 @@ def renew(actor, pk, expected_due):
         raise ValidationError("O empréstimo foi alterado. Actualize a lista antes de renovar.")
     if loan.overdue or loan.renewals.count() >= loan.max_renewals:
         raise ValidationError("Prazo ultrapassado ou limite de renovações atingido.")
+    if Reservation.objects.filter(edition_id=copy.edition_id, state=Reservation.State.WAITING,
+                                  location_id=copy.location_id, rule__copies=copy).exists():
+        raise ValidationError("Não pode renovar enquanto houver leitores na fila deste exemplar.")
     reader = eligible_reader(actor, pk=loan.reader_id)
     rule = applicable_rule(actor, reader, work, copy)
     if (rule.pk, rule.reference, rule.days, rule.max_renewals) != (
@@ -118,6 +133,8 @@ def receive(actor, pk):
     # A suspension must never prevent a legitimate return.
     require_desk(actor, returning=True)
     copy_id = loan_copy_id(actor, pk)
+    edition_id = Copy.objects.values_list("edition_id", flat=True).get(pk=copy_id)
+    queue.lock_work(edition_id)
     Copy.objects.select_for_update().get(pk=copy_id)
     loan = PhysicalLoan.objects.select_for_update().get(pk=pk, copy_id=copy_id)
     if loan.returned_at is not None:
@@ -126,4 +143,5 @@ def receive(actor, pk):
     loan.returned_by = actor
     loan.save(update_fields=["returned_at", "returned_by"])
     record(actor, "collection", "Registou devolução física", loan.pk)
+    queue.reconcile(edition_id)
     return True

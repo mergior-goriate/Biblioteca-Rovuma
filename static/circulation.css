@@ -17,6 +17,19 @@
 .loan-late { background: #ffe4de; color: #822817; padding: .25rem .65rem; border-radius: .45rem; }
 .loan-actions { margin-top: .6rem; align-items: start; }
 .loan-actions details, .loan-actions button { max-width: 100%; overflow-wrap: anywhere; white-space: normal; }
+.loan-tabs, .loan-report { display: grid; gap: .8rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.loan-tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-block: 1.5rem; }
+.loan-tabs a { border: 1px solid var(--line); border-radius: .8rem; padding: 1rem; font-weight: 700; overflow-wrap: anywhere; }
+.loan-tabs a[aria-current] { background: #19365c; color: white; text-decoration: none; }
+.loan-tabs span { display: block; font-weight: 400; font-size: .9rem; margin-top: .25rem; }
+.loan-report { align-items: start; }
+.loan-report dl div { display: flex; gap: .5rem; justify-content: space-between; padding-block: .65rem; border-top: 1px solid var(--line); }
+.loan-report dd { margin: 0; font-weight: 700; }
+@media (max-width: 850px) {
+  .loan-report { grid-template-columns: minmax(0, 1fr); }
+  .loan-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .loan-tabs a { padding: .7rem; }
+}
 @media (max-width: 540px) {
   .desk-fields > div, .desk-fields button { flex-basis: 100%; }
   .loan-entry header { gap: .4rem; }

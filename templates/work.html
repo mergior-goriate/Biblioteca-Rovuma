@@ -66,13 +66,18 @@
           {% for copy in copies %}
             <div class="book-entry">
               <strong>{{ copy.location }}</strong>
-              <span class="small"> · {% if copy.free_now %}Livre agora{% elif copy.on_loan %}Emprestado{% else %}Em consulta{% endif %}</span>
+              <span class="small"> · {% if copy.free_now %}Livre agora{% elif copy.reserved %}Reservado{% elif copy.on_loan %}Emprestado{% else %}Em consulta{% endif %}</span>
               {% if copy.location.placement %}<p>{{ copy.location.placement }}</p>{% endif %}
               {% if copy.location.description %}<p class="muted">{{ copy.location.description }}</p>{% endif %}
               <small>{{ copy.edition.label }} · {{ copy.inventory }}</small>
             </div>
           {% endfor %}
           <p class="location-label">Consulta local na biblioteca</p>
+          {% for option in reserve_options %}
+            <form method="post" action="{% url 'reserve_edition' option.edition_id option.location_id %}">
+              {% csrf_token %}<button class="primary">Reservar {{ option.edition.label }} · {{ option.location }}</button>
+            </form>
+          {% endfor %}
         {% else %}<p class="muted">Sem exemplares catalogados para consulta local.</p>{% endif %}
         <p class="small muted">O acervo físico continua em actualização.</p>
       </section>

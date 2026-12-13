@@ -5,7 +5,11 @@
 {% block content %}
 <header class="admin-page-heading">
   <h1>Empréstimos físicos</h1>
-  <a class="secondary" href="{% url 'consultations' %}">Consultas locais</a>
+  <div class="actions">
+    <a class="secondary" href="{% url 'consultations' %}">Consultas locais</a>
+    <a class="secondary" href="{% url 'desk_reservations' %}">Reservas</a>
+    <a class="secondary" href="{% url 'circulation_report' %}">Relatório</a>
+  </div>
 </header>
 {% if enabled %}
 <section class="panel" aria-labelledby="issue-heading">

@@ -9,6 +9,7 @@ from django.views.decorators.http import require_POST
 from accounts.access import permission, EDITOR, require
 from accounts.models import User
 from audit.models import record
+from circulation import queue
 from .availability import copies_with_availability
 from .models import AcademicMembership, AcademicUnit, Copy, Edition, LocalConsultation, Work
 from .views import allowed, with_formats
@@ -144,12 +145,15 @@ def consultations(request):
 @require_POST
 def return_copy(request, pk):
     with transaction.atomic():
-        copy_id = get_object_or_404(LocalConsultation, pk=pk, closed__isnull=True).copy_id
+        entry = get_object_or_404(LocalConsultation.objects.select_related("copy"), pk=pk, closed__isnull=True)
+        copy_id = entry.copy_id
+        queue.lock_work(entry.copy.edition_id)
         Copy.objects.select_for_update().get(pk=copy_id)
         item = get_object_or_404(LocalConsultation.objects.select_for_update(), pk=pk, closed__isnull=True)
         item.closed = timezone.now()
         item.save(update_fields=['closed'])
         record(request.user, 'collection', 'Terminou consulta local', item.pk)
+        queue.reconcile(entry.copy.edition_id)
     return redirect('consultations')
 
 

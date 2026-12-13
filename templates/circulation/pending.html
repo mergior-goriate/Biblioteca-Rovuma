@@ -1,0 +1,21 @@
+{% extends "management/base.html" %}
+{% load static %}
+{% block styles %}{{ block.super }}<link rel="stylesheet" href="{% static 'circulation.css' %}">{% endblock %}
+{% block title %}Reservas em aberto{% endblock %}
+{% block content %}
+  <a href="{% url 'physical_desk' %}">← Empréstimos físicos</a>
+  <h1>Reservas em aberto</h1>
+  {% if not enabled %}<p>Novas reservas e levantamentos suspensos.</p>{% endif %}
+  <section class="panel">
+    <h2>Pedidos por ordem de chegada</h2>
+    {% for ticket in page %}
+      <article class="loan-entry">
+        <header><h3>{{ ticket.edition.work.title }}</h3><strong>{{ ticket.get_state_display }}</strong></header>
+        <p>{{ ticket.edition.label }} · {{ ticket.location }}</p>
+        <p>Leitor {{ ticket.reader.institutional_number }} · Pedido em {{ ticket.created|date:"d/m/Y H:i" }}</p>
+        {% if ticket.copy_id %}<p>Inventário <strong>{{ ticket.copy.inventory }}</strong> · Prazo de levantamento {{ ticket.expires|date:"d/m/Y H:i" }}</p>{% endif %}
+      </article>
+    {% empty %}<p>Sem reservas em aberto nos seus balcões.</p>{% endfor %}
+    {% include "pagination.html" %}
+  </section>
+{% endblock %}

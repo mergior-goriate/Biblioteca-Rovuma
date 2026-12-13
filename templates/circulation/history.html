@@ -1,14 +1,68 @@
 {% extends "portal_base.html" %}
 {% load static %}
-{% block title %}Os meus empréstimos físicos{% endblock %}
+{% block title %}Empréstimos e reservas{% endblock %}
 {% block styles %}{{ block.super }}<link rel="stylesheet" href="{% static 'circulation.css' %}">{% endblock %}
 {% block content %}
   <a href="{% url 'library' %}">← Minhas leituras</a>
-  <h1>Os meus empréstimos físicos</h1>
+  <h1>Empréstimos e reservas</h1>
+  <nav class="loan-tabs" aria-label="Movimentos pessoais">
+    <a href="?secao=fisicos"{% if tab == 'fisicos' %} aria-current="page"{% endif %}>Físicos <span>{{ open_count }} em curso</span></a>
+    <a href="?secao=digitais"{% if tab == 'digitais' %} aria-current="page"{% endif %}>Digitais <span>{{ digital_count }} em curso</span></a>
+    <a href="?secao=reservas"{% if tab == 'reservas' %} aria-current="page"{% endif %}>Reservas <span>{{ reserved_count }} em aberto</span></a>
+    <a href="?secao=avisos"{% if tab == 'avisos' %} aria-current="page"{% endif %}>Avisos <span>{{ unread }} por ler</span></a>
+  </nav>
   <section class="panel">
-    {% for loan in page %}
-      <article class="loan-entry">{% include "circulation/record.html" with staff=False %}</article>
-    {% empty %}<p>Não tem empréstimos físicos registados.</p>{% endfor %}
+    {% if tab == 'reservas' %}
+      <h2>As minhas reservas</h2>
+      {% if not booking %}<p>As novas reservas estão suspensas.</p>{% endif %}
+      {% for ticket in page %}
+        <article class="loan-entry">
+          <header><h3>{{ ticket.edition.work.title }}</h3><strong>{{ ticket.get_state_display }}</strong></header>
+          <p>{{ ticket.edition.label }} · {{ ticket.location }}</p>
+          <p class="small muted">Pedido em {{ ticket.created|date:"d/m/Y H:i" }}</p>
+          {% if ticket.closed %}<p>Encerrada em {{ ticket.closed|date:"d/m/Y H:i" }}</p>
+          {% else %}
+            {% if ticket.position %}<p>Posição na sua fila <strong>{{ ticket.position }}</strong></p>
+            {% elif ticket.expires <= now %}<p>Prazo terminado. A aguardar actualização.</p>
+            {% elif booking %}<p>Levante até <strong>{{ ticket.expires|date:"d/m/Y H:i" }}</strong> · {{ ticket.copy.inventory }}</p>
+            {% else %}<p>Levantamentos suspensos. Contacte o balcão.</p>{% endif %}
+            <form method="post" action="{% url 'cancel_reservation' ticket.pk %}">
+              {% csrf_token %}<button class="secondary" aria-label="Cancelar reserva de {{ ticket.edition.work.title }}">Cancelar reserva</button>
+            </form>
+          {% endif %}
+        </article>
+      {% empty %}<p>Ainda não fez reservas.</p>{% endfor %}
+    {% elif tab == 'avisos' %}
+      <h2>Avisos da biblioteca</h2>
+      {% for notice in page %}
+        <article class="loan-entry">
+          <span class="small muted">{{ notice.created|date:"d/m/Y H:i" }} · {% if notice.read_at %}Lido{% else %}Por ler{% endif %}</span>
+          <p>{{ notice.text }}</p>
+          {% if not notice.read_at %}
+            <form method="post" action="{% url 'read_notice' notice.pk %}">
+              {% csrf_token %}<button class="secondary">Marcar como lido</button>
+            </form>
+          {% endif %}
+        </article>
+      {% empty %}<p>Não tem avisos.</p>{% endfor %}
+    {% elif tab == 'digitais' %}
+      <h2>Os meus empréstimos digitais</h2>
+      {% for loan in page %}
+        <article class="loan-entry">
+          <h3>{{ loan.policy.version.document.edition.work.title }}</h3>
+          <p>Início em {{ loan.started|date:"d/m/Y H:i" }}</p>
+          {% if loan.returned %}<p>Devolvido em {{ loan.returned|date:"d/m/Y H:i" }}</p>
+          {% elif loan.expires <= now %}<p>Expirou em {{ loan.expires|date:"d/m/Y H:i" }}</p>
+          {% else %}<p>Disponível até {{ loan.expires|date:"d/m/Y H:i" }}</p>{% endif %}
+        </article>
+      {% empty %}<p>Não tem empréstimos digitais registados.</p>{% endfor %}
+    {% else %}
+      <h2>Os meus empréstimos físicos</h2>
+      {% if late_count %}<p><strong class="loan-late">{{ late_count }} em atraso</strong></p>{% endif %}
+      {% for loan in page %}
+        <article class="loan-entry">{% include "circulation/record.html" with staff=False %}</article>
+      {% empty %}<p>Não tem empréstimos físicos registados.</p>{% endfor %}
+    {% endif %}
     {% include "pagination.html" %}
   </section>
 {% endblock %}

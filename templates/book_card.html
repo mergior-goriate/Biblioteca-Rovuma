@@ -6,7 +6,7 @@
     {% if work.authors.all %}<p class="small muted">{{ work.authors.all|join:", " }}</p>{% endif %}
     <div class="tags">
       {% if work.digital %}<span>Digital</span>{% endif %}
-      {% if work.physical %}<span>Consulta local</span><span>{% if work.local_free %}Livre agora{% elif work.physical_loan %}Sem exemplares livres{% else %}Em consulta{% endif %}</span>{% endif %}
+      {% if work.physical %}<span>Consulta local</span><span>{% if work.local_free %}Livre agora{% elif work.physical_loan or work.physical_hold %}Sem exemplares livres{% else %}Em consulta{% endif %}</span>{% endif %}
     </div>
   </div>
 </article>

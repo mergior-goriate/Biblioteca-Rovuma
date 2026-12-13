@@ -14,6 +14,8 @@ INSTALLED_APPS = [
 ]
 # Remains closed until institutional approval. No environment or web switch.
 PHYSICAL_LOANS_ENABLED = False
+PHYSICAL_RESERVATIONS_ENABLED = False
+CIRCULATION_NOTICES_ENABLED = False
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware", "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware", "django.middleware.common.CommonMiddleware",
