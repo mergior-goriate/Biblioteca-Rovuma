@@ -11,6 +11,8 @@
       {% for field in form %}<div>{{ field.as_field_group }}</div>{% endfor %}
       <button class="primary">Aplicar filtros</button>
       <button class="secondary" name="formato" value="csv">Exportar CSV</button>
+      <button class="secondary" name="formato" value="pdf">PDF</button>
+      <button class="secondary" name="formato" value="xlsx">Excel</button>
     </form>
     <p class="small muted">Totais dos seus balcões. As consultas locais abrangem os exemplares actualmente associados às regras seleccionadas.</p>
   </section>
@@ -18,7 +20,7 @@
     <div class="loan-report section">
       <section class="panel">
         <h2>Movimentos do período</h2>
-        <dl>{% for label, count in activity %}<div><dt>{{ label }}</dt><dd>{{ count }}</dd></div>{% endfor %}</dl>
+        <dl>{% for label, count in activity %}<div><dt>{{ label }}<br><meter min="0" max="{{ peak }}" value="{{ count }}" aria-label="{{ label }}"></meter></dt><dd>{{ count }}</dd></div>{% endfor %}</dl>
       </section>
       <section class="panel">
         <h2>Situação actual</h2>

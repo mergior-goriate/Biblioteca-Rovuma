@@ -1,0 +1,10 @@
+{% load static %}<!doctype html>
+<html lang="pt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comprovativo {{ loan.pk }} · Biblioteca Rovuma FC</title><link rel="stylesheet" href="{% static 'circulation.css' %}"></head>
+<body class="receipt"><main><strong>Biblioteca Rovuma FC · Universidade Rovuma</strong>
+<h1>Comprovativo de {% if loan.returned_at %}devolução{% else %}empréstimo{% endif %} #{{ loan.pk }}</h1>
+<h2>{{ loan.title }}</h2><p>Inventário {{ loan.inventory }} · Leitor {{ loan.reader.institutional_number }}</p>
+<p>Entrega em {{ loan.issued_at|date:"d/m/Y H:i" }} · Prazo {{ loan.due|date:"d/m/Y" }}</p>
+{% if loan.returned_at %}<p>Recebido em {{ loan.returned_at|date:"d/m/Y H:i" }}</p>{% endif %}
+<p>Regra {{ loan.reference }}</p><button id="print">Imprimir</button></main>
+<script src="{% static 'circulation.js' %}"></script></body></html>

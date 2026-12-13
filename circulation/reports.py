@@ -13,6 +13,7 @@ from accounts.access import require
 from audit.models import record
 from catalog.models import LocalConsultation, Location
 from .models import LendingRule, Renewal, Reservation
+from .operations import export
 from .services import desk_loans, is_operator
 
 
@@ -74,19 +75,23 @@ def report(request):
             rules = rules.filter(location=location)
         start, end = form.cleaned_data["inicio"], form.cleaned_data["fim"]
         activity, snapshot = metrics(request.user, rules, start, end)
-        if request.GET.get("formato") == "csv":
+        fmt = request.GET.get("formato")
+        if fmt in ("csv", "pdf", "xlsx"):
             response = HttpResponse(content_type="text/csv; charset=utf-8")
             response["Content-Disposition"] = 'attachment; filename="circulacao.csv"'
             response.write("\ufeff")
             writer = csv.writer(response)
-            writer.writerow(["Âmbito", "Início", "Fim", "Localização (ID)", "Indicador", "Total"])
+            rows = [["Âmbito", "Início", "Fim", "Localização (ID)", "Indicador", "Total"]]
             scope = location.pk if location else "Balcões autorizados"
             for label, count in activity:
-                writer.writerow(["Período", start, end, scope, label, count])
+                rows.append(["Período", start, end, scope, label, count])
             for label, count in snapshot:
-                writer.writerow(["Actual", today, today, scope, label, count])
-            record(request.user, "collection", "Exportou relatório de circulação", "csv",
+                rows.append(["Actual", today, today, scope, label, count])
+            record(request.user, "collection", "Exportou relatório de circulação", fmt,
                    start=start.isoformat(), end=end.isoformat(), location=scope)
+            if fmt != "csv":
+                return export(fmt, rows)
+            writer.writerows(rows)
             return response
-        context.update(activity=activity, snapshot=snapshot)
+        context.update(activity=activity, snapshot=snapshot, peak=max(1, *(v for _, v in activity)))
     return render(request, "circulation/report.html", context, status=200 if form.is_valid() else 400)

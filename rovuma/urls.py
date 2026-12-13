@@ -6,6 +6,7 @@ from accounts import views as account
 from audit.views import events
 from circulation import views as circulation
 from circulation.reports import report
+from circulation import operations
 from catalog import views as catalog, academic, research
 from documents import views as document, loans
 from reading import views as reading
@@ -21,6 +22,8 @@ def redirect_legacy_management(request, route=None):
 
 
 urlpatterns = [
+    path("gestao-biblioteca/politicas/", operations.policies, name="policies"),
+    path("gestao-biblioteca/comprovativo/<int:pk>/", operations.receipt, name="receipt"),
     path("", catalog.home, name="home"),
     path("portal/", catalog.portal, name="portal"),
     path("conta/cadastrar/", account.register_student, name="register_student"),

@@ -12,7 +12,7 @@ from django.views.decorators.http import require_GET, require_POST
 from accounts.access import require, student
 from catalog.models import Edition, Work
 from documents.models import DigitalLoan
-from . import queue, services
+from . import queue, services, operations
 from .models import Notice, PhysicalLoan, Reservation
 
 
@@ -41,7 +41,7 @@ def desk_page(request, form):
         loans = loans.filter(Q(inventory__icontains=query) | Q(title__icontains=query))
     page = Paginator(loans, 20).get_page(request.GET.get("page"))
     return render(request, "circulation/desk.html", {
-        "form": form, "enabled": services.operational(), "page": page, "state": state, "q": query,
+        "manager": operations.manager(request.user), "form": form, "enabled": services.operational(), "page": page, "state": state, "q": query,
     })
 
 

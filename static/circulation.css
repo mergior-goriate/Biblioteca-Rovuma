@@ -5,6 +5,11 @@
   align-items: end;
 }
 .desk-fields { margin-block: 1rem; }
+#camera { max-width: 100%; }
+.loan-report meter { width: min(16rem, 100%); }
+.receipt { max-width: 42rem; margin: 3rem auto; padding: 1rem; font: 1rem/1.6 system-ui; overflow-wrap: anywhere; }
+.receipt h1 { border-bottom: 2px solid; }
+@media print { .receipt button { display: none; } }
 .desk-fields > div { flex: 1 1 14rem; min-width: 0; }
 .desk-fields :is(input, select) { width: 100%; }
 .desk-fields > .errorlist { flex-basis: 100%; }

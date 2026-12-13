@@ -5,6 +5,7 @@
 {% block content %}
 <header class="admin-page-heading">
   <h1>Empréstimos físicos</h1>
+  {% if manager %}<a href="{% url 'policies' %}">Políticas</a>{% endif %}
   <div class="actions">
     <a class="secondary" href="{% url 'consultations' %}">Consultas locais</a>
     <a class="secondary" href="{% url 'desk_reservations' %}">Reservas</a>
@@ -17,7 +18,12 @@
   <p class="small muted">Confirme a identidade do leitor e o exemplar. O prazo é calculado pela regra aprovada.</p>
   <form class="desk-fields" action="{% url 'physical_issue' %}" method="post">
     {% csrf_token %}{{ form.non_field_errors }}
-    <div>{{ form.inventory.as_field_group }}</div>
+    <div>{{ form.inventory.as_field_group }}
+      <button class="secondary" type="button" id="scan">Ler código de barras ou QR</button>
+      <video hidden id="camera" muted playsinline></video>
+      <span role="status" id="scan-status"></span>
+      <script src="{% static 'circulation.js' %}" defer></script>
+    </div>
     <div>{{ form.number.as_field_group }}</div>
     <button class="primary">Registar entrega</button>
   </form>
@@ -44,6 +50,7 @@
   {% for loan in page %}
     <article class="loan-entry">
       {% include "circulation/record.html" with staff=True %}
+      <a href="{% url 'receipt' loan.pk %}">Imprimir comprovativo</a>
       {% if not loan.returned_at %}
         <div class="loan-actions">
           {% if enabled and not loan.overdue and loan.renewals.all|length < loan.max_renewals %}
