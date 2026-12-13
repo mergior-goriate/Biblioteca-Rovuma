@@ -44,7 +44,7 @@ def result(title, authors='', year='', url='', *, kind='', doi='', full_text='',
 
     entry = row(title, authors, str(year or '')[:4], https_link(url) or doi_link(doi))
     if entry and entry['url']:
-        entry.update(kind=kind, full_text_url=https_link(full_text), published_url=doi_link(published))
+        entry.update(doi=doi if doi_link(doi) else "", kind=kind, full_text_url=https_link(full_text), published_url=doi_link(published))
         return entry
     return None
 
