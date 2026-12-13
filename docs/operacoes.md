@@ -45,6 +45,8 @@ No serviço web do ambiente de homologação, defina `EMAIL_BACKEND=rovuma.resen
 
 ## Tarefas agendadas
 
+Para [quarentena e integridade do repositório](repositorio.md), instale e monitorize o comando check_deposits. Para [processamento periódico da circulação](operacoes-circulacao.md), use um único serviço com intervalo configurado.
+
 O comando `python manage.py process_circulation` trata prazos e avisos internos. Não é instalado por omissão. Antes de qualquer piloto, valide as [opções, migração e recuperação da circulação](reservas-e-relatorios.md) com uma cópia restaurada em ambiente isolado.
 
 Configure o agendador do servidor para executar diariamente, a partir da pasta do projecto, `docker compose exec -T web python manage.py clean_uploads` e `bash ops/backup.sh`. Programe a cópia para um período de baixa utilização, pois o procedimento suspende temporariamente os escritores. Encaminhe a saída para o registo operacional. Configure `BACKUP_ALERT_COMMAND` com o caminho de um executável de alerta, quando existir um canal aprovado, e configure a renovação de assinaturas do ClamAV.

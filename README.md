@@ -1,5 +1,7 @@
 # Biblioteca Rovuma FC
 
+[Repositório institucional · depósito, revisão e OAI-PMH](docs/repositorio.md)
+
 [Operações de circulação, políticas e relatórios](docs/operacoes-circulacao.md)
 
 Ao actualizar uma instalação existente, execute `python manage.py migrate` para actualizar os dados das obras de demonstração. Se criou a obra adicional com `demo_rovuma` no SQLite local, volte a executar esse comando com as suas palavras-passe de demonstração para renovar a cópia local do PDF.

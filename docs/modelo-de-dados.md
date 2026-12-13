@@ -1,5 +1,7 @@
 # Modelo de dados
 
+O [repositório institucional](repositorio.md) liga cada depósito a um titular e cada versão a um departamento, autores opcionais do catálogo e um original privado com hash. As migrações não convertem automaticamente obras do catálogo em depósitos públicos.
+
 ```mermaid
 erDiagram
     USER ||--o{ IMPORT_BATCH : confirma
