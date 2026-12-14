@@ -9,9 +9,9 @@
 <div class="finder"><div>{{ form.q.as_field_group }}</div><div>{{ form.order.as_field_group }}</div><button class="primary">Pesquisar</button></div>
 {{ form.non_field_errors }}
 <details{% if form.sources.errors %} open{% endif %}><summary>Fontes e acesso externo</summary>
-<p>Seleccione até três APIs por pesquisa. A consulta envia o termo às fontes externas seleccionadas. Não inclua dados pessoais. CORE, OpenAlex e BASE exigem chave nesta instalação.</p>
+<p>Seleccione até {{ form.max_external }} APIs externas por pesquisa. A consulta envia o termo às fontes externas seleccionadas. Não inclua dados pessoais. CORE, OpenAlex e BASE exigem chave nesta instalação.</p>
 {{ form.sources.errors }}{{ form.sources }}</details>
-<details{% if form.errors %} open{% endif %}><summary>Filtros avançados e texto integral</summary>
+<details{% if form.errors and not form.sources.errors %} open{% endif %}><summary>Filtros avançados e texto integral</summary>
 <div class="science-grid">{% for field in form %}{% if field.name != "sources" and field.name != "q" and field.name != "order" %}<div>{{ field.as_field_group }}</div>{% endif %}{% endfor %}</div></details>
 <p class="small muted">Por omissão, a pesquisa é local. Cada API devolve até oito registos. Os filtros aplicam-se aos dados disponíveis. O índice de texto inclui apenas documentos autorizados.</p>
 </form>
@@ -19,7 +19,7 @@
 {% if form.is_valid %}
 <div class="section-head"><h2>{{ page.paginator.count }} resultado{{ page.paginator.count|pluralize }}</h2><a href="{% url 'discover' %}">Limpar pesquisa</a></div>
 {% for r in page %}
-<article class="panel">
+<article class="panel discovery-result">
 <p class="eyebrow">{% if r.source != "catalog" and r.source != "repo" %}Fonte externa · {% endif %}{{ r.origin }}</p>
 <h2><a href="{{ r.url }}" rel="noreferrer">{{ r.title }}</a></h2>
 <p>{{ r.authors }}{% if r.year %}{% if r.authors %} · {% endif %}{{ r.year }}{% endif %}{% if r.kind %}{% if r.authors or r.year %} · {% endif %}{{ r.kind }}{% endif %}</p>
