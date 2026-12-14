@@ -13,7 +13,7 @@ class User(AbstractUser):
         ).first()
         return {
             "custom_name": row["display_name"] if row else "",
-            "display_name": (row and row["display_name"]) or self.get_full_name() or self.username,
+            "display_name": (row and row["display_name"]) or self.get_full_name() or "Estudante",
             "has_photo": bool(row and row["photo_size"]),
         }
 

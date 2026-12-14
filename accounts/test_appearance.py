@@ -43,6 +43,7 @@ class AppearanceTests(TestCase):
     def test_header_follows_student_profile(self):
         portal = reverse("portal")
         self.assertContains(self.client.get(portal), 'class="student-initial"')
+        self.assertContains(self.client.get(portal), 'aria-label="Perfil de Estudante"')
         self.client.post(self.url, {"display_name": "Ana Maria", "photo": picture()})
         page = self.client.get(portal)
         self.assertContains(page, 'aria-label="Perfil de Ana Maria"')
@@ -63,4 +64,4 @@ class AppearanceTests(TestCase):
         self.client.post(self.url, {"remove_photo": "on", "display_name": ""})
         self.assertEqual(self.client.get(self.photo).status_code, 404)
         self.assertEqual(self.client.get(self.url).context["display_name"],
-                         self.user.get_full_name() or self.user.username)
+                         self.user.get_full_name() or "Estudante")
