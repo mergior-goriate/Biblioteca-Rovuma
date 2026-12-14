@@ -157,8 +157,8 @@
 .reader-portal .student-chip {
   display: inline-flex;
   align-items: center;
-  gap: .55rem;
-  padding: .25rem .55rem .25rem .25rem;
+  flex: none;
+  padding: .25rem;
   border-radius: 2rem;
   color: var(--ink);
   text-decoration: none;
@@ -178,18 +178,11 @@
   color: white;
   object-fit: cover;
 }
-.student-name {
-  max-width: clamp(6rem, 12vw, 12rem);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
 @media (max-width: 1200px) {
   .reader-portal .header-flex { flex-wrap: wrap; }
   .reader-portal .management-search { order: 1; flex-basis: 100%; max-width: none; }
 }
 @media (max-width: 740px) {
   .reader-portal .management-account:has(.student-chip) { width: 100%; gap: .25rem; flex-wrap: wrap; }
-  .reader-portal .student-chip { flex: 1 1 6rem; gap: .35rem; padding-inline: 0; }
-  .student-name { max-width: 40vw; }
+  .reader-portal .student-chip { margin-right: auto; }
 }

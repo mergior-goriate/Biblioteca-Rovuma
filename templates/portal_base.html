@@ -20,13 +20,12 @@
   {% include "circulation/bell.html" %}
   {% if nav_student %}
   {% with identity=user.portal_identity %}
-  <a class="student-chip" href="{% url 'profile' %}" title="{{ identity.display_name }}" aria-label="Perfil de {{ identity.display_name }}">
+  <a class="student-chip" href="{% url 'profile' %}" aria-label="Abrir perfil">
     {% if identity.has_photo %}
       <img src="{% url 'profile_photo' %}" width="36" height="36" alt="">
     {% else %}
       <span class="student-initial" aria-hidden="true">{{ identity.display_name|first|upper }}</span>
     {% endif %}
-    <span class="student-name">{{ identity.display_name }}</span>
   </a>
   {% endwith %}
   {% endif %}
