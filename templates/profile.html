@@ -7,9 +7,23 @@
   </header>
   <section class="panel identity-card">
     <div class="identity-band">
-      <span aria-hidden="true">{{ user.get_full_name|default:user.username|first|upper }}</span>
-      <div><h2>{{ user.get_full_name|default:user.username }}</h2>Universidade Rovuma</div>
+      {% if has_photo %}<img class="profile-photo" src="{% url 'profile_photo' %}" alt="Fotografia de perfil" width="88" height="88">
+      {% else %}<span aria-hidden="true">{{ display_name|first|upper }}</span>{% endif %}
+      <div><h2>{{ display_name }}</h2>Universidade Rovuma</div>
     </div>
+    <details class="profile-edit"{% if profile_form.errors %} open{% endif %}>
+      <summary>Editar nome e fotografia</summary>
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {{ profile_form.non_field_errors }}
+        {{ profile_form.display_name.as_field_group }}
+        <small>Deixe em branco para usar o nome da conta.</small>
+        {{ profile_form.photo.as_field_group }}
+        <small>JPEG ou PNG até 5 MB e 16 megapíxeis. A imagem será recortada ao centro.</small>
+        {% if has_photo %}<p>{{ profile_form.remove_photo }} {{ profile_form.remove_photo.label_tag }}</p>{% endif %}
+        <button type="submit" class="primary">Guardar perfil</button>
+      </form>
+    </details>
     <dl class="portal-profile-details">
       {% if user.institutional_number %}<div><dt>Número institucional</dt><dd>{{ user.institutional_number }}</dd></div>{% endif %}
       {% if user.credential_until %}<div><dt>Credenciamento válido até</dt><dd>{{ user.credential_until|date:"d/m/Y" }}</dd></div>{% endif %}
