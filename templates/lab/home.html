@@ -1,9 +1,9 @@
-{% extends "lab/base.html" %}
+{% extends "lab/base.html" %}{% load static %}
 {% block lab_nav %}{% endblock %}
 {% block lab %}
 <header class="research-head">
   <div class="research-title">
-    {% include "management/icon.html" with icon="flask" %}
+    <img class="research-mark" src="{% static 'research-microscope.svg' %}" width="52" height="52" alt="">
     <div><p class="eyebrow">Investigação científica</p><h1>Laboratório académico</h1></div>
   </div>
   <nav aria-label="Ferramentas do laboratório">

@@ -31,13 +31,11 @@
   height: 1.2rem;
   flex: none;
 }
-.science .research-title > .admin-icon {
-  width: 3.4rem;
-  height: 3.4rem;
-  padding: .8rem;
-  border-radius: 1rem;
-  background: linear-gradient(135deg,#19365c,#116963);
-  color: white;
+.research-mark {
+  width: 3.25rem;
+  height: auto;
+  flex: none;
+  filter: drop-shadow(0 1px 1px rgb(155 184 200 / 45%));
 }
 .research-head nav { flex-wrap: wrap; }
 .research-head a {
@@ -109,5 +107,5 @@
   .research-head nav { width: 100%; }
   .research-head a { flex: 1 1 10rem; justify-content: center; }
   .research-title { gap: .7rem; }
-  .science .research-title > .admin-icon { width: 2.7rem; height: 2.7rem; padding: .6rem; }
+  .research-mark { width: 2.55rem; }
 }

@@ -6,7 +6,7 @@ Em **Continuar a ler** e **Minhas leituras**, seleccione a capa ou o título par
 
 No menu lateral do estudante, seleccione **Painel pessoal** para consultar o seu progresso ou **Cursos e recursos** para explorar a oferta de formação.
 
-No Laboratório académico, os atalhos do cabeçalho dão acesso à pesquisa e, para estudantes, ao caderno de notas. Na Pesquisa unificada, abra **Fontes e acesso externo** para escolher as bases a consultar.
+O microscópio identifica o Laboratório académico e a lupa sobre um livro identifica a Pesquisa unificada. No Laboratório académico, os atalhos do cabeçalho dão acesso à pesquisa e, para estudantes, ao caderno de notas. Na Pesquisa unificada, abra **Fontes e acesso externo** para escolher as bases a consultar.
 
 [Laboratório académico · referências, projectos e ferramentas de investigação](docs/laboratorio.md)
 
