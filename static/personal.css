@@ -139,3 +139,17 @@
   .record.reading-tile { gap: .65rem; }
   .identity-card .portal-profile-details, .identity-card .personal-head { margin: 1rem; }
 }
+
+.identity-band > div { min-width: 0; }
+.identity-band > span, .identity-band .profile-photo {
+  width: clamp(4rem, 8vw, 5.5rem);
+  height: clamp(4rem, 8vw, 5.5rem);
+  flex: none;
+  border-radius: 50%;
+  border: 2px solid #ffffffaa;
+}
+.profile-edit { padding: 1rem 1.4rem; border-bottom: 1px solid var(--line); }
+.profile-edit summary { color: var(--blue); cursor: pointer; font-weight: 650; }
+.profile-edit form { margin-top: 1.2rem; max-width: 34rem; }
+.profile-edit input:not([type=checkbox]) { display: block; width: 100%; min-width: 0; margin-block: .4rem; }
+.profile-edit small { display: block; color: var(--muted); margin-bottom: 1.2rem; }

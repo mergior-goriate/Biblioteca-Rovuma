@@ -1,5 +1,7 @@
 # Biblioteca Rovuma FC
 
+Em **Perfil → Editar nome e fotografia**, escolha um nome de apresentação e uma fotografia privada. [Guia de perfil](docs/perfil.md)
+
 O Catálogo usa os mesmos cartões dos destaques da página inicial. A etiqueta verde **Livre agora** indica disponibilidade para consulta local.
 
 [Central de notificações, preferências e operação](docs/notificacoes.md)
