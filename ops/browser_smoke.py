@@ -91,6 +91,13 @@ with sync_playwright() as playwright:
         page.get_by_role("button", name="Activar modo escuro").click()
         expect(page.locator("body")).to_have_css("color-scheme", "dark")
         expect(brand).to_have_css("background-color", "rgb(243, 246, 251)")
+        card_style = """card => [
+            getComputedStyle(card).borderRadius,
+            getComputedStyle(card.querySelector('.cover')).height,
+            getComputedStyle(card.querySelector('h3')).fontSize,
+            getComputedStyle(card.querySelector('.card-body')).display
+        ]"""
+        home_style = page.locator(".featured-shelf .portal-book").first.evaluate(card_style)
         expect(page.locator(".featured-shelf .cover img").first).to_have_css("object-fit", "contain")
         portal_nav.get_by_role("link", name="Cursos e recursos", exact=True).click()
         page.locator(".course-finder input[type=search]").fill("sem-curso-de-teste-937")
@@ -151,6 +158,8 @@ with sync_playwright() as playwright:
         filters.get_by_role("button", name="Aplicar filtros").click()
         expect(page.get_by_text("3 resultados", exact=True)).to_be_visible()
         expect(page.locator(".portal-book").get_by_text("Livre agora", exact=True)).to_have_count(3)
+        expect(page.locator(".featured-shelf .availability.available")).to_have_count(3)
+        assert page.locator(".portal-book").first.evaluate(card_style) == home_style
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         filters.get_by_label("Formato", exact=True).select_option("fisico")
         filters.get_by_role("button", name="Aplicar filtros").click()
