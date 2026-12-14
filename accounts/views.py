@@ -305,6 +305,8 @@ def credential(request, pk):
                 account.state = transitions[action][1]
                 account.session_version += 1
                 account.save(update_fields=["state", "session_version"])
+                from circulation.queue import notify
+                notify(account.pk, f"account:{account.session_version}", "O estado da sua conta foi alterado.")
                 record(request.user, "credential", action, account.pk, reason=reason)
                 return redirect("credential", pk=pk)
             if action == "activate" and reason and account.state == User.State.PENDING and not account.is_active and account.identity_source == User.Identity.LOCAL:

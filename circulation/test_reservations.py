@@ -112,7 +112,7 @@ class QueueTests(QueueFixtures, TestCase):
         next_ticket.refresh_from_db()
         last.refresh_from_db()
         self.assertEqual([first.state, next_ticket.state, last.state], ["expired", "ready", "waiting"])
-        self.assertEqual(Notice.objects.filter(recipient=self.other).count(), 1)
+        self.assertEqual(Notice.objects.filter(recipient=self.other,event_key__startswith="reservation:").count(), 1)
 
     def book_position(self, person):
         client = Client()
@@ -163,7 +163,8 @@ class QueueTests(QueueFixtures, TestCase):
             with patch("django.utils.timezone.localdate", return_value=day):
                 queue.process()
                 queue.process()
-        self.assertEqual(Notice.objects.count(), 3)
+        self.assertEqual(Notice.objects.count(), 4)
+        self.assertEqual(Notice.objects.filter(event_key=f"loan:{loan.pk}:opened").count(), 1)
         notice = Notice.objects.first()
         url = reverse("read_notice", args=[notice.pk])
         other = Client()

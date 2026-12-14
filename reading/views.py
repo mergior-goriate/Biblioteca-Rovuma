@@ -27,6 +27,8 @@ def render_reader(request, pk, editorial=False):
     if personal and request.method == "GET":
         from documents.metrics import count_access
         count_access(version, "readers")
+        from office.models import track
+        track(request.user, version, "opens")
     progress = Progress.objects.filter(user=request.user, version=version).first() if personal else None
     try:
         page = max(1, min(version.pages, int(request.GET.get("pagina", progress.page if progress else 1))))

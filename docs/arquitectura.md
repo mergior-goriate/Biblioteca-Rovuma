@@ -29,3 +29,5 @@ O módulo [circulation](reservas-e-relatorios.md) partilha o cálculo de ocupaç
 Os módulos learning e assist partilham as credenciais e o catálogo. O primeiro gere programas e progresso. O segundo lê índices aprovados a cada consulta, executa análise local e descarta os vectores. O leitor aplica a ampliação pessoal. A pesquisa e os avisos de circulação consultam as preferências.
 
 Consulte [Aprendizagem e painel pessoal](aprendizagem.md) e [Assistente académico](assistente.md).
+
+O módulo office agrega actividade digital, circulação, catálogo e repositório. Consulte [Gestão](gestao.md).

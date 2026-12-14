@@ -9,7 +9,8 @@ class Preferences(models.Model):
     user = models.OneToOneField(settings.AUTH_USER_MODEL, related_name="preferences", on_delete=models.CASCADE)
     zoom = models.CharField("Ampliação inicial do leitor", max_length=5, default="fit",
                             choices=[("fit", "Ajustar à largura"), ("1", "100%"), ("1.25", "125%"), ("1.5", "150%")])
-    mail = models.BooleanField("Receber avisos de circulação por correio quando o serviço estiver activo", default=False)
+    news = models.BooleanField("Receber novidades académicas no portal", default=False)
+    mail = models.BooleanField("Receber avisos da biblioteca por correio quando o serviço estiver activo", default=False)
     history = models.BooleanField("Permitir guardar pesquisas quando eu seleccionar essa opção", default=True)
     recommendations = models.BooleanField("Usar os temas dos meus cursos para sugerir leituras", default=False)
 

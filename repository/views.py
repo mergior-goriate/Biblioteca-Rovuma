@@ -229,6 +229,8 @@ def decide(request, pk):
     else:
         return HttpResponseBadRequest("Transição inválida ou motivo de devolução ausente.")
     row.save()
+    from circulation.queue import notify
+    notify(item.owner_id, f"revision:{row.pk}:{row.state}", f"Depósito científico · {row.get_state_display()}.")
     record(request.user, "repository", row.get_state_display(), row.pk, version=row.number)
     return redirect("revision", pk=row.pk)
 

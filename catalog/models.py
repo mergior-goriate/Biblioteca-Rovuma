@@ -152,6 +152,8 @@ class Copy(models.Model):
 
 class AcademicUnit(models.Model):
     class Level(models.TextChoices):
+        FACULTY = 'faculty', 'Faculdade'
+        PROGRAM = 'program', 'Curso'
         AREA = 'area', 'Área científica'
         DEPARTMENT = 'department', 'Departamento'
         DEGREE = 'degree', 'Licenciatura'
@@ -186,6 +188,8 @@ class LocalConsultation(models.Model):
 class AcademicMembership(models.Model):
     class Role(models.TextChoices):
         STUDENT = 'student', 'Estudante'
+        RESEARCHER = 'researcher', 'Investigador'
+        LIBRARIAN = 'librarian', 'Bibliotecário responsável'
         TEACHER = 'teacher', 'Docente'
         COORDINATOR = 'coordinator', 'Coordenador'
         HEAD = 'head', 'Chefe de departamento'
