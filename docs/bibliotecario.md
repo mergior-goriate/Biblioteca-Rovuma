@@ -43,3 +43,5 @@ Em Cursos, a coordenação atribui instrutores e gere participantes. A autoriza�
 Consulte [Aprendizagem e painel pessoal](aprendizagem.md) e [Assistente académico](assistente.md).
 
 Em Indicadores e operações, registe aquisições, doações e verificações de exemplares. Consulte [o manual de gestão](gestao.md).
+
+No painel de indicadores, escolha API do catálogo para consultar exemplos em JSON e Dublin Core XML. [Guia de acesso](integracao.md).

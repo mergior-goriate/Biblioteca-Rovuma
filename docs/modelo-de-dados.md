@@ -49,3 +49,5 @@ Course agrupa Module, Lesson e Question. Enrollment liga conta e curso. Completi
 Consulte [Aprendizagem e painel pessoal](aprendizagem.md) e [Assistente académico](assistente.md).
 
 Operation associa cada operação ao funcionário e à unidade. Activity agrega eventos diários por versão e visitante pseudonimizado. Consulte [Gestão](gestao.md).
+
+ApiKey mantém apenas o resumo SHA-256 da chave aleatória, conta, versão de sessão e validade. O índice work_public_cursor_idx cobre estado e identificador de obra.

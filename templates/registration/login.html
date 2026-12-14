@@ -8,6 +8,7 @@
     <h1 id="entry-title">Iniciar sessão</h1>
     <p class="muted entry-instruction">Os estudantes entram com o número institucional.</p>
     {% include 'registration/login_fields.html' %}
+    {% if institution_enabled %}<form method="post" action="{% url 'institution_start' %}">{% csrf_token %}<button class="secondary">Entrar pela Universidade</button></form>{% endif %}
     <a class="entry-recovery" href="{% url 'password_reset' %}">Recuperar palavra-passe</a>
     <p class="small muted entry-help">Primeira vez na Biblioteca? <a href="{% url 'register_student' %}">Cadastrar-me</a></p>
   </section>

@@ -132,6 +132,7 @@ async function show(number) {
     next.disabled = page === doc.numPages;
     if (marker) marker.disabled = true;
     const serial = ++revision;
+    wrap.setAttribute("aria-busy", "true");
     if (activeRender) {
         activeRender.cancel();
         await activeRender.promise.catch(() => {});
@@ -152,6 +153,7 @@ async function show(number) {
         activeRender = item.render({canvas, viewport: logical, transform: [ratio, 0, 0, ratio, 0, 0]});
         await activeRender.promise;
         if (serial !== revision) return;
+        canvas.setAttribute('aria-label', 'Página ' + page + ' de ' + doc.numPages);
         status.textContent = feedback || 'Página ' + page + ' de ' + doc.numPages;
         progress.max = doc.numPages;
         progress.value = page;
@@ -163,6 +165,8 @@ async function show(number) {
         if (serial === revision && error.name !== 'RenderingCancelledException') {
             status.textContent = 'Não foi possível mostrar a página. Verifique a ligação e a sessão.';
         }
+    } finally {
+        if (serial === revision) wrap.setAttribute("aria-busy", "false");
     }
 }
 
