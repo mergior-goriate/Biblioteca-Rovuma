@@ -43,7 +43,8 @@ def navigation(request):
     user = request.user
     from circulation.models import Notice
     unread = Notice.objects.filter(recipient=user, read_at=None).count() if student(user) else 0
-    return {"can_learn": student(user) or has(user, EDITOR) or has(user, "repository.submit_research"), "notice_count": unread, "nav_student": student(user), "nav_editor": has(user, EDITOR),
+    from django.conf import settings
+    return {"assistant_enabled": settings.ACADEMIC_ASSISTANT_ENABLED, "can_learn": student(user) or has(user, EDITOR) or has(user, "repository.submit_research"), "notice_count": unread, "nav_student": student(user), "nav_editor": has(user, EDITOR),
             "nav_credential": has(user, "accounts.manage_credential"),
             "nav_correct": has(user, "accounts.correct_number"),
             "nav_audit": has(user, "audit.view_event")}
