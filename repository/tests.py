@@ -59,6 +59,20 @@ class Deposits(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertTrue(b"".join(response.streaming_content).startswith(b"%PDF-"))
 
+    def test_decision_notices(self):
+        with self.settings(CIRCULATION_NOTICES_ENABLED=True):
+            row = self.deposit()
+            with patch("repository.management.commands.check_deposits.scan"):
+                call_command("check_deposits")
+            self.assertEqual(self.action(row, "approve").status_code, 302)
+            self.assertEqual(self.action(row, "reject").status_code, 400)
+            self.assertEqual(self.action(row, "reject", "Direitos por confirmar").status_code, 302)
+            self.assertEqual(self.action(row, "publish").status_code, 400)
+            notices = self.author.circulation_notices
+            for state in ("approved", "rejected"):
+                self.assertEqual(notices.filter(event_key=f"revision:{row.pk}:{state}").count(), 1)
+            self.assertEqual(self.owner.get(reverse("original_pdf", args=[row.pk])).status_code, 404)
+
     def test_workflow_and_preservation(self):
         row = self.deposit()
         url = reverse("original_pdf", args=[row.pk])
