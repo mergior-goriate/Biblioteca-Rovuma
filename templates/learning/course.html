@@ -5,7 +5,7 @@
 <p>Instrutores · {% for person in course.instructors.all %}{{ person.get_full_name|default:"Docente da Universidade" }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
 {% if staff %}<a class="primary" href="{% url 'manage_course' course.pk %}">Gerir curso</a>
 {% elif can_join %}<form action="{% url 'join_course' course.pk %}" method="post">{% csrf_token %}<button class="primary">Inscrever-me</button></form>
-{% elif signup.active %}<label>{{ passed|length }} de {{ total }} aulas concluídas<progress value="{{ passed|length }}" max="{{ total }}"></progress></label>
+{% elif signup.active %}<label>Progresso · {{ passed|length }} de {{ total }} aula{{ total|pluralize }}<progress value="{{ passed|length }}" max="{{ total }}"></progress></label>
 {% if signup.certificate and not signup.certificate.revoked %}<a href="{% url 'certificate' signup.certificate.pk %}">Descarregar certificado</a>{% endif %}
 {% elif signup %}<p>Inscrição suspensa.</p>{% endif %}</section>
 {% for module in modules %}<section class="panel"><h2>{{ module.position }} · {{ module.title }}</h2>

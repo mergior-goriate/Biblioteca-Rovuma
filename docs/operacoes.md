@@ -96,3 +96,9 @@ O ficheiro `compose.processor.yaml` instala somente o processador. A aplicação
 A validação automatizada cria um PostgreSQL e volumes descartáveis e testa o fluxo desde a quarentena até à revisão usando ClamAV e LibreOffice. Usa uma assinatura mínima exclusivamente para verificar a execução da análise sem depender de downloads de assinaturas em CI. A instalação real deve continuar a obter as assinaturas oficiais com `freshclam` e a recusar ficheiros se a análise falhar.
 
 Cópias de volume do Railway, quando configuradas, permitem recuperar volumes dentro do mesmo projecto e ambiente. Para a cópia diária externa e consistente, configure no servidor executor um destino Restic independente autorizado, o ficheiro da palavra-passe e a retenção. O procedimento de cópia e restauro acima aplica-se à instalação Compose, onde a base e os ficheiros podem ser coordenados. Confirme com o responsável o destino de produção antes de transferir documentos ou dados dos utilizadores.
+
+## Cursos e assistente académico
+
+Inclua NumPy no ambiente da aplicação. Confirme a cópia restaurável e aplique learning e assist com migrate em homologação. Verifique inscrição, conclusão, revogação e pesquisa sem resultados. ACADEMIC_ASSISTANT_ENABLED=0 desliga o assistente após reiniciar. Os únicos contactos externos novos previstos nas aulas são os pedidos do navegador ao alojamento multimédia. Consulte os procedimentos de recuperação nos manuais.
+
+Consulte [Aprendizagem e painel pessoal](aprendizagem.md) e [Assistente académico](assistente.md).

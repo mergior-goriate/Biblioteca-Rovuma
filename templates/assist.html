@@ -1,7 +1,7 @@
 {% extends "learning/base.html" %}
 {% block title %}Assistente académico · Biblioteca Rovuma FC{% endblock %}
 {% block learning %}
-<header class="learn-banner"><small>ANÁLISE LOCAL · {{ available|length }} FONTES AUTORIZADAS</small>
+<header class="learn-banner"><small>ANÁLISE LOCAL · {{ available|length }} FONTE{{ available|length|pluralize:"S" }} AUTORIZADA{{ available|length|pluralize:"S" }}</small>
 <h1>Assistente académico</h1>
 <p>Explore o acervo com excertos verificáveis. As perguntas ficam fora do histórico.</p></header>
 {% if available %}

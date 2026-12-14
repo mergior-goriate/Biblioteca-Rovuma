@@ -9,7 +9,7 @@ import numpy as np
 STOP = set("""que com uma sao por aos para pelo pela das dos seus sua suas seu como mais este esta
 esse essa entre tem quando sobre qual quais onde porque explicar explique significa defina
 definicao conceito documento texto segundo existe fale indique pode ser foi nao nas nos
-tambem isto isso mas cada muito forma apenas pelo meu minha""".split())
+tambem isto isso mas cada muito forma apenas pelo meu minha favor gostaria saber fala diz descreva""".split())
 GROUPS = ["ensino educacao aprendizagem", "pesquisa investigacao estudo", "ambiente ambiental ecologia",
           "docente professor", "aluno estudante discente", "doenca enfermidade patologia",
           "agua hidrico hidrica", "livro obra", "planta vegetal", "celula celular"]
@@ -91,7 +91,7 @@ def analyse(docs, mode, question):
         if len(quotes) >= (3 if mode in ("summary", "concepts", "keywords") else 2):
             continue
         quotes.append((pos+1, page, sentence))
-        card["labels"].update(raw for k, raw in tokens)
+        card["labels"].update(raw for k, raw in tokens if raw not in {"biblioteca", "rovuma", "demonstração"})
         card["pairs"].update(s for s in re.findall(r"[^\W\d_]{3,}\s+[^\W\d_]{3,}", sentence.lower())
                              if len(list(words(s))) == 2)
     results = list(cards.values())
