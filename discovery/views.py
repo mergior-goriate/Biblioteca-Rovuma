@@ -200,7 +200,10 @@ def discover(request):
             with ThreadPoolExecutor(max_workers=3) as pool:
                 jobs = {s: pool.submit(fetch, s, d["term"]) for s in sources if s not in FEEDS}
                 for s, job in jobs.items():
-                    items, error = job.result()
+                    try:
+                        items, error = job.result()
+                    except Exception:
+                        items, error = [], "Serviço temporariamente indisponível."
                     rows.extend(items)
                     if error:
                         warnings.append(f"{SOURCES[s]} · {error}")

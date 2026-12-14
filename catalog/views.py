@@ -38,9 +38,9 @@ def allowed(user):
     return student(user) or has(user, EDITOR)
 
 
-def visible():
+def visible(*, cards=False):
     return Work.objects.filter(state=Work.State.PUBLISHED).prefetch_related(
-        Prefetch("authors", queryset=Author.objects.order_by("pk")), "subjects", "editions__identifiers",
+        Prefetch("authors", queryset=Author.objects.order_by("pk")), *(() if cards else ("subjects", "editions__identifiers")),
     )
 
 
@@ -77,13 +77,13 @@ def portal(request):
     if not allowed(request.user):
         return render(request, "staff_home.html")
     recent = available_readings(Progress, request.user).order_by("-updated")[:6] if student(request.user) else []
-    featured = with_formats(visible()).order_by("is_demo", "-modified", "-pk")[:4]
+    featured = with_formats(visible(cards=True)).order_by("is_demo", "-modified", "-pk")[:4]
     return render(request, "home.html", {"recent": recent, "featured": featured})
 
 
 @require(allowed)
 def catalogue(request):
-    qs = visible()
+    qs = visible(cards=True)
     q = request.GET.get("q", "").strip()[:200]
     kind = request.GET.get("tipo", "")
     language = request.GET.get("idioma", "")

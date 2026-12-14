@@ -7,6 +7,7 @@ from audit.views import events
 from discovery.views import discover
 from assist.views import assistant
 from office.views import office
+from bridge import api, identity
 from circulation import views as circulation
 from circulation.reports import report
 from circulation import operations
@@ -33,6 +34,12 @@ urlpatterns = [
     path("repositorio/", include("repository.urls")),
     path("gestao-biblioteca/politicas/", operations.policies, name="policies"),
     path("gestao-biblioteca/comprovativo/<int:pk>/", operations.receipt, name="receipt"),
+    path("api/v1/obras/", api.works, name="api_works"),
+    path("api/v1/obras/<int:pk>/", api.works, name="api_work"),
+    path("api/v1/openapi.json", api.schema, name="api_schema"),
+    path("api/v1/", api.guide, name="api_guide"),
+    path("institucional/entrar/", identity.start, name="institution_start"),
+    path("institucional/retorno/", identity.callback, name="institution_callback"),
     path("", catalog.home, name="home"),
     path("portal/", catalog.portal, name="portal"),
     path("conta/cadastrar/", account.register_student, name="register_student"),
