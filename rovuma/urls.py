@@ -23,6 +23,7 @@ def redirect_legacy_management(request, route=None):
 
 
 urlpatterns = [
+    path("cursos/", include("learning.urls")),
     path("laboratorio/", include("lab.urls")),
     path("descoberta/", discover, name="discover"),
     path("repositorio/", include("repository.urls")),

@@ -172,3 +172,5 @@ python manage.py sync_scientific_sources
 ```
 
 Cada execução processa até 25 páginas por fonte e guarda a posição. Programe o comando num processo agendado para retomar a primeira recolha e manter o índice actualizado. Pode limitar a execução a uma fonte com `--source scielo_preprints`, `--source oapen` ou `--source doab`, e ajustar o lote com `--max-pages`. A saída indica se a fonte foi actualizada ou se ainda restam páginas. O portal abre os documentos no respectivo repositório.
+
+[Aprendizagem e painel pessoal](docs/aprendizagem.md)

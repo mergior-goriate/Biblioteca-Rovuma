@@ -35,6 +35,7 @@
         <a href="{% url 'collection' %}" title="Obras e edições"{% if route == 'collection' or route == 'manage_work' or route == 'edit_work' or route == 'new_work' or route == 'new_digital_work' or kind == 'edicao' or kind == 'identificador' %} aria-current="page"{% endif %}>{% include "management/icon.html" with icon="books" %}<span>Obras e edições</span></a>
         <a href="{% url 'academic_manage' %}" title="Área académica"{% if route == 'academic_manage' %} aria-current="page"{% endif %}>{% include "management/icon.html" with icon="books" %}<span>Área académica</span></a>
         <a href="{% url 'consultations' %}" title="Consultas locais"{% if route == 'consultations' %} aria-current="page"{% endif %}>{% include "management/icon.html" with icon="calendar" %}<span>Consultas locais</span></a>
+        <a href="{% url 'courses' %}">{% include "management/icon.html" with icon="books" %}<span>Cursos</span></a>
         <a href="{% url 'repository' %}">{% include "management/icon.html" with icon="books" %}<span>Repositório</span></a>
         <a href="{% url 'import_collection' %}">{% include "management/icon.html" with icon="upload" %}<span>Importar acervo</span></a>
         <a href="{% url 'export_metadata' %}" title="Exportar metadados"{% if route == 'export_metadata' %} aria-current="page"{% endif %}>{% include "management/icon.html" with icon="external" %}<span>Exportar metadados</span></a>

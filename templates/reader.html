@@ -34,7 +34,7 @@
   {% endif %}
 </header>
 <section id="reader" class="reader" aria-label="Leitor de documentos"
-  data-pdf="{% if archive_pdf_url %}{{ archive_pdf_url }}{% else %}{% url 'pdf' version.pk %}{% endif %}" data-page="{{ page }}"
+  data-zoom="{{ user.preferences.zoom|default:'fit' }}" data-pdf="{% if archive_pdf_url %}{{ archive_pdf_url }}{% else %}{% url 'pdf' version.pk %}{% endif %}" data-page="{{ page }}"
   {% if archive_source_url %}data-archive-reader{% endif %}
   data-update="{% if personal %}{% url 'reading_update' version.pk %}{% endif %}" data-assets="{% static 'vendor/' %}"
   {% if version.active_loan %}data-loan-expires="{{ version.active_loan.expires|date:'U' }}" data-server-time="{% now 'U' %}" data-loan-url="{% url 'loan_page' version.pk %}"{% endif %}>

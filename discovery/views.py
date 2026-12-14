@@ -207,7 +207,7 @@ def discover(request):
         elif sources:
             warnings.append("Limite temporário de consultas externas atingido.")
         results = combine(rows, d)
-        if d.get("remember") and "page" not in request.GET:
+        if d.get("remember") and "page" not in request.GET and getattr(getattr(request.user, "preferences", None), "history", True):
             params = request.GET.copy()
             params.pop("remember", None)
             query = params.urlencode()

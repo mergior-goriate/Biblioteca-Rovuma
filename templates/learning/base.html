@@ -1,0 +1,13 @@
+{% extends "portal_base.html" %}{% load static %}
+{% block styles %}{{ block.super }}<link rel="stylesheet" href="{% static 'learning.css' %}">{% endblock %}
+{% block title %}Aprendizagem · Biblioteca Rovuma FC{% endblock %}
+{% block content %}
+<div class="learn">
+<nav aria-label="Aprendizagem" class="learn-links">
+<a href="{% url 'courses' %}">Cursos e recursos</a>
+{% if can_learn %}<a href="{% url 'courses' %}?meus=1">Meus cursos</a><a href="{% url 'dashboard' %}">Painel pessoal</a>{% endif %}
+{% if course %}<a href="{% url 'course' course.pk %}">{{ course.title }}</a>{% endif %}
+</nav>
+{% block learning %}{% endblock %}
+</div>
+{% endblock %}

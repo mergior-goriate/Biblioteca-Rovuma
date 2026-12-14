@@ -1,0 +1,19 @@
+{% extends "learning/base.html" %}{% block learning %}
+<p class="eyebrow">{{ unit.module.title }} · {{ unit.kind }}</p><h1>{{ unit.title }}</h1>
+<article class="panel">
+{% if unit.media %}
+{% if unit.kind == "Vídeo educativo" %}<video controls preload="none" src="{{ unit.media }}" aria-label="{{ unit.title }}"></video>
+{% elif unit.kind == "Áudio" or unit.kind == "Podcast" %}<audio controls preload="none" src="{{ unit.media }}"></audio>{% endif %}
+<a href="{{ unit.media }}" rel="noreferrer" target="_blank">Abrir recurso na fonte</a>
+{% endif %}
+{{ unit.body|linebreaks }}
+{% if material and nav_student or material and nav_editor %}<a href="{% url 'download' unit.material_id %}">Descarregar material</a>{% endif %}
+<p class="muted small">{{ unit.rights }}</p></article>
+{% if done %}<p class="notice">Aula concluída.</p>{% else %}
+<form method="post">{% csrf_token %}
+{% for question in questions %}<fieldset class="panel"><legend>{{ forloop.counter }} · {{ question.prompt }}</legend>
+{% for value,label in question.options %}<label class="learn-option"><input required type="radio" name="q{{ question.pk }}" value="{{ value }}"> {{ label }}</label>{% endfor %}</fieldset>{% endfor %}
+{% if not staff %}{% if questions %}<p>Responda correctamente a todas as perguntas para concluir. Pode voltar a tentar.</p>{% endif %}
+<button class="primary">{% if questions %}Verificar respostas{% else %}Concluir aula{% endif %}</button>{% endif %}
+</form>{% endif %}
+<p><a href="{% url 'course' course.pk %}">Voltar ao curso</a></p>{% endblock %}

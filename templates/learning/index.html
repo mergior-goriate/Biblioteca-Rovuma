@@ -1,0 +1,15 @@
+{% extends 'learning/base.html' %}{% block learning %}
+<header class="learn-banner"><small>Universidade Rovuma</small>
+<h1>{% if request.GET.meus %}Meus cursos{% else %}Aprendizagem{% endif %}</h1>
+<p>Explore as disciplinas, consulte os materiais e acompanhe o seu progresso.</p></header>
+<form class="learn-links" role="search">{% if request.GET.meus %}<input type="hidden" name="meus" value="1">{% endif %}
+<input class="learn-search" type="search" name="q" maxlength="150" aria-label="Pesquisar cursos" placeholder="Curso, faculdade, disciplina ou nível" value="{{ query }}">
+<button class="primary">Pesquisar cursos</button>{% if manager %}<a class="secondary" href="{% url 'new_course' %}">Criar curso</a>{% endif %}</form>
+<div class="learn-grid">{% for item in courses %}
+<article class="panel"><span class="eyebrow">{{ item.get_category_display }} · {{ item.level }}</span>
+<h2><a href="{% url 'course' item.pk %}">{{ item.title }}</a></h2>
+<p>{{ item.faculty }} · {{ item.department.name }} · {{ item.subject.name }}</p>
+<p>{{ item.introduction|truncatewords:35 }}</p>
+{% if not item.published %}<strong>Não publicado</strong>{% endif %}</article>
+{% empty %}<p>Não há cursos nesta selecção.</p>{% endfor %}</div>
+{% endblock %}

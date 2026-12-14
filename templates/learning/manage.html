@@ -1,0 +1,32 @@
+{% extends "learning/base.html" %}{% block learning %}
+<h1>Gerir {{ course.title }}</h1>
+{% if manager %}<form method="post">{% csrf_token %}<button name="action" value="publish" class="primary">{% if course.published %}Suspender publicação{% else %}Publicar curso{% endif %}</button></form>{% endif %}
+{% if locked %}<p>O programa está protegido durante a publicação e após a primeira inscrição. Use um novo curso para uma edição diferente.</p>{% endif %}
+{% if not locked %}
+<section class="panel"><h2>Editar programa</h2>
+{% for module in course.modules.all %}
+<p><a href="?module={{ module.pk }}">{{ module.title }}</a></p>
+{% for unit in module.lessons.all %}
+<p><a href="?lesson={{ unit.pk }}">{{ unit.title }}</a></p>
+{% for question in unit.questions.all %}<p><a href="?question={{ question.pk }}">Pergunta {{ forloop.counter }} · {{ question.prompt }}</a></p>{% endfor %}
+{% endfor %}{% empty %}<p>Comece por adicionar um módulo.</p>{% endfor %}</section>
+{% endif %}
+{% for name, form in forms.items %}
+<details class="panel"{% if form.errors or form.instance.pk and name != "course" %} open{% endif %}><summary>{% if form.instance.pk and name != "course" %}Editar registo seleccionado{% elif name == 'course' %}Dados e instrutores{% elif name == 'module' %}Adicionar módulo{% elif name == 'lesson' %}Adicionar aula ou recurso{% else %}Adicionar pergunta{% endif %}</summary>
+<form method="post">{% csrf_token %}{% if form.instance.pk %}<input type="hidden" name="target" value="{{ form.instance.pk }}">{% endif %}{{ form.as_p }}<button class="secondary" name="action" value="{{ name }}">Guardar</button></form></details>
+{% endfor %}
+{% if certify %}<form method="post" class="panel">{% csrf_token %}
+<label>Autorização institucional de certificados<input type="text" name="approval" maxlength="200" value="{{ course.approval }}"></label>
+<p>Sem uma referência aprovada, a emissão fica bloqueada.</p><button name="action" value="approval" class="secondary">Guardar autorização</button></form>{% endif %}
+<section class="panel"><h2>Participantes</h2>
+{% for entry in participants %}
+<form class="learn-row" action="{% url 'participant' course.pk entry.pk %}" method="post">{% csrf_token %}
+<span>{{ entry.learner.get_full_name|default:entry.learner.username }} · {% if entry.finished %}Concluído{% else %}Em curso{% endif %}{% if not entry.active %} · Suspenso{% endif %}</span>
+{% if manager %}<button class="secondary" name="action" value="toggle">{% if entry.active %}Suspender{% else %}Reactivar{% endif %}</button>{% endif %}
+{% if certify %}
+{% if entry.certificate %}{% if entry.certificate.revoked %}Revogado{% else %}
+<a href="{% url 'certificate' entry.certificate.pk %}">Certificado</a>
+<button name="action" value="revoke" class="secondary">Revogar certificado</button>{% endif %}
+{% elif entry.active and entry.finished and course.approval and course.published %}<button class="primary" name="action" value="issue">Emitir certificado</button>{% endif %}
+{% endif %}</form>
+{% empty %}<p>Sem inscrições.</p>{% endfor %}</section>{% endblock %}
