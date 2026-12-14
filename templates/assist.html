@@ -1,17 +1,25 @@
 {% extends "learning/base.html" %}
 {% block title %}Assistente académico · Biblioteca Rovuma FC{% endblock %}
 {% block learning %}
-<header class="learn-banner"><small>ANÁLISE LOCAL · {{ available|length }} FONTE{{ available|length|pluralize:"S" }} AUTORIZADA{{ available|length|pluralize:"S" }}</small>
+<header class="study-heading">
+<p class="eyebrow">Análise local</p>
 <h1>Assistente académico</h1>
 <p>Explore o acervo com excertos verificáveis. As perguntas ficam fora do histórico.</p></header>
 {% if available %}
-<form class="panel" method="post">{% csrf_token %}{{ form.non_field_errors }}
+<form class="panel assistant-question" method="post">
+<p class="source-total">{{ available|length }} fonte{{ available|length|pluralize:"s" }} autorizada{{ available|length|pluralize:"s" }}</p>{% csrf_token %}{{ form.non_field_errors }}
 <div class="learn-grid"><div>{{ form.mode.as_field_group }}</div><div>{{ form.q.as_field_group }}</div></div>
 <details{% if form.sources.errors %} open{% endif %}><summary>Escolher fontes · até 12 por consulta</summary>
 {{ form.sources.errors }}{% for option in form.sources %}<label class="learn-option">{{ option.tag }} {{ option.choice_label }}</label>{% endfor %}</details>
 <p class="small">Sem selecção, pesquisa todas as fontes até ao limite de 12. Análise parcial dos primeiros 60 mil caracteres por documento. Para comparar, seleccione duas fontes.</p>
 <button class="primary">Analisar</button></form>
-{% else %}<p class="panel">Ainda não há fontes autorizadas para a sua conta.</p>{% endif %}
+{% else %}
+<section class="panel study-empty">
+  <h2>Ainda não há fontes autorizadas para a sua conta.</h2>
+  <p>Quando houver documentos autorizados, poderá analisá-los aqui.</p>
+  {% if can_learn %}<a href="{% url 'discover' %}">Abrir pesquisa unificada</a>{% endif %}
+</section>
+{% endif %}
 {% if task %}<h2>{{ task }}</h2>
 {% if note %}<p class="panel"><strong>Inferência local</strong> · {{ note }}</p>{% endif %}
 {% for item in results %}<article class="panel">
