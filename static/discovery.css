@@ -13,3 +13,101 @@
 .science .actions {display:flex; flex-wrap:wrap; gap:1rem; align-items:center; margin-block:1rem}
 .science .actions :is(a,button) {white-space:normal}
 @media(max-width:760px){.science .finder{grid-template-columns:minmax(0,1fr)}}
+
+/* Ferramentas de investigação */
+.research-head, .research-title, .research-head nav, .research-head a,
+.lab-space h2, .discovery-form summary, .lab-item {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+}
+.research-head, .lab-item { justify-content: space-between; flex-wrap: wrap; }
+.research-head { gap: 1.2rem; margin-bottom: 1.5rem; }
+.research-title { gap: 1rem; min-width: 0; }
+.research-title .eyebrow { margin: 0 0 .25rem; font-size: .72rem; }
+.research-title h1 { margin: 0; font-size: clamp(1.55rem, 2.5vw, 2.05rem); line-height: 1.15; }
+.science :is(.research-head,.lab-space,.discovery-form) .admin-icon {
+  width: 1.2rem;
+  height: 1.2rem;
+  flex: none;
+}
+.science .research-title > .admin-icon {
+  width: 3.4rem;
+  height: 3.4rem;
+  padding: .8rem;
+  border-radius: 1rem;
+  background: linear-gradient(135deg,#19365c,#116963);
+  color: white;
+}
+.research-head nav { flex-wrap: wrap; }
+.research-head a {
+  padding: .65rem .9rem;
+  border: 1px solid var(--line);
+  border-radius: .75rem;
+  background: var(--white);
+  color: var(--blue);
+  font-size: .88rem;
+  text-decoration: none;
+  font-weight: 650;
+}
+.research-head a:hover, .lab-item:hover { background: var(--pale); }
+.science :is(a,summary,button):focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+.lab-space {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  align-items: start;
+  gap: 1rem;
+}
+.lab-space .panel, .science .discovery-form {
+  padding: clamp(1rem, 2vw, 1.6rem);
+  margin: 0;
+  min-width: 0;
+  box-shadow: 0 4px 14px #17345b06;
+}
+.lab-space h2, .science .section-head h2 { font-size: 1.16rem; letter-spacing: -.02em; }
+.lab-space h2 { margin: 0 0 1rem; }
+.lab-space h2 span { margin-left: auto; font-size: .85rem; padding: .2rem .65rem; background: var(--pale); border-radius: 2rem; }
+.lab-space .admin-icon, .discovery-form summary .admin-icon:first-child { color: var(--blue); }
+.lab-space .project-create { grid-area: 1 / 2 / 3 / 3; border-top: 3px solid #168579; }
+.project-create textarea { min-height: 6rem; resize: vertical; }
+.project-create button { width: 100%; }
+.lab-empty { padding: 1.4rem; background: var(--pale); border-radius: .8rem; text-align: center; }
+.lab-empty p, .queries > p { color: var(--muted); font-size: .92rem; line-height: 1.55; margin: .5rem auto; }
+.lab-empty a { font-size: .89rem; font-weight: 650; }
+.lab-item { padding-block: .85rem; border-top: 1px solid var(--line); font-weight: 600; text-decoration: none; }
+.lab-item small { color: var(--muted); font-weight: 400; }
+.queries form { margin-top: .8rem; }
+.science .discovery-form .finder { padding-bottom: 1.2rem; gap: .8rem; }
+.discovery-form .finder :is(input,select,button) { min-height: 2.9rem; }
+.discovery-form .finder button { gap: .5rem; }
+.discovery-form .finder > div { min-width: 0; }
+.science .discovery-form details { margin: 0; }
+.science .discovery-form summary { display: flex; list-style: none; padding: 1rem .25rem; font-size: .96rem; }
+.discovery-form summary::-webkit-details-marker { display: none; }
+.discovery-form summary:hover { color: var(--blue); }
+.discovery-form summary .admin-icon:last-child { margin-left: auto; }
+.discovery-form details[open] summary .admin-icon:last-child { transform: rotate(180deg); }
+.discovery-form details > p { margin-top: 0; color: var(--muted); font-size: .89rem; }
+.discovery-form details[open] { padding-bottom: 1rem; }
+.science .discovery-form #id_sources { gap: .5rem; }
+.discovery-form #id_sources label {
+  display: flex;
+  gap: .55rem;
+  align-items: center;
+  padding: .7rem;
+  height: 100%;
+  border: 1px solid var(--line);
+  border-radius: .65rem;
+  cursor: pointer;
+  font-size: .88rem;
+}
+.discovery-form #id_sources label:has(:checked) { background: var(--pale); border-color: var(--blue); }
+@media (max-width: 52rem) {
+  .lab-space, .science .discovery-form .finder { grid-template-columns: minmax(0,1fr); }
+  .lab-space .project-create { grid-area: auto; }
+  .research-head nav { width: 100%; }
+  .research-head a { flex: 1 1 10rem; justify-content: center; }
+  .research-title { gap: .7rem; }
+  .science .research-title > .admin-icon { width: 2.7rem; height: 2.7rem; padding: .6rem; }
+}
