@@ -40,6 +40,19 @@ class AppearanceTests(TestCase):
         self.assertEqual(self.client.get(self.photo, {"user": self.user.pk}).status_code, 404)
         self.assertNotContains(self.client.get(self.url), "Ana Maria")
 
+    def test_header_follows_student_profile(self):
+        portal = reverse("portal")
+        self.assertContains(self.client.get(portal), 'class="student-initial"')
+        self.assertContains(self.client.get(portal), 'aria-label="Perfil de Estudante"')
+        self.client.post(self.url, {"display_name": "Ana Maria", "photo": picture()})
+        page = self.client.get(portal)
+        self.assertContains(page, 'aria-label="Perfil de Ana Maria"')
+        self.assertContains(page, f'src="{self.photo}"')
+        self.client.force_login(reader("ST03"))
+        other = self.client.get(portal)
+        self.assertNotContains(other, "Ana Maria")
+        self.assertNotContains(other, f'src="{self.photo}"')
+
     def test_invalid_upload_and_removal(self):
         self.client.post(self.url, {"display_name": "Ana", "photo": picture()})
         for upload in (SimpleUploadedFile("fake.jpg", b"invalid"), SimpleUploadedFile("big.png", b"x"*5242881)):
@@ -51,4 +64,4 @@ class AppearanceTests(TestCase):
         self.client.post(self.url, {"remove_photo": "on", "display_name": ""})
         self.assertEqual(self.client.get(self.photo).status_code, 404)
         self.assertEqual(self.client.get(self.url).context["display_name"],
-                         self.user.get_full_name() or self.user.username)
+                         self.user.get_full_name() or "Estudante")

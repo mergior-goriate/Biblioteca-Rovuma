@@ -239,8 +239,7 @@ class LocalChange(PasswordChangeView):
 @require_http_methods(["GET", "POST"])
 def profile(request):
     user = request.user
-    appearance = ProfileAppearance.objects.filter(user=user).first()
-    name = appearance.display_name if appearance else ""
+    name = user.portal_identity["custom_name"]
     form = AppearanceForm(
         request.POST if request.method == "POST" else None,
         request.FILES or None, initial={"display_name": name},
@@ -255,8 +254,7 @@ def profile(request):
         return redirect("profile")
     return render(request, "profile.html", {
         "profile_form": form,
-        "display_name": name or user.get_full_name() or user.username,
-        "has_photo": bool(appearance and appearance.photo),
+        **user.portal_identity,
     })
 
 

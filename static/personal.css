@@ -153,3 +153,43 @@
 .profile-edit form { margin-top: 1.2rem; max-width: 34rem; }
 .profile-edit input:not([type=checkbox]) { display: block; width: 100%; min-width: 0; margin-block: .4rem; }
 .profile-edit small { display: block; color: var(--muted); margin-bottom: 1.2rem; }
+
+.reader-portal .student-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  padding: .25rem .55rem .25rem .25rem;
+  border-radius: 2rem;
+  color: var(--ink);
+  text-decoration: none;
+  font-size: .88rem;
+  font-weight: 650;
+  min-width: 0;
+}
+.student-chip:is(:hover,:focus-visible) { background: var(--pale); }
+.student-chip :is(img,.student-initial) {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #18495d;
+  color: white;
+  object-fit: cover;
+}
+.student-name {
+  max-width: clamp(6rem, 12vw, 12rem);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (max-width: 1200px) {
+  .reader-portal .header-flex { flex-wrap: wrap; }
+  .reader-portal .management-search { order: 1; flex-basis: 100%; max-width: none; }
+}
+@media (max-width: 740px) {
+  .reader-portal .management-account:has(.student-chip) { width: 100%; gap: .25rem; flex-wrap: wrap; }
+  .reader-portal .student-chip { flex: 1 1 6rem; gap: .35rem; padding-inline: 0; }
+  .student-name { max-width: 40vw; }
+}
