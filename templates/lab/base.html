@@ -1,0 +1,9 @@
+{% extends "portal_base.html" %}{% load static %}
+{% block title %}Laboratório académico · Biblioteca Rovuma FC{% endblock %}
+{% block styles %}{{ block.super }}<link rel="stylesheet" href="{% static 'discovery.css' %}">{% endblock %}
+{% block content %}<div class="science">
+<nav class="actions" aria-label="Laboratório"><a href="{% url 'lab' %}">Laboratório académico</a>
+{% if project %}<a href="{% url 'project' project.pk %}">{{ project.title }}</a>{% endif %}
+<a href="{% url 'discover' %}">Pesquisa unificada</a>
+{% if nav_student %}<a href="{% url 'notebook' %}">Caderno de notas</a>{% endif %}</nav>
+{% block lab %}{% endblock %}</div>{% endblock %}

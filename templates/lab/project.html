@@ -1,0 +1,35 @@
+{% extends "lab/base.html" %}
+{% block lab %}
+<h1>{{ project.title }}</h1>
+<div class="actions"><a class="primary" href="{% url 'add_reference' project.pk %}">Nova referência</a>
+<a href="{% url 'discover' %}">Procurar publicações</a></div>
+<section class="panel">
+<details{% if form.errors %} open{% endif %}><summary>Notas e nome do projecto</summary>
+<form method="post">{% csrf_token %}{{ form.as_p }}<button class="secondary">Guardar alterações</button></form></details>
+<details><summary>Importar RIS, BibTeX ou JSON</summary>
+<form method="post" action="{% url 'import_refs' project.pk %}" enctype="multipart/form-data">{% csrf_token %}
+<label>Ficheiro UTF-8, até 256 KiB e 100 referências<input type="file" name="file" required accept=".bib,.ris,.json"></label>
+<p>Para JSON, use o formato exportado pelo laboratório. Os DOI repetidos são ignorados.</p>
+<button class="primary">Importar</button></form></details>
+</section>
+<h2>Lista de leitura</h2>
+<form class="panel" method="get">
+<div class="science-grid">
+<label>Pesquisar nos documentos e notas<input name="q" type="search" value="{{ request.GET.q }}" maxlength="150"></label>
+<label>Pasta<select name="pasta"><option value="">Todas</option>{% for folder in folders %}<option{% if folder == request.GET.pasta %} selected{% endif %}>{{ folder }}</option>{% endfor %}</select></label>
+<label>Estado<select name="estado"><option value="">Todos</option>{% for key,name in reading %}<option value="{{ key }}"{% if request.GET.estado == key %} selected{% endif %}>{{ name }}</option>{% endfor %}</select></label>
+<label>Estilo<select name="style">{% for key,name in styles %}<option value="{{ key }}"{% if style == key %} selected{% endif %}>{{ name }}</option>{% endfor %}</select></label>
+</div><div class="actions"><button class="primary">Aplicar filtros</button><a href="{% url 'project' project.pk %}">Limpar</a></div>
+</form>
+{% for r in rows %}<article class="panel"><span class="eyebrow">{{ r.get_reading_display }} · {{ r.folder|default:"Sem pasta" }}</span>
+<h3><a href="{% url 'lab_record' r.pk %}">{{ r.title }}</a></h3><p>{{ r.authors|linebreaksbr }} {{ r.year|default:"" }}</p>
+{% if r.missing %}<p>Rever · {{ r.missing|join:", " }}</p>{% endif %}
+<a href="{% url 'edit_reference' project.pk r.pk %}">Editar referência</a></article>
+{% empty %}<p>Sem referências nesta selecção.</p>{% endfor %}
+<section class="panel"><h2>Bibliografia</h2>
+<p>Confira sempre os dados na fonte. Referências sem autor ou ano ficam fora da lista formatada e do TXT. Os restantes formatos preservam os dados incompletos.</p>
+{% for ref in bibliography %}<p>{{ ref }}</p>{% endfor %}
+{% if rows %}<div class="actions"><strong>Exportar selecção</strong>
+{% if bibliography %}<a href="{% querystring export='txt' %}">TXT</a>{% endif %}
+<a href="{% querystring export='bib' %}">BibTeX</a><a href="{% querystring export='ris' %}">RIS</a><a href="{% querystring export='json' %}">JSON</a></div>{% endif %}</section>
+{% endblock %}

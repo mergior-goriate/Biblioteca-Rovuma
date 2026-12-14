@@ -10,7 +10,7 @@ ALLOWED_HOSTS = os.getenv("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1,testserve
 INSTALLED_APPS = [
     "django.contrib.auth", "django.contrib.contenttypes", "django.contrib.sessions",
     "django.contrib.messages", "django.contrib.staticfiles", "django.contrib.postgres",
-    "accounts", "catalog", "documents", "reading", "audit", "circulation", "repository", "discovery",
+    "accounts", "catalog", "documents", "reading", "audit", "circulation", "repository", "discovery", "lab",
 ]
 # Remains closed until institutional approval. No environment or web switch.
 PHYSICAL_LOANS_ENABLED = False

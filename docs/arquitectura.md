@@ -14,6 +14,8 @@ O [diagrama fornecido para o projecto](arquitectura-referencia.png) define a arq
 
 ## Fluxos de referência
 
+A [pesquisa unificada](descoberta.md) combina consulta local e adaptadores externos. O [laboratório académico](laboratorio.md) recebe uma selecção assinada e exige confirmação dos metadados antes de guardar a referência. O processamento de ficheiros é separado da interface web.
+
 O [repositório institucional](repositorio.md) mantém originais privados separados do catálogo, uma fila própria de análise e um índice de metadados públicos servido pela aplicação Django. As [operações de circulação](operacoes-circulacao.md) incluem um comando periódico independente.
 
 O módulo [circulation](reservas-e-relatorios.md) partilha o cálculo de ocupação com o catálogo. A atribuição bloqueia a obra em PostgreSQL antes de verificar os exemplares. O processamento periódico corre num comando Django independente da fila de documentos. Os avisos ficam na base da aplicação e os relatórios são calculados no âmbito do operador.

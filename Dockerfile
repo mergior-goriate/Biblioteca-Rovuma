@@ -13,7 +13,8 @@ CMD ["gunicorn", "--bind", "0.0.0.0:8000", "--workers", "3", "--timeout", "90", 
 
 FROM base AS processor
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    libreoffice-writer fonts-dejavu-core fonts-liberation clamav \
+    libreoffice-writer fonts-dejavu-core fonts-liberation clamav poppler-utils tesseract-ocr tesseract-ocr-por tesseract-ocr-eng \
     && rm -rf /var/lib/apt/lists/*
 USER rovuma
+RUN python -m ops.verify_ocr
 CMD ["python", "-m", "documents.worker", "--spool", "/data/spool"]
