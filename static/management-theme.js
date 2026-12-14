@@ -30,11 +30,34 @@ window.addEventListener("DOMContentLoaded", () => {
     applyManagementTheme(theme);
     updateThemeButton();
     try {
-      localStorage.setItem(themeStorageKey, theme);
+      if (localStorage.getItem(themeStorageKey) !== "off") {
+        localStorage.setItem(themeStorageKey, theme);
+      }
     } catch {
       // Changing the current page still works when storage is disabled.
     }
   });
   updateThemeButton();
   toggle.hidden = false;
+  document.getElementById("more-theme")?.addEventListener("click", () => toggle.click());
+
+  const remember = document.getElementById("remember-theme");
+  if (!remember) return;
+  const status = document.getElementById("storage-status");
+  try {
+    remember.checked = localStorage.getItem(themeStorageKey) !== "off";
+    remember.disabled = false;
+    status.textContent = "As alterações são guardadas automaticamente neste navegador.";
+  } catch {
+    return;
+  }
+  remember.addEventListener("change", () => {
+    try {
+      localStorage.setItem(themeStorageKey, remember.checked ? themeRoot.dataset.managementTheme : "off");
+      status.textContent = remember.checked ? "Tema guardado." : "Apenas a escolha de não guardar o tema será mantida.";
+    } catch {
+      remember.checked = !remember.checked;
+      status.textContent = "Não foi possível guardar esta opção.";
+    }
+  });
 });

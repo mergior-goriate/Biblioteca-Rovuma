@@ -15,7 +15,7 @@
   font-weight: 600;
   cursor: pointer;
 }
-.reader-portal .more-trigger { margin-top: auto; width: 100%; }
+.reader-portal .more-trigger { margin-top: auto; width: 100%; justify-content: flex-start; }
 .reader-portal .more-trigger:hover, .reader-portal:has(#portal-more:popover-open) .more-trigger,
 #portal-more :is(a,button):hover { background: var(--pale); color: var(--blue); }
 #portal-more {
@@ -37,7 +37,7 @@
 #portal-more::backdrop { background: rgb(15 30 50 / 8%); }
 .more-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: .7rem; }
 .more-groups { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(11rem,100%),1fr)); gap: 1.2rem; }
-.more-groups h2 { font-size: .96rem; padding-bottom: .7rem; border-bottom: 1px solid var(--line); margin: 0 0 .3rem; }
+.more-groups h2 { font: 700 .96rem/1.4 Inter, system-ui, sans-serif; padding-bottom: .7rem; border-bottom: 1px solid var(--line); margin: 0 0 .3rem; }
 .more-groups a {
   display: block;
   border-radius: .5rem;
@@ -59,4 +59,14 @@
 }
 @media (max-width: 350px) {
   .more-groups { grid-template-columns: 1fr; }
+}
+.more-tools { display: flex; gap: .4rem; border-top: 1px solid var(--line); margin-top: 1rem; padding-top: .7rem; }
+.more-tools a, #portal-more .more-tools button { display: grid; place-items: center; width: 42px; height: 42px; color: var(--ink); border-radius: .65rem; }
+.portal-info { max-width: 48rem; margin: auto; overflow-wrap: anywhere; }
+.portal-info h1 { font-size: clamp(1.5rem, 3vw, 2rem); }
+.portal-info h2 { font-size: 1.15rem; }
+.portal-info p, .portal-info li { line-height: 1.65; }
+.portal-info li + li { margin-top: .7rem; }
+@media (min-width: 741px) and (max-width: 1024px) {
+  .reader-portal .more-trigger { justify-content: center; }
 }
