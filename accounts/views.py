@@ -26,7 +26,10 @@ from django.views.csrf import csrf_failure as default_csrf_failure
 from audit.models import record
 from .access import administrative, student_login_allowed, can_manage, has, permission, require, student
 from .importing import validate_number, validate_rows
-from .models import ImportBatch, User
+from django.http import Http404, HttpResponse
+
+from .appearance import AppearanceForm
+from .models import ImportBatch, ProfileAppearance, User
 from .throttling import admit
 
 logger = logging.getLogger(__name__)
@@ -233,8 +236,39 @@ class LocalChange(PasswordChangeView):
 
 
 @require(lambda u: student(u) or has(u, "catalog.manage_collection"))
+@require_http_methods(["GET", "POST"])
 def profile(request):
-    return render(request, "profile.html")
+    user = request.user
+    appearance = ProfileAppearance.objects.filter(user=user).first()
+    name = appearance.display_name if appearance else ""
+    form = AppearanceForm(
+        request.POST if request.method == "POST" else None,
+        request.FILES or None, initial={"display_name": name},
+    )
+    if request.method == "POST" and form.is_valid():
+        data = form.cleaned_data
+        changes = {"display_name": data["display_name"]}
+        if data["photo"] or data["remove_photo"]:
+            changes["photo"] = data["photo"] or b""
+        ProfileAppearance.objects.update_or_create(user=user, defaults=changes)
+        messages.success(request, "Perfil actualizado.")
+        return redirect("profile")
+    return render(request, "profile.html", {
+        "profile_form": form,
+        "display_name": name or user.get_full_name() or user.username,
+        "has_photo": bool(appearance and appearance.photo),
+    })
+
+
+@require(lambda u: student(u) or has(u, "catalog.manage_collection"))
+@require_http_methods(["GET", "HEAD"])
+def profile_photo(request):
+    photo = ProfileAppearance.objects.filter(user=request.user).values_list("photo", flat=True).first()
+    if not photo:
+        raise Http404
+    return HttpResponse(bytes(photo), content_type="image/jpeg", headers={
+        "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff",
+    })
 
 
 @never_cache

@@ -55,6 +55,7 @@ urlpatterns = [
     path("conta/senha/", account.LocalChange.as_view(), name="password_change"),
     path("conta/senha/guardada/", auth.PasswordChangeDoneView.as_view(), name="password_change_done"),
     path("perfil/", account.profile, name="profile"),
+    path("perfil/foto/", account.profile_photo, name="profile_photo"),
     path("academica/", academic.academic_portal, name="academic_portal"),
     path("academica/unidade/<int:pk>/obras/", academic.scoped_works, name="academic_works"),
     path("academica/minha/", academic.my_academic, name="my_academic"),

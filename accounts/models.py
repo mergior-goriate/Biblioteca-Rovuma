@@ -58,3 +58,9 @@ def record_session_version(sender, request, user, **kwargs):
     from .access import administrative
     request.session["account_version"] = user.session_version
     request.session["administrative"] = administrative(user)
+
+
+class ProfileAppearance(models.Model):
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="appearance")
+    display_name = models.CharField(max_length=100, blank=True)
+    photo = models.BinaryField(blank=True, default=bytes)
