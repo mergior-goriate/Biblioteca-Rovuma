@@ -6,8 +6,6 @@ from pathlib import Path
 from django.core.management.base import BaseCommand, CommandError
 from django.utils import timezone
 from pypdf import PdfReader
-from documents.models import SearchText, Version
-from documents.storage import reading_pdf
 
 
 def extract(path, ocr=False):
@@ -49,6 +47,8 @@ class Command(BaseCommand):
         parser.add_argument('--ocr', action='store_true', help='Reconhecimento local para páginas sem texto (até 50 páginas)')
 
     def handle(self, *args, **options):
+        from documents.models import SearchText, Version
+        from documents.storage import reading_pdf
         authorization = options['authorization'].strip()
         if not authorization:
             raise CommandError('Indique a autorização para indexação.')
