@@ -68,7 +68,7 @@
     <span class="muted" role="status">{{ page.paginator.count }} resultado{{ page.paginator.count|pluralize }}</span>
   </div>
   {% if selected_collection.description %}<p>{{ selected_collection.description|linebreaksbr }}</p>{% endif %}
-  <div class="portal-book-grid">
+  <div class="portal-book-grid featured-shelf">
     {% for work in page %}{% include 'book_card.html' %}{% empty %}<div class="empty">Nenhuma obra corresponde à pesquisa.</div>{% endfor %}
   </div>
   {% include "pagination.html" %}

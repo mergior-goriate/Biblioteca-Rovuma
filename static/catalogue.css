@@ -295,7 +295,7 @@ html:has(.catalogue-page) { scroll-padding-block-start: 155px; }
   .portal-access-actions > a { flex: 1 1 100%; }
 }
 
-/* Destaques da página inicial */
+/* Cartões partilhados pelos destaques e pelo catálogo */
 .featured-shelf .portal-book {
   display: flex;
   flex-direction: column;
