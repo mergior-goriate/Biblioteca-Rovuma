@@ -1,5 +1,7 @@
 # Biblioteca Rovuma FC
 
+No menu lateral do estudante, seleccione **Painel pessoal** para consultar o seu progresso ou **Cursos e recursos** para explorar a oferta de formação.
+
 [Laboratório académico · referências, projectos e ferramentas de investigação](docs/laboratorio.md)
 
 [Pesquisa unificada e indexação autorizada](docs/descoberta.md)
