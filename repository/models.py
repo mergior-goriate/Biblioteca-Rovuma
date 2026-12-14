@@ -21,7 +21,7 @@ class Revision(models.Model):
     LICENCES = [(k, k) for k in ("CC BY 4.0", "CC BY-SA 4.0", "CC BY-ND 4.0", "CC BY-NC 4.0",
                                 "CC BY-NC-SA 4.0", "CC BY-NC-ND 4.0", "Todos os direitos reservados")]
     STATES = [("pending", "Em análise técnica"), ("review", "Em revisão"), ("approved", "Aprovada"),
-              ("returned", "Devolvida para correcção"), ("live", "Publicada"), ("old", "Substituída")]
+              ("returned", "Devolvida para correcção"), ("rejected", "Rejeitada"), ("live", "Publicada"), ("old", "Substituída")]
     deposit = models.ForeignKey(Deposit, related_name="versions", on_delete=models.PROTECT)
     number = models.PositiveIntegerField()
     title = models.CharField("Título", max_length=300)

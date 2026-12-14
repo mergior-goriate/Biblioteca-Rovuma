@@ -34,7 +34,7 @@ def privileged(user, row):
 
 
 def readable(user, row):
-    if row.state in ("pending", "returned"):
+    if row.state in ("pending", "returned", "rejected"):
         return False
     if privileged(user, row):
         return True
@@ -137,7 +137,7 @@ def submit(request, pk=None):
                 if item:
                     item = Deposit.objects.select_for_update().get(pk=pk, owner=request.user)
                     latest = item.versions.order_by("-number").first()
-                    if latest.state not in ("live", "returned"):
+                    if latest.state not in ("live", "returned", "rejected"):
                         return HttpResponseBadRequest("Já existe uma versão em avaliação.")
                     row.number = latest.number + 1
                 else:
@@ -180,7 +180,7 @@ def detail(request, pk):
         "row": row, "readable": readable(request.user, row), "private": private,
         "reviewer": reviewer(request.user) and row.deposit.owner_id != request.user.pk,
         "history": row.deposit.versions.order_by("-number") if private else [],
-        "can_update": owner and row.state in ("live", "returned") and not row.deposit.versions.filter(number__gt=row.number).exists(),
+        "can_update": owner and row.state in ("live", "returned", "rejected") and not row.deposit.versions.filter(number__gt=row.number).exists(),
     })
 
 
@@ -214,8 +214,8 @@ def decide(request, pk):
     row = item.versions.select_for_update().get(pk=pk)
     choice = request.POST.get("decision")
     note = request.POST.get("note", "").strip()[:2000]
-    if choice == "return" and row.state in ("pending", "review", "approved") and note:
-        row.state = "returned"
+    if choice in ("return", "reject") and row.state in ("pending", "review", "approved") and note:
+        row.state = "rejected" if choice == "reject" else "returned"
         row.feedback = note
     elif choice == "approve" and row.state == "review":
         row.state = "approved"
@@ -227,7 +227,7 @@ def decide(request, pk):
         row.state = "live"
         row.published = timezone.now()
     else:
-        return HttpResponseBadRequest("Transição inválida ou motivo de devolução ausente.")
+        return HttpResponseBadRequest("Transição inválida ou motivo em falta.")
     row.save()
     from circulation.queue import notify
     notify(item.owner_id, f"revision:{row.pk}:{row.state}", f"Depósito científico · {row.get_state_display()}.")

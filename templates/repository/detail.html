@@ -21,12 +21,13 @@
 {% for version in history %}<p><a href="{% url 'revision' version.pk %}">Versão {{ version.number }} · {{ version.get_state_display }} · {{ version.created|date:"d/m/Y H:i" }}</a></p>{% endfor %}
 {% if can_update %}<a href="{% url 'new_revision' row.deposit_id %}">Submeter nova versão</a>{% endif %}
 </section>{% endif %}
-{% if reviewer and row.state != 'live' and row.state != 'old' and row.state != 'returned' %}
+{% if reviewer and row.state != 'live' and row.state != 'old' and row.state != 'returned' and row.state != 'rejected' %}
 <form class="panel" method="post" action="{% url 'decide' row.pk %}">{% csrf_token %}
 <h2>Decisão bibliotecária</h2>
 <p>Confira autoria, unidade, direitos e condições de acesso. A publicação torna os metadados públicos.</p>
-<label>Motivo da devolução<textarea name="note" maxlength="2000"></textarea></label>
+<label>Motivo da devolução ou rejeição<textarea name="note" maxlength="2000"></textarea></label>
 <button class="secondary" name="decision" value="return">Devolver para correcção</button>
+<button class="secondary" name="decision" value="reject">Rejeitar versão</button>
 {% if row.state == 'review' %}<button name="decision" value="approve" class="primary">Aprovar</button>{% endif %}
 {% if row.state == 'approved' %}<button name="decision" value="publish" class="primary">Publicar</button>{% endif %}
 </form>{% endif %}

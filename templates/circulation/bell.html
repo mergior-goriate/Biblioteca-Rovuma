@@ -1,0 +1,8 @@
+{% if inbox_route %}
+<a class="notice-bell" href="{% url inbox_route %}" title="Notificações" aria-label="Notificações · Avisos por ler · {{ notice_count }}"{% if request.resolver_match.url_name == inbox_route %} aria-current="page"{% endif %}>
+  <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M12 3V2m-7 13V10a7 7 0 0 1 14 0v5l2 3H3zM10 21q2 2 4 0"/>
+  </svg>
+  {% if notice_count %}<span aria-hidden="true">{% if notice_count > 99 %}99+{% else %}{{ notice_count }}{% endif %}</span>{% endif %}
+</a>
+{% endif %}

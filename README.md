@@ -1,5 +1,7 @@
 # Biblioteca Rovuma FC
 
+[Central de notificações, preferências e operação](docs/notificacoes.md)
+
 No menu lateral do estudante, seleccione **Painel pessoal** para consultar o seu progresso ou **Cursos e recursos** para explorar a oferta de formação.
 
 [Laboratório académico · referências, projectos e ferramentas de investigação](docs/laboratorio.md)
