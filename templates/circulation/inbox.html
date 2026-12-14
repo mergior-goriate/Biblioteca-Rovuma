@@ -1,0 +1,47 @@
+{% extends layout %}
+{% block content %}
+<section class="inbox">
+  <header class="section-head">
+    <h1>Notificações</h1>
+    {% if notice_count %}
+    <form method="post">{% csrf_token %}
+      <button class="secondary" name="action" value="all">Marcar todas como lidas</button>
+    </form>
+    {% endif %}
+  </header>
+  <details class="panel">
+    <summary>Preferências de notificações</summary>
+    <p>Os avisos de serviço aparecem no sino. As novidades incluem cursos e publicações dos últimos sete dias.</p>
+    {% if not enabled %}<p>A criação de novos avisos está desactivada nesta instalação.</p>
+    {% elif not mail_enabled %}<p>O envio de correio electrónico está desactivado nesta instalação.</p>{% endif %}
+    {% if not verified %}<p>Para receber correio electrónico precisa de um endereço verificado.</p>{% endif %}
+    <form method="post">{% csrf_token %}
+      {{ channels.as_p }}
+      <button class="primary" name="action" value="preferences">Guardar preferências</button>
+    </form>
+  </details>
+  <nav class="actions" aria-label="Filtrar notificações">
+    <a href="{% url inbox_route %}"{% if not only_unread %} aria-current="page"{% endif %}>Todas</a>
+    <a href="?filter=unread"{% if only_unread %} aria-current="page"{% endif %}>Por ler ({{ notice_count }})</a>
+  </nav>
+  {% for item in page %}
+  <article class="panel{% if not item.read_at %} unread{% endif %}">
+    <small>{{ item.created|date:"d/m/Y H:i" }} · {% if item.read_at %}Lida{% else %}Por ler{% endif %}</small>
+    <p>{{ item.text }}</p>
+    {% if not item.read_at %}
+    <form method="post">{% csrf_token %}
+      <input type="hidden" name="notice" value="{{ item.pk }}">
+      <button class="secondary" name="action" value="read">Marcar como lida</button>
+    </form>
+    {% endif %}
+  </article>
+  {% empty %}<p>{% if only_unread %}Não há notificações por ler.{% else %}Ainda não recebeu notificações.{% endif %}</p>{% endfor %}
+  {% if page.has_other_pages %}
+  <nav class="actions" aria-label="Páginas de notificações">
+    {% if page.has_previous %}<a href="?{% if only_unread %}filter=unread&amp;{% endif %}page={{ page.previous_page_number }}">Anterior</a>{% endif %}
+    Página {{ page.number }} de {{ page.paginator.num_pages }}
+    {% if page.has_next %}<a href="?{% if only_unread %}filter=unread&amp;{% endif %}page={{ page.next_page_number }}">Seguinte</a>{% endif %}
+  </nav>
+  {% endif %}
+</section>
+{% endblock %}

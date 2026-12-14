@@ -645,3 +645,35 @@ html:has(body.management) { scroll-padding-block-start: 112px; }
   .management .dashboard-heading .admin-action { justify-content: center; }
   .dashboard-metrics a, .dashboard-metric-static { min-height: 44px; }
 }
+
+.management-account .notice-bell {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  flex: none;
+  border-radius: 50%;
+  color: var(--ink);
+}
+.notice-bell:is(:hover, :focus-visible, [aria-current]) { background: var(--pale); }
+.notice-bell span {
+  position: absolute;
+  top: 0;
+  right: -2px;
+  padding: 2px 5px;
+  border-radius: 1rem;
+  background: #ac2341;
+  color: white;
+  font: bold .72rem/1.2 system-ui;
+}
+.inbox { max-width: 54rem; margin: auto; overflow-wrap: anywhere; }
+.inbox .panel { margin-block: .8rem; }
+.inbox summary, .inbox [aria-current] { font-weight: 700; }
+.inbox summary { cursor: pointer; }
+.inbox .unread { border-inline-start: 4px solid #3976ce; }
+.inbox .actions, .inbox .section-head { display: flex; align-items: center; flex-wrap: wrap; gap: 1rem; }
+@media (max-width: 540px) {
+  .management-account { flex-wrap: wrap; }
+  .management-account .notice-bell { width: 36px; }
+}

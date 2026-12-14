@@ -11,6 +11,7 @@ from bridge import api, identity
 from circulation import views as circulation
 from circulation.reports import report
 from circulation import operations
+from circulation.inbox import management_inbox, student_inbox
 from catalog import views as catalog, academic, research
 from documents import views as document, loans
 from reading import views as reading
@@ -69,6 +70,8 @@ urlpatterns = [
     path("leituras/emprestimos-fisicos/", circulation.history, name="physical_history"),
     path("leituras/reservar/<int:edition_id>/<int:location_id>/", circulation.reserve, name="reserve_edition"),
     path("leituras/reservas/<int:pk>/cancelar/", circulation.cancel, name="cancel_reservation"),
+    path("notificacoes/", student_inbox, name="inbox"),
+    path("gestao-biblioteca/notificacoes/", management_inbox, name="management_inbox"),
     path("leituras/avisos/<int:pk>/ler/", circulation.mark_read, name="read_notice"),
     path("gestao-biblioteca/reservas/", circulation.pending, name="desk_reservations"),
     path("gestao-biblioteca/circulacao/relatorio/", report, name="circulation_report"),

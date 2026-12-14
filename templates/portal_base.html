@@ -15,7 +15,7 @@
 </form>
 {% endif %}
 <div class="management-account">
-  {% if nav_student and notice_count %}<a href="{% url 'physical_history' %}?secao=avisos" aria-label="Avisos por ler · {{ notice_count }}" title="Avisos por ler">✉ {{ notice_count }}</a>{% endif %}
+  {% include "circulation/bell.html" %}
   {% include 'theme_toggle.html' %}
   {% include 'logout_form.html' %}
 </div>

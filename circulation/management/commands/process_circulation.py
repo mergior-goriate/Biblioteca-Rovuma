@@ -6,7 +6,7 @@ from django.conf import settings
 from django.core.mail import send_mail
 from django.core.management.base import CommandError
 
-from accounts.access import student
+from circulation.inbox import eligible
 from circulation.queue import process
 from circulation.models import Notice
 
@@ -18,13 +18,15 @@ def deliver():
         row = Notice.objects.filter(pk=item.pk)
         if not row.filter(mail_state="pending").update(mail_state="sending"):
             continue
-        if (not student(item.recipient) or not item.recipient.verified_email or item.read_at
-                or not getattr(getattr(item.recipient, "preferences", None), "mail", False)):
+        prefs = getattr(item.recipient, "preferences", None)
+        if (not eligible(item.recipient) or not item.recipient.verified_email or item.read_at
+                or not prefs or not prefs.mail
+                or (item.event_key.startswith(("course:", "publication:")) and not prefs.news)):
             row.update(mail_state="skipped")
             continue
         try:
             sent = send_mail("Biblioteca Rovuma FC · Novo aviso",
-                             "Consulte Minhas leituras → Empréstimos e reservas → Avisos no portal.",
+                             "Abra o sino de notificações na sua área da Biblioteca Rovuma FC.",
                              None, [item.recipient.verified_email])
         except Exception:
             row.update(mail_state="failed")

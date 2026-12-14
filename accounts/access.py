@@ -61,9 +61,13 @@ def permission(code):
 def navigation(request):
     user = request.user
     from circulation.models import Notice
-    unread = Notice.objects.filter(recipient=user, read_at=None).count() if student(user) else 0
+    from circulation.inbox import eligible
+    inbox = None
+    if eligible(user):
+        inbox = "management_inbox" if administrative(user) else "inbox"
+    unread = Notice.objects.filter(recipient=user, read_at=None).count() if inbox else 0
     from django.conf import settings
-    return {"institution_enabled": settings.INSTITUTION_ENABLED, "assistant_enabled": settings.ACADEMIC_ASSISTANT_ENABLED, "can_learn": student(user) or has(user, EDITOR) or has(user, "repository.submit_research"), "notice_count": unread, "nav_student": student(user), "nav_editor": has(user, EDITOR),
+    return {"institution_enabled": settings.INSTITUTION_ENABLED, "assistant_enabled": settings.ACADEMIC_ASSISTANT_ENABLED, "can_learn": student(user) or has(user, EDITOR) or has(user, "repository.submit_research"), "inbox_route": inbox, "notice_count": unread, "nav_student": student(user), "nav_editor": has(user, EDITOR),
             "nav_credential": has(user, "accounts.manage_credential"),
             "nav_correct": has(user, "accounts.correct_number"),
             "nav_audit": has(user, "audit.view_event")}
