@@ -78,6 +78,9 @@ with sync_playwright() as playwright:
         portal_nav = page.get_by_role("navigation", name="Portal da biblioteca")
         expect(portal_nav.get_by_role("link", name="Início", exact=True)).to_have_attribute("aria-current", "page")
         expect(portal_nav.get_by_role("link", name="Painel administrativo")).to_have_count(0)
+        for label in ("Laboratório", "Pesquisa unificada", "Repositório"):
+            expect(portal_nav.get_by_role("link", name=label, exact=True)).to_be_visible()
+        expect(page.locator(".portal-shortcuts a")).to_have_count(2)
         expect(page.locator("body")).to_have_css("color-scheme", "light")
         page.get_by_role("button", name="Activar modo escuro").click()
         expect(page.locator("body")).to_have_css("color-scheme", "dark")
