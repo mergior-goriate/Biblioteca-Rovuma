@@ -1,15 +1,43 @@
 {% extends "lab/base.html" %}
+{% block lab_nav %}{% endblock %}
 {% block lab %}
-<h1>Laboratório académico</h1>
-<p>Organize referências, documentos e notas em projectos privados.</p>
-<div class="science-grid">
-<section class="panel"><h2>Os meus projectos</h2>
-{% for project in projects %}<p><a href="{% url 'project' project.pk %}">{{ project.title }}</a> · {{ project.created|date:"d/m/Y" }}</p>
-{% empty %}<p>Crie um projecto para começar a organizar a bibliografia.</p>{% endfor %}</section>
-<form class="panel" method="post">{% csrf_token %}<h2>Novo projecto</h2>{{ form.as_p }}<button class="primary">Criar projecto</button></form>
+<header class="research-head">
+  <div class="research-title">
+    {% include "management/icon.html" with icon="flask" %}
+    <div><p class="eyebrow">Investigação científica</p><h1>Laboratório académico</h1></div>
+  </div>
+  <nav aria-label="Ferramentas do laboratório">
+    <a href="{% url 'discover' %}">{% include "management/icon.html" with icon="discover" %}Pesquisa unificada</a>
+    {% if nav_student %}<a href="{% url 'notebook' %}">{% include "management/icon.html" with icon="note" %}Caderno de notas</a>{% endif %}
+  </nav>
+</header>
+<div class="lab-space">
+  <section class="panel projects">
+    <h2>{% include "management/icon.html" with icon="books" %}Os meus projectos <span>{{ projects|length }}</span></h2>
+    {% for project in projects %}
+      <a class="lab-item" href="{% url 'project' project.pk %}">{{ project.title }}<small>{{ project.created|date:"d/m/Y" }}</small></a>
+    {% empty %}
+      <div class="lab-empty">
+        <strong>Organize a sua investigação</strong>
+        <p>Crie um projecto privado para reunir referências, documentos e notas.</p>
+        <a href="#id_title">Criar o primeiro projecto</a>
+      </div>
+    {% endfor %}
+  </section>
+  <form class="panel project-create" method="post">
+    {% csrf_token %}
+    <h2>{% include "management/icon.html" with icon="plus" %}Novo projecto</h2>
+    {{ form.as_p }}
+    <button class="primary">Criar projecto</button>
+  </form>
+  <section class="panel queries">
+    <h2>{% include "management/icon.html" with icon="history" %}Histórico de pesquisa</h2>
+    {% for entry in history %}
+      <a class="lab-item" href="{% url 'discover' %}?{{ entry.query }}">{{ entry.label }}<small>{{ entry.created|date:"d/m/Y H:i" }}</small></a>
+    {% empty %}
+      <p>Seleccione «Guardar consulta» nos filtros da <a href="{% url 'discover' %}">pesquisa unificada</a> para repetir uma pesquisa.</p>
+    {% endfor %}
+    {% if history %}<form method="post" action="{% url 'clear_history' %}">{% csrf_token %}<button class="secondary">Limpar histórico</button></form>{% endif %}
+  </section>
 </div>
-<section class="panel"><h2>Histórico de pesquisa</h2>
-{% for entry in history %}<p><a href="{% url 'discover' %}?{{ entry.query }}">{{ entry.label }}</a> · {{ entry.created|date:"d/m/Y H:i" }}</p>
-{% empty %}<p>Seleccione «Guardar consulta» nos filtros da pesquisa unificada para voltar a consultar os mesmos termos e fontes.</p>{% endfor %}
-{% if history %}<form method="post" action="{% url 'clear_history' %}">{% csrf_token %}<button class="secondary">Limpar histórico</button></form>{% endif %}</section>
 {% endblock %}
