@@ -1,0 +1,16 @@
+{% extends "learning/base.html" %}{% block learning %}
+<header class="learn-banner"><small>{{ course.faculty }} · {{ course.department.name }}</small>
+<h1>{{ course.title }}</h1><p>{{ course.subject.name }} · {{ course.level }} · {{ course.get_category_display }}</p></header>
+<section class="panel">{{ course.introduction|linebreaks }}
+<p>Instrutores · {% for person in course.instructors.all %}{{ person.get_full_name|default:"Docente da Universidade" }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
+{% if staff %}<a class="primary" href="{% url 'manage_course' course.pk %}">Gerir curso</a>
+{% elif can_join %}<form action="{% url 'join_course' course.pk %}" method="post">{% csrf_token %}<button class="primary">Inscrever-me</button></form>
+{% elif signup.active %}<label>{{ passed|length }} de {{ total }} aulas concluídas<progress value="{{ passed|length }}" max="{{ total }}"></progress></label>
+{% if signup.certificate and not signup.certificate.revoked %}<a href="{% url 'certificate' signup.certificate.pk %}">Descarregar certificado</a>{% endif %}
+{% elif signup %}<p>Inscrição suspensa.</p>{% endif %}</section>
+{% for module in modules %}<section class="panel"><h2>{{ module.position }} · {{ module.title }}</h2>
+{% for unit in module.lessons.all %}<div class="learn-row">
+{% if signup.active or staff %}<a href="{% url 'lesson' unit.pk %}">{{ unit.title }}</a>{% else %}<strong>{{ unit.title }}</strong>{% endif %}
+<span>{{ unit.kind }}{% if unit.pk in passed %} · Concluída{% endif %}</span></div>{% endfor %}
+</section>{% endfor %}
+{% endblock %}

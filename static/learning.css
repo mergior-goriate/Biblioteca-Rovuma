@@ -1,0 +1,17 @@
+.learn {max-width:72rem;margin:auto;overflow-wrap:anywhere}
+.learn .panel {min-width:0;margin-block:1rem}
+.learn .panel p {line-height:1.65}
+.learn-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(19rem,100%),1fr));gap:1rem;align-items:start}
+.learn-grid .panel {margin:0}
+.learn-banner {background:#17345b;color:white;padding:clamp(1.4rem,4vw,3rem);border-radius:1.1rem}
+.learn-banner h1 {color:white;font:700 clamp(2rem,4vw,3.4rem)/1.1 Georgia,serif;margin:.5rem 0 1rem}
+.learn-links,.learn-row {display:flex;align-items:center;gap:1rem;flex-wrap:wrap;padding-block:1rem}
+.learn-row {justify-content:space-between;border-top:1px solid var(--line)}
+.learn-search {flex:1 1 16rem;min-width:0}
+.learn :is(select,input:not([type=checkbox],[type=radio],[type=hidden]),textarea,progress,video,audio) {display:block;width:100%;max-width:100%;min-width:0;box-sizing:border-box;margin-block:.45rem}
+.learn :is(button,a) {white-space:normal;max-width:100%}
+.learn summary,.learn legend {font-weight:700}
+.learn summary {cursor:pointer}
+.learn-option {display:block;padding:.7rem 0}
+.learn progress {accent-color:#087c72;height:1.3rem}
+.learn video {max-height:65vh;background:#111b29}

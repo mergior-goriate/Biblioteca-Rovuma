@@ -18,7 +18,8 @@ def deliver():
         row = Notice.objects.filter(pk=item.pk)
         if not row.filter(mail_state="pending").update(mail_state="sending"):
             continue
-        if not student(item.recipient) or not item.recipient.verified_email or item.read_at:
+        if (not student(item.recipient) or not item.recipient.verified_email or item.read_at
+                or not getattr(getattr(item.recipient, "preferences", None), "mail", False)):
             row.update(mail_state="skipped")
             continue
         try:

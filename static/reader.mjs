@@ -20,7 +20,7 @@ const previous = document.querySelector('#previous');
 const next = document.querySelector('#next');
 let doc, activeRender, loadingTask;
 let page = Number(root.dataset.page);
-let zoom = null;
+let zoom = ["1", "1.25", "1.5"].includes(root.dataset.zoom) ? Number(root.dataset.zoom) : null;
 let revision = 0;
 let feedback = '';
 let lastFit = 1;

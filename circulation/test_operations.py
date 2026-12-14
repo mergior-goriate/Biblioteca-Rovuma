@@ -42,6 +42,8 @@ class Operations(Fixtures, TestCase):
 
     @override_settings(CIRCULATION_EMAIL_ENABLED=True, CIRCULATION_NOTICES_ENABLED=True)
     def test_private_email_once(self):
+        from learning.models import Preferences
+        Preferences.objects.create(user=self.reader, mail=True)
         self.reader.verified_email = "reader@example.invalid"
         self.reader.save()
         notify(self.reader.pk, "t", "privado")
