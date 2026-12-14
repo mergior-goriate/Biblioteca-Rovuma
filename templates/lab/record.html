@@ -1,0 +1,30 @@
+{% extends "lab/base.html" %}
+{% block lab %}
+<p class="eyebrow">{{ row.get_reading_display }} · {{ row.folder|default:"Sem pasta" }}</p>
+<h1>{{ row.title }}</h1>
+<div class="actions"><a href="{% url 'edit_reference' project.pk row.pk %}">Editar referência</a>
+{% if row.url %}<a href="{{ row.url }}" rel="noreferrer">Consultar fonte</a>{% endif %}
+{% if row.doi %}<a href="https://doi.org/{{ row.doi|urlencode }}">DOI {{ row.doi }}</a>{% endif %}</div>
+{% if row.notes %}<section class="panel"><h2>Notas privadas</h2>{{ row.notes|linebreaks }}</section>{% endif %}
+<section class="panel"><h2>Referências formatadas</h2>
+{% if row.missing %}<p>Rever · {{ row.missing|join:", " }}</p>{% endif %}
+{% for label,text in examples %}<h3>{{ label }}</h3><p>{{ text }}</p>{% empty %}<p>Indique o autor e o ano para gerar as referências.</p>{% endfor %}
+</section>
+<section class="panel"><h2>Documento de investigação</h2>
+{% if not doc %}
+<form method="post" enctype="multipart/form-data">{% csrf_token %}
+<p>Carregue apenas ficheiros cuja leitura, conversão e extracção de texto estejam autorizadas. O ficheiro fica privado e aguarda análise.</p>
+{{ upload.as_p }}<button class="primary">Carregar para análise</button></form>
+{% elif not doc.ready %}<p>Em quarentena. A leitura fica disponível após análise e extracção de texto bem-sucedidas.</p>
+{% else %}
+<div class="actions"><a href="{% url 'lab_download' row.pk 'pdf' %}">Ler PDF · {{ doc.pages }} páginas</a>
+<a href="{% url 'lab_download' row.pk 'txt' %}">Descarregar texto extraído</a></div>
+<p>Palavras-chave sugeridas · {{ doc.keywords|join:", " }}</p>
+<details><summary>Metadados do PDF</summary>{% for k,v in doc.metadata.items %}<p>{{ k }} · {{ v }}</p>{% empty %}<p>Sem metadados incorporados.</p>{% endfor %}</details>
+<h2>Anotações</h2>
+{% for note in doc.annotations.all %}<p><a href="{% url 'lab_download' row.pk 'pdf' %}#page={{ note.page }}">Página {{ note.page }}</a></p>{{ note.text|linebreaks }}{% endfor %}
+<form method="post">{% csrf_token %}{{ annotation.as_p }}<button class="primary">Guardar anotação</button></form>
+{% endif %}</section>
+<details><summary>Remover referência e documento</summary>
+<form method="post" action="{% url 'remove_reference' row.pk %}">{% csrf_token %}<p>Esta acção elimina também as notas e as anotações.</p><button class="secondary">Confirmar remoção</button></form></details>
+{% endblock %}

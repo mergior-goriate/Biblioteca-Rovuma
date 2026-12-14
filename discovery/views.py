@@ -1,6 +1,8 @@
 import re
 from concurrent.futures import ThreadPoolExecutor
 from django import forms
+from django.core import signing
+from lab.models import Project, SearchHistory
 from django.core.paginator import Paginator
 from django.db.models import Exists, OuterRef, Q
 from django.shortcuts import render
@@ -43,6 +45,7 @@ class Search(forms.Form):
     year = forms.IntegerField(label="Ano", min_value=1000, max_value=9999, required=False)
     full = forms.BooleanField(label="Só com ligação ao texto integral", required=False)
     inside = forms.BooleanField(label="Só no texto indexado localmente", required=False)
+    remember = forms.BooleanField(label="Guardar consulta no meu histórico privado", required=False)
     order = forms.ChoiceField(label="Ordenar por", choices=[("score", "Relevância"), ("year", "Ano"),
                                                           ("citations", "Citações")], required=False)
 
@@ -97,7 +100,7 @@ def catalogue(d):
                    institution=e.institution, area=", ".join(s.name for s in work.subjects.all()), keywords=work.keywords,
                    abstract=work.summary, doi=identifier(ids.get("doi")), isbn=ids.get("isbn"), issn=ids.get("issn"),
                    journal=e.journal, publisher=e.publisher, volume=e.volume, issue=e.issue, pages=e.pages,
-                   url=url, full_text_url=url if e.free else "", source="catalog", origin="Catálogo · edição " + e.label)
+                   url=url, full_text_url=url if e.free else "", source="catalog", origin="Catálogo · " + e.label)
 
 
 def repository(d, user):
@@ -204,5 +207,17 @@ def discover(request):
         elif sources:
             warnings.append("Limite temporário de consultas externas atingido.")
         results = combine(rows, d)
+        if d.get("remember") and "page" not in request.GET:
+            params = request.GET.copy()
+            params.pop("remember", None)
+            query = params.urlencode()
+            if len(query) <= 4000:
+                SearchHistory.objects.get_or_create(owner=request.user, label=d["term"], query=query)
     page = Paginator(results, 15).get_page(request.GET.get("page"))
-    return render(request, "discovery/index.html", {"form": form, "page": page, "warnings": warnings})
+    projects = list(Project.objects.filter(owner=request.user).order_by("title"))
+    if projects:
+        for result in page:
+            metadata = {key: result.get(key) for key in ("title", "authors", "creators", "year", "doi", "url", "kind",
+                                                           "publisher", "journal", "volume", "issue", "pages")}
+            result["token"] = signing.dumps({"user": request.user.pk, "data": metadata}, salt="lab-result", compress=True)
+    return render(request, "discovery/index.html", {"form": form, "page": page, "warnings": warnings, "projects": projects})
