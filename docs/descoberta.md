@@ -4,6 +4,8 @@ Abra **Pesquisa unificada** no início ou em Bases de dados. Em `/descoberta/`, 
 
 ## Arquitectura e limites
 
+As páginas de pesquisa unificada e de bases de dados omitem as notas técnicas no fim do formulário e da lista de fontes. Os filtros e as ligações oficiais continuam disponíveis.
+
 A aplicação consulta até cinco APIs escolhidas em paralelo, com até oito resultados por API e até 200 candidatos por conjunto local. A ordenação é aplicada a essa amostra. A relevância dá prioridade ao título e aos autores. A contagem de citações depende da fonte. O DOI normalizado agrupa duplicados e conserva ligações de proveniência. Texto integral significa ligação indicada ou documento local livre de empréstimo digital. Uma ligação não autoriza redistribuição. Os metadados, resumos e ligações externas são distinguidos no portal. Não há transferência de PDF externo para o acervo.
 
 O limite de consultas federadas é de 30 por endereço em 15 minutos. O cache de API dura cinco minutos, ou 30 segundos após falha. O intervalo local entre consultas é de pelo menos um segundo por conector. Os registos de erro indicam fonte e classe da falha sem termos ou credenciais. O cache Django local não coordena processos distintos. Antes de escalar, configure cache partilhado com add atómico e confirme as quotas da instituição em conjunto com os outros consumidores. Respeite os avisos de licença das fontes.

@@ -55,6 +55,5 @@
   </section>
 {% endif %}
 <h2>Directório das fontes</h2><div class="research-grid">{% for source in sources %}<article class="panel research-card"><p class="eyebrow">{{ source.area }}</p><h3>{{ source.name }}</h3><p>{{ source.description }}</p><p class="small muted">{{ source.mode }}</p><a href="{{ source.url }}" target="_blank" rel="noopener noreferrer">Abrir sítio oficial ↗</a>{% if source.search_url %}<a href="{{ source.search_url }}" target="_blank" rel="noopener noreferrer">Pesquisar nesta fonte ↗</a>{% endif %}</article>{% endfor %}</div>
-<p class="small muted">SciELO disponibiliza a API ArticleMeta para recuperação de metadados; a pesquisa por palavras-chave é encaminhada para o sítio oficial nesta versão. Scopus e Web of Science só permitem pesquisa interna quando as credenciais autorizadas estiverem configuradas. Não pressupomos uma subscrição da Universidade.</p>
 {% endblock %}
 {% block scripts %}{% if provider == 'internet_archive' and results %}<script src="{% static 'research-covers.js' %}" defer></script>{% endif %}{% endblock %}

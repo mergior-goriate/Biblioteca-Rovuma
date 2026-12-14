@@ -15,6 +15,15 @@ class DiscoveryTests(TestCase):
         self.url = reverse("discover")
         self.reader = reader("DIS-01")
 
+    def test_search_pages_without_technical_notes(self):
+        self.client.force_login(self.reader)
+        search = self.client.get(self.url)
+        self.assertContains(search, "Filtros avançados e texto integral")
+        self.assertNotContains(search, "Por omissão, a pesquisa é local.")
+        sources = self.client.get(reverse("research"))
+        self.assertContains(sources, "Abrir sítio oficial")
+        self.assertNotContains(sources, "SciELO disponibiliza a API ArticleMeta")
+
     def test_local(self):
         self.assertEqual(self.client.get(self.url).status_code, 302)
         self.client.force_login(self.reader)
