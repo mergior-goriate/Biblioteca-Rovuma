@@ -286,7 +286,15 @@ with sync_playwright() as playwright:
         remember.check()
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         page.get_by_role("button", name="Sair", exact=True).click()
-        page.goto(base + "/gestao-biblioteca/entrar/")
+        for entry, button in (("/conta/cadastrar/", "Pedir cadastro"),
+                              ("/conta/recuperar/", "Pedir ligação"),
+                              ("/gestao-biblioteca/entrar/", "Entrar")):
+            page.goto(base + entry)
+            expect(page.locator(".access-card")).to_be_visible()
+            expect(page.get_by_role("button", name=button, exact=True)).to_be_visible()
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        page.get_by_role("link", name="Recuperar palavra-passe").click()
+        page.get_by_role("link", name="Voltar ao acesso administrativo").click()
         page.locator("#id_username").fill("bibliotecario.demo")
         page.locator("#id_password").fill(os.environ["DEMO_STAFF_PASSWORD"])
         page.get_by_role("button", name="Entrar").click()

@@ -1,5 +1,7 @@
 # Biblioteca Rovuma FC
 
+O cadastro de estudante, o acesso administrativo e a recuperação de palavra-passe usam formulários adaptados ao telemóvel. Quem abre a recuperação pelo acesso administrativo pode regressar directamente à entrada da equipa.
+
 [Menu de informações, ajuda e preferências do navegador](docs/atalhos-portal.md)
 
 Em **Perfil → Editar nome e fotografia**, escolha um nome de apresentação e uma fotografia privada. [Guia de perfil](docs/perfil.md)
