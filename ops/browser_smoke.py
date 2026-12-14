@@ -99,9 +99,11 @@ with sync_playwright() as playwright:
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         portal_nav.get_by_role("link", name="Laboratório", exact=True).click()
         expect(page.locator(".project-create #id_title")).to_be_visible()
+        expect(page.locator(".research-title img")).to_have_js_property("naturalWidth", 64)
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         page.locator(".research-head").get_by_role("link", name="Pesquisa unificada").click()
         expect(page.locator(".research-head").get_by_role("link", name="Bases de dados")).to_be_visible()
+        expect(page.locator(".research-title img")).to_have_js_property("naturalWidth", 64)
         for section in page.locator(".discovery-form details").all():
             section.locator("summary").click()
             expect(section).to_have_attribute("open", "")
