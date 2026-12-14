@@ -196,6 +196,9 @@ def pdf(request, pk):
     response["Accept-Ranges"] = "bytes"
     response["Cache-Control"] = "private, no-store"
     if response.status_code in (200, 206):
+        if request.method == "GET" and student(request.user) and version.state == "published":
+            from office.models import track
+            track(request.user, version, "requests")
         response["Content-Disposition"] = content_disposition_header(False, "leitura.pdf")
         response["Content-Security-Policy"] = "default-src 'none'; sandbox"
     return response
@@ -213,6 +216,8 @@ def download(request, pk):
     if student(request.user) and request.method == "GET":
         from .metrics import count_access
         count_access(version, "downloads")
+        from office.models import track
+        track(request.user, version, "downloads")
     response = FileResponse(path.open("rb"), as_attachment=True, filename=version.original_name,
                             content_type="application/octet-stream")
     response["Cache-Control"] = "private, no-store"

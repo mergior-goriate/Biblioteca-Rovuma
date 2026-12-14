@@ -44,6 +44,8 @@ class Command(BaseCommand):
             raise CommandError("Intervalo mínimo de 60 segundos.")
         while True:
             process()
+            from office.news import dispatch
+            dispatch()
             deliver()
             if not interval:
                 return

@@ -88,6 +88,8 @@ def issue(actor, inventory, number):
         reader=reader, copy=copy, issued_by=actor, rule=rule, inventory=copy.inventory, title=work.title,
         reference=rule.reference, days=rule.days, max_renewals=rule.max_renewals, initial_due=due, due=due,
     )
+    from .queue import notify
+    notify(loan.reader_id, f"loan:{loan.pk}:opened", f"Empréstimo registado. Devolva até {due:%d/%m/%Y}.")
     record(actor, "collection", "Registou empréstimo físico", loan.pk, due=due.isoformat())
     if ticket:
         queue.close(ticket, Reservation.State.COLLECTED, actor, loan.issued_at, loan=loan)

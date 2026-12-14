@@ -39,6 +39,14 @@ def verifier(user):
 @require_http_methods(["GET", "POST"])
 def dashboard(request):
     user = request.user
+    if request.method == "POST" and "notice" in request.POST:
+        if not request.POST["notice"].isdecimal() or len(request.POST["notice"]) > 18:
+            return HttpResponseBadRequest()
+        row = get_object_or_404(user.circulation_notices, pk=request.POST["notice"])
+        if not row.read_at:
+            row.read_at = timezone.now()
+            row.save(update_fields=["read_at"])
+        return redirect("dashboard")
     settings = Preferences.objects.filter(user=user).first() or Preferences(user=user)
     form = SettingsForm(request.POST if request.method == "POST" else None, instance=settings)
     if request.method == "POST" and form.is_valid():
@@ -53,6 +61,7 @@ def dashboard(request):
         if topics:
             suggestions = Work.objects.filter(state="published", subjects__name__in=topics).distinct().order_by("title")[:5]
     return render(request, "learning/dashboard.html", {
+        "unread": user.circulation_notices.filter(read_at=None)[:8],
         "form": form, "courses": courses, "suggestions": suggestions,
         "projects": Project.objects.filter(owner=user).order_by("-created"),
         "documents": references.filter(attachment__isnull=False).order_by("-pk")[:10],

@@ -65,6 +65,8 @@ class Command(BaseCommand):
                 user.activation_token_hash = hashlib.sha256(token.encode()).hexdigest()
                 user.activation_expires = timezone.now() + timedelta(hours=24)
                 user.save(update_fields=["activation_token_hash", "activation_expires"])
+                from circulation.queue import notify
+                notify(user.pk, f"invite:{user.activation_expires.timestamp()}", "Foi emitido um convite administrativo para a sua conta.")
                 record(None, "credential", "Reemitiu convite de funcionário" if options["reemitir"] else "Convidou funcionário",
                        user.pk, role=role, responsible=responsible, designation_reference=reference)
         except ValidationError as exc:
