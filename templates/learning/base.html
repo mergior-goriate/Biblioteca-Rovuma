@@ -5,7 +5,7 @@
 <div class="learn">
 <nav aria-label="Aprendizagem" class="learn-links">
 <a href="{% url 'courses' %}">Cursos e recursos</a>
-{% if can_learn %}<a href="{% url 'courses' %}?meus=1">Meus cursos</a><a href="{% url 'dashboard' %}">Painel pessoal</a>{% endif %}
+{% if can_learn %}<a href="{% url 'courses' %}?meus=1">Meus cursos</a><a href="{% url 'dashboard' %}">Painel pessoal</a>{% if assistant_enabled %}<a href="{% url 'assistant' %}">Assistente académico</a>{% endif %}{% endif %}
 {% if course %}<a href="{% url 'course' course.pk %}">{{ course.title }}</a>{% endif %}
 </nav>
 {% block learning %}{% endblock %}

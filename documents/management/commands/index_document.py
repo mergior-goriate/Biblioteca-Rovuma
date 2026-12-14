@@ -31,9 +31,9 @@ def extract(path, ocr=False):
         size += len(value)
         if size > 2_000_000:
             raise CommandError('Limite de texto excedido.')
-        chunks.append(value)
-    text = '\n'.join(chunks).strip()
-    if not text:
+        chunks.append(value.replace('\f', ' '))
+    text = '\f'.join(chunks).strip(' \r\n\t')
+    if not text.strip():
         raise CommandError('Sem texto extraível; requer OCR local autorizado.')
     return text
 

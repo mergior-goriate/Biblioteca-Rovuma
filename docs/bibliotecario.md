@@ -35,3 +35,9 @@ Consulte o [guia de catalogação](catalogacao.md) para gerir autores, classific
 Em **Estudantes → Importar estudantes**, seleccione uma lista institucional validada e confirme a origem. O cabeçalho CSV é `numero,validade,email_validado`. A validade usa `AAAA-MM-DD`. O endereço pode ficar vazio. Reveja os erros por linha antes de confirmar. Uma lista com erros deve ser corrigida e carregada novamente. A ausência de uma conta na lista não provoca suspensão. Se importar novamente um número existente, a validade e o endereço validado são actualizados.
 
 Abra a conta pendente depois de confirmar a identidade por um canal independente. Registe como confirmou a identidade, sem incluir dados pessoais desnecessários. Emita a ligação e entregue-a pelo canal validado ou presencialmente. A ligação dura 30 minutos e só pode ser utilizada uma vez. A ligação mais recente substitui as anteriores. Em caso de suspensão, indique a referência da decisão. A reactivação preserva os marcadores, desde que o credenciamento esteja válido. A correcção de número usa uma permissão excepcional, a página indicada no registo da conta e uma justificação auditada.
+
+## Cursos e assistente académico
+
+Em Cursos, a coordenação atribui instrutores e gere participantes. A autorização de certificados exige o papel adicional de certificação. Para activar fontes no assistente, o gestor do acervo precisa de curador_assistente e de uma referência de autorização para cada versão. Confirme as licenças antes de divulgar materiais.
+
+Consulte [Aprendizagem e painel pessoal](aprendizagem.md) e [Assistente académico](assistente.md).

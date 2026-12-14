@@ -41,3 +41,9 @@ erDiagram
 - `Version` tem UUID, modalidade, referência de autorização, hash, total de páginas e estado editorial. Uma restrição só permite uma versão publicada por documento. `Licence` regista quem documentou a autorização. O original e a cópia de leitura usam chaves derivadas do UUID em armazenamento privado.
 - `Job` regista execução, estado e erro. `Upload` conserva o último byte confirmado e o dono da transferência. Os marcadores e os progressos pertencem a um utilizador e a uma versão. `Event` regista actor, área, acção e referência.
 - `Reservation` associa o leitor a uma edição, localização e regra de circulação. A cópia é atribuída ao preparar o levantamento. O empréstimo fica ligado à reserva no acto da entrega. `Notice` guarda texto, instante de criação e leitura, com chave única por destinatário e evento. Consulte as [restrições e os estados](reservas-e-relatorios.md).
+
+## Cursos e assistente académico
+
+Course agrupa Module, Lesson e Question. Enrollment liga conta e curso. Completion regista progresso por inscrição e aula. Certificate identifica a emissão e eventual revogação. Preferences é opcional por conta. Source refere exactamente uma Version ou Revision e a data do índice aprovado. Usage contém contagens e custo externo sem consulta nem identificador do leitor.
+
+Consulte [Aprendizagem e painel pessoal](aprendizagem.md) e [Assistente académico](assistente.md).

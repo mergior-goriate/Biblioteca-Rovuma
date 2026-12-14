@@ -5,6 +5,7 @@ ROLES = {
     "administrador": ("catalog.manage_collection", "accounts.manage_credential", "accounts.correct_number", "audit.view_event"),
     "tecnico": (),
     "coordenador_cursos": ("learning.coordinate",),
+    "curador_assistente": ("assist.authorize_source",),
     "instrutor": ("learning.teach",),
     "certificacao": ("learning.certify",),
     "docente": ("repository.submit_research",),

@@ -23,3 +23,9 @@ O módulo [circulation](reservas-e-relatorios.md) partilha o cálculo de ocupaç
 **Estudante.** Depois da autenticação e da validação do credenciamento, pesquisa no catálogo e abre a ficha da obra. Para exemplares físicos, consulta o inventário e a localização. Para documentos digitais, o servidor verifica a autorização antes de servir páginas ou descarregamentos. A modalidade da versão determina se a aplicação permite descarregar o original.
 
 **Bibliotecário.** Cria o rascunho, regista a licença, escolhe a modalidade e carrega o PDF ou DOCX em partes. Se a análise ou a conversão falhar, a fila apresenta o motivo. Após o processamento, o bibliotecário revê o PDF e confirma a publicação. A substituição preserva a versão anterior no histórico.
+
+## Cursos e assistente académico
+
+Os módulos learning e assist partilham as credenciais e o catálogo. O primeiro gere programas e progresso. O segundo lê índices aprovados a cada consulta, executa análise local e descarta os vectores. O leitor aplica a ampliação pessoal. A pesquisa e os avisos de circulação consultam as preferências.
+
+Consulte [Aprendizagem e painel pessoal](aprendizagem.md) e [Assistente académico](assistente.md).

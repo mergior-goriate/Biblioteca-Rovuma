@@ -1,0 +1,37 @@
+{% extends "learning/base.html" %}
+{% block title %}Assistente académico · Biblioteca Rovuma FC{% endblock %}
+{% block learning %}
+<header class="learn-banner"><small>ANÁLISE LOCAL · {{ available|length }} FONTE{{ available|length|pluralize:"S" }} AUTORIZADA{{ available|length|pluralize:"S" }}</small>
+<h1>Assistente académico</h1>
+<p>Explore o acervo com excertos verificáveis. As perguntas ficam fora do histórico.</p></header>
+{% if available %}
+<form class="panel" method="post">{% csrf_token %}{{ form.non_field_errors }}
+<div class="learn-grid"><div>{{ form.mode.as_field_group }}</div><div>{{ form.q.as_field_group }}</div></div>
+<details{% if form.sources.errors %} open{% endif %}><summary>Escolher fontes · até 12 por consulta</summary>
+{{ form.sources.errors }}{% for option in form.sources %}<label class="learn-option">{{ option.tag }} {{ option.choice_label }}</label>{% endfor %}</details>
+<p class="small">Sem selecção, pesquisa todas as fontes até ao limite de 12. Análise parcial dos primeiros 60 mil caracteres por documento. Para comparar, seleccione duas fontes.</p>
+<button class="primary">Analisar</button></form>
+{% else %}<p class="panel">Ainda não há fontes autorizadas para a sua conta.</p>{% endif %}
+{% if task %}<h2>{{ task }}</h2>
+{% if note %}<p class="panel"><strong>Inferência local</strong> · {{ note }}</p>{% endif %}
+{% for item in results %}<article class="panel">
+<small>FONTE {{ forloop.counter }} · {{ item.label }}</small>
+<h3><a href="{{ item.url }}">{{ item.title }}</a></h3>
+<p>{{ item.authors|default:"Autoria não indicada" }}{% if item.year %} · {{ item.year }}{% endif %}</p>
+{% if form.mode.value == "concepts" %}<p><strong>Conceitos candidatos</strong> · {{ item.concepts|join:", "|default:"Sem expressões compostas" }}</p>{% endif %}
+{% if form.mode.value == "explain" %}<p>O contexto abaixo pode ajudar a interpretar o conceito. Confirme a definição na obra.</p>{% endif %}
+{% if form.mode.value == "reading" or form.mode.value == "references" %}<p>Sugestão por afinidade temática com os excertos abaixo.</p>{% endif %}
+{% for pos,page,quote in item.quotes %}<blockquote>{{ quote }}</blockquote>
+<small>Excerto {{ pos }}{% if page %} · Página {{ page }}{% endif %}</small>{% endfor %}
+<p><strong>Palavras-chave inferidas</strong> · {{ item.keywords|join:", " }}</p>
+{% if item.distinct %}<p>Termos exclusivos desta selecção · {{ item.distinct }}</p>{% endif %}
+</article>{% empty %}<p role="status">Sem evidência suficiente nas fontes autorizadas.</p>{% endfor %}{% endif %}
+{% if curator %}<details class="panel"><summary>Gestão de autorizações</summary>
+<p>Confirme a licença e o direito de analisar e mostrar excertos de cada versão.</p>
+{% for key,v in entries.items %}<form method="post" class="learn-row">{% csrf_token %}
+<input type="hidden" name="grant" value="{{ key }}"><strong>{{ v.2 }} · {{ v.3 }}</strong><small>{{ key }}</small>
+{% if key in available %}<button name="revoke" value="1">Revogar</button>
+{% else %}<input name="reference" required maxlength="240" aria-label="Referência da autorização" placeholder="Referência da autorização"><button>Autorizar</button>{% endif %}</form>{% endfor %}
+{% for key in obsolete %}<form method="post">{% csrf_token %}<input type="hidden" name="grant" value="{{ key }}"><button name="revoke" value="1">Revogar fonte indisponível · {{ key }}</button></form>{% endfor %}
+</details>{% endif %}
+{% endblock %}
