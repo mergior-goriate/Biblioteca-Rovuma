@@ -1,5 +1,10 @@
 .science {max-width: 74rem; margin: auto; overflow-wrap:anywhere}
 .science .panel {margin-block: 1rem}
+.science .discovery-result h2 {
+    font-size: clamp(1rem, 1rem + .15vw, 1.15rem);
+    line-height: 1.35;
+    margin-block: .35rem .6rem;
+}
 .science .finder, .science .science-grid, .science #id_sources {display:grid; gap:1rem; grid-template-columns:repeat(auto-fit,minmax(min(14rem,100%),1fr))}
 .science .finder {grid-template-columns:minmax(0,1fr) 12rem auto;align-items:end}
 .science :is(input:not([type=checkbox]),textarea,select) {width:100%; min-width:0; box-sizing:border-box;display:block;margin-top:.4rem}

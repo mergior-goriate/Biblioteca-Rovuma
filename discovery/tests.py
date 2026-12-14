@@ -81,6 +81,17 @@ class DiscoveryTests(TestCase):
         row.save()
         self.assertNotContains(self.client.get(self.url, query), row.title)
 
+    @patch("discovery.views.fetch", return_value=([], ""))
+    def test_external_limit(self, fetch_api):
+        self.client.force_login(self.reader)
+        sources = ["catalog", "repo", "pubmed", "semantic", "europepmc", "crossref", "openaire"]
+        response = self.client.get(self.url, {"q": "Atlas", "sources": sources})
+        self.assertContains(response, "Seleccione até 5 APIs externas por pesquisa")
+        self.assertCountEqual([call.args[0] for call in fetch_api.call_args_list], sources[2:])
+        fetch_api.reset_mock()
+        response = self.client.get(self.url, {"q": "Atlas", "sources": sources + ["base"]})
+        self.assertContains(response, "Seleccione até 5 APIs externas por consulta.")
+        fetch_api.assert_not_called()
+
     def test_constraints(self):
-        self.assertFalse(Search({"q":"a","sources":["pubmed","semantic","base","crossref"]}).is_valid())
         self.assertFalse(Search({"q":"a","sources":["untrusted"]}).is_valid())

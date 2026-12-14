@@ -28,6 +28,7 @@ def member(user):
 
 
 class Search(forms.Form):
+    max_external = 5
     q = forms.CharField(label="Pesquisa", max_length=150, required=False,
                         widget=forms.TextInput(attrs={"placeholder": "Título, autor, DOI ou termo"}))
     sources = forms.MultipleChoiceField(label="Fontes", required=False, choices=[
@@ -53,8 +54,8 @@ class Search(forms.Form):
         d = super().clean()
         d["sources"] = list(dict.fromkeys(d.get("sources") or ["catalog", "repo"]))
         remote = [s for s in d["sources"] if s in SOURCES and s not in FEEDS]
-        if len(remote) > 3:
-            raise forms.ValidationError("Seleccione até três APIs externas por consulta.")
+        if len(remote) > self.max_external:
+            self.add_error("sources", f"Seleccione até {self.max_external} APIs externas por consulta.")
         if d.get("inside") and not d.get("q"):
             raise forms.ValidationError("Introduza o texto a pesquisar.")
         d["term"] = next((d[k] for k in ("q", "doi", "title", "authors", "keywords", "isbn", "issn",
@@ -197,7 +198,7 @@ def discover(request):
                     rows.extend(items)
                     if error:
                         warnings.append(f"{SOURCES[s]} · {error}")
-            with ThreadPoolExecutor(max_workers=3) as pool:
+            with ThreadPoolExecutor(max_workers=Search.max_external) as pool:
                 jobs = {s: pool.submit(fetch, s, d["term"]) for s in sources if s not in FEEDS}
                 for s, job in jobs.items():
                     try:
