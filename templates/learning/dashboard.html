@@ -1,32 +1,32 @@
 {% extends "learning/base.html" %}{% block learning %}
-<h1>Painel pessoal</h1>
+<header class="personal-head"><h1>Painel pessoal</h1><a class="secondary" href="#preferencias">Preferências</a></header>
 {% for notice in unread %}{% if not notice.read_at %}
 <form class="learn-row" method="post">{% csrf_token %}{{ notice.text }} <button name="notice" value="{{ notice.pk }}">Marcar como lido</button></form>
 {% endif %}{% endfor %}
 <div class="learn-grid">
-{% if nav_student %}<section class="panel"><h2>Leitura e circulação</h2>
+{% if nav_student %}<section class="panel"><h2>{% include "management/icon.html" with icon="open-book" %}Leitura e circulação</h2>
 <p><a href="{% url 'library' %}">Minhas leituras e marcadores</a></p>
 <p><a href="{% url 'notebook' %}">Minhas notas</a></p>
 <p><a href="{% url 'physical_history' %}">Meus empréstimos</a></p>
 <p><a href="{% url 'physical_history' %}?secao=reservas">Minhas reservas</a></p>
-<p><a href="{% url 'physical_history' %}?secao=avisos">Minhas notificações · {{ notice_count }} por ler</a></p></section>{% endif %}
-<section class="panel"><h2>Meus cursos</h2>
+<p><a href="{% url inbox_route %}">Minhas notificações · {{ notice_count }} por ler</a></p></section>{% endif %}
+<section class="panel"><h2>{% include "management/icon.html" with icon="calendar" %}Meus cursos</h2>
 {% for e in courses %}<p><a href="{% url 'course' e.course_id %}">{{ e.course.title }}</a> · {% if e.finished %}Concluído{% else %}Em curso{% endif %}</p>
 {% empty %}<p>Ainda não tem inscrições activas.</p>{% endfor %}
 <a href="{% url 'courses' %}">Explorar cursos</a></section>
-<section class="panel"><h2>Bibliografia e listas de leitura</h2>
+<section class="panel"><h2>{% include "management/icon.html" with icon="books" %}Bibliografia e listas de leitura</h2>
 {% for p in projects %}<p><a href="{% url 'project' p.pk %}">{{ p.title }}</a></p>{% endfor %}
 <a href="{% url 'lab' %}">Laboratório académico</a></section>
-<section class="panel"><h2>Meus documentos</h2>
+<section class="panel"><h2>{% include "management/icon.html" with icon="file" %}Meus documentos</h2>
 {% for r in documents %}<p><a href="{% url 'lab_record' r.pk %}">{{ r.title }}</a></p>{% empty %}<p>Sem anexos no laboratório.</p>{% endfor %}
 <a href="{% url 'repository' %}">Repositório institucional</a></section>
-<section class="panel"><h2>Histórico de pesquisa</h2>
+<section class="panel"><h2>{% include "management/icon.html" with icon="history" %}Histórico de pesquisa</h2>
 {% for h in history %}<p><a href="{% url 'discover' %}?{{ h.query }}">{{ h.label }}</a></p>{% endfor %}
 <a href="{% url 'lab' %}">Gerir histórico</a></section>
-<section class="panel"><h2>Recomendações académicas</h2>
+<section class="panel"><h2>{% include "management/icon.html" with icon="discover" %}Recomendações académicas</h2>
 {% for w in suggestions %}<p><a href="{% url 'work' w.pk %}">{{ w.title }}</a></p>{% empty %}<p>Active as sugestões para encontrar obras associadas às disciplinas dos seus cursos.</p>{% endfor %}
 <a href="{% url 'discover' %}">Pesquisa unificada</a></section>
 </div>
-<form method="post" class="panel">{% csrf_token %}<h2>Leitura, notificações e privacidade</h2>
+<form method="post" class="panel" id="preferencias">{% csrf_token %}<h2>Leitura, notificações e privacidade</h2>
 {{ form.as_p }}<button class="primary">Guardar preferências</button></form>
 {% endblock %}

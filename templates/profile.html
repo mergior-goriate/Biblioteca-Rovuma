@@ -1,4 +1,23 @@
-{% extends "portal_base.html" %}{% block content %}<section class="panel form-panel portal-profile"><h1>Perfil</h1><a href="{% url 'dashboard' %}">Painel pessoal e preferências</a>
-<dl class="portal-profile-details"><div><dt>Número institucional</dt><dd>{{ user.institutional_number }}</dd></div><div><dt>Credenciamento válido até</dt><dd>{{ user.credential_until|date:"d/m/Y" }}</dd></div><div><dt>Autenticação</dt><dd>{{ user.get_identity_source_display }}</dd></div></dl>
-{% if user.identity_source == 'local' %}<a class="primary" href="{% url 'password_change' %}">Alterar senha</a>{% endif %}
-</section>{% endblock %}
+{% extends "portal_base.html" %}
+{% block content %}
+<div class="personal identity">
+  <header class="personal-head">
+    <h1>Perfil</h1>
+    {% if can_learn %}<a class="secondary" href="{% url 'dashboard' %}#preferencias">{% include "management/icon.html" with icon="calendar" %} Painel pessoal e preferências</a>{% endif %}
+  </header>
+  <section class="panel identity-card">
+    <div class="identity-band">
+      <span aria-hidden="true">{{ user.get_full_name|default:user.username|first|upper }}</span>
+      <div><h2>{{ user.get_full_name|default:user.username }}</h2>Universidade Rovuma</div>
+    </div>
+    <dl class="portal-profile-details">
+      {% if user.institutional_number %}<div><dt>Número institucional</dt><dd>{{ user.institutional_number }}</dd></div>{% endif %}
+      {% if user.credential_until %}<div><dt>Credenciamento válido até</dt><dd>{{ user.credential_until|date:"d/m/Y" }}</dd></div>{% endif %}
+      <div><dt>Autenticação</dt><dd>{{ user.get_identity_source_display }}</dd></div>
+    </dl>
+    {% if user.identity_source == 'local' %}
+    <div class="personal-head"><h2>Segurança da conta</h2><a class="primary" href="{% url 'password_change' %}">{% include "management/icon.html" with icon="key" %} Alterar senha</a></div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

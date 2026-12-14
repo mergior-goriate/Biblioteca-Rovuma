@@ -1,0 +1,13 @@
+{% with work=item.version.document.edition.work %}
+<article class="record reading-tile">
+  <img loading="lazy" src="{% url 'cover' work.pk %}" width="62" height="88" alt="">
+  <div>
+    <a href="{% url 'reader' item.version_id %}{% if bookmark %}?pagina={{ item.page }}{% endif %}">{{ work.title }}</a>
+    <div class="reading-meta"><span>Página {{ item.page }}</span>{% if item.version.pages %} de {{ item.version.pages }}{% endif %}</div>
+    {% if item.version.pages and not bookmark %}
+      <progress aria-label="Posição de leitura" max="{{ item.version.pages }}" value="{{ item.page }}"></progress>
+    {% endif %}
+  </div>
+  {% if bookmark %}{% include "management/icon.html" with icon="bookmark" %}{% else %}{% include "management/icon.html" with icon="chevron" %}{% endif %}
+</article>
+{% endwith %}
