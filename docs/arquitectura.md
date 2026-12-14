@@ -31,3 +31,5 @@ Os módulos learning e assist partilham as credenciais e o catálogo. O primeiro
 Consulte [Aprendizagem e painel pessoal](aprendizagem.md) e [Assistente académico](assistente.md).
 
 O módulo office agrega actividade digital, circulação, catálogo e repositório. Consulte [Gestão](gestao.md).
+
+O módulo bridge expõe metadados publicados e um adaptador institucional opcional. A monitorização usa o nome da rota sem parâmetros. Consulte [Integração](integracao.md).

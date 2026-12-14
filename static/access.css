@@ -1,0 +1,11 @@
+body :focus-visible {outline:3px solid #1662c1;outline-offset:3px;box-shadow:0 0 0 3px #fff}
+body :target,body :focus-visible {scroll-margin-block:6rem}
+body .errorlist {border-inline-start:4px solid currentColor;padding-inline-start:1.5rem}
+body .errorlist li {overflow-wrap:anywhere}
+@media (prefers-reduced-motion:reduce) {
+  *,*::after,*::before {scroll-behavior:auto!important;transition-duration:0s!important;animation-iteration-count:1!important;animation-duration:.01ms!important}
+}
+@media (forced-colors:active) {
+  button,progress,meter {border:1px solid ButtonText}
+  :focus-visible {outline-color:Highlight!important}
+}

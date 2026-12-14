@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}API do catálogo · Biblioteca Rovuma FC{% endblock %}
+{% block main_attributes %} tabindex="-1"{% endblock %}
+{% block content %}<h1>API do catálogo</h1>
+<section class="panel"><h2>Metadados publicados</h2>
+<p>Inicie sessão com uma conta autorizada ou use uma chave Bearer emitida pelo administrador. Não coloque a chave na ligação.</p>
+<ul><li><a href="{% url 'api_works' %}?limit=5">Experimentar cinco obras em JSON</a></li>
+<li><a href="{% url 'api_works' %}?limit=5&amp;format=dc">Exportar cinco obras em Dublin Core XML</a></li>
+<li><a href="{% url 'api_schema' %}">Especificação OpenAPI</a></li></ul>
+<p>Filtre com <code>q</code>. Indique entre 1 e 50 obras com <code>limit</code>. Para continuar, copie o valor de <code>next</code> para <code>after</code> e mantenha os filtros. Um valor vazio ou nulo indica o fim.</p>
+<p>Limite de 120 pedidos por endereço em 15 minutos. Este serviço fornece metadados e ligações às fichas. Os originais mantêm os controlos de acesso do portal.</p></section>{% endblock %}

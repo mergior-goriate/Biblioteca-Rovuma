@@ -176,3 +176,5 @@ Cada execução processa até 25 páginas por fonte e guarda a posição. Progra
 [Aprendizagem e painel pessoal](docs/aprendizagem.md) · [Assistente académico local](docs/assistente.md)
 
 [Gestão, indicadores e notificações](docs/gestao.md)
+
+[API, autenticação institucional e optimização](docs/integracao.md)

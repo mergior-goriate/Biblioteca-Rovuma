@@ -11,14 +11,18 @@ ALLOWED_HOSTS = os.getenv("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1,testserve
 INSTALLED_APPS = [
     "django.contrib.auth", "django.contrib.contenttypes", "django.contrib.sessions",
     "django.contrib.messages", "django.contrib.staticfiles", "django.contrib.postgres",
-    "accounts", "catalog", "documents", "reading", "audit", "circulation", "repository", "discovery", "lab", "learning", "assist", "office",
+    "accounts", "catalog", "documents", "reading", "audit", "circulation", "repository", "discovery", "lab", "learning", "assist", "office", "bridge",
 ]
 # Remains closed until institutional approval. No environment or web switch.
 PHYSICAL_LOANS_ENABLED = False
 PHYSICAL_RESERVATIONS_ENABLED = False
 CIRCULATION_NOTICES_ENABLED = os.getenv("CIRCULATION_NOTICES_ENABLED") == "1"
 CIRCULATION_EMAIL_ENABLED = os.getenv("CIRCULATION_EMAIL_ENABLED") == "1"
+INSTITUTION = {key: os.getenv("INSTITUTION_" + key, "") for key in (
+    "AUTHORIZE", "TOKEN", "PROFILE", "CLIENT", "SECRET", "CALLBACK", "SCOPE")}
+INSTITUTION_ENABLED = os.getenv("INSTITUTION_ENABLED") == "1" and all(INSTITUTION.values())
 MIDDLEWARE = [
+    "bridge.monitor.Timing",
     "django.middleware.security.SecurityMiddleware", "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware", "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware", "django.contrib.auth.middleware.AuthenticationMiddleware",

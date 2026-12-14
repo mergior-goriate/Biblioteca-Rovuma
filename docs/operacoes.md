@@ -104,3 +104,5 @@ Inclua NumPy no ambiente da aplicação. Confirme a cópia restaurável e apliqu
 Consulte [Aprendizagem e painel pessoal](aprendizagem.md) e [Assistente académico](assistente.md).
 
 Consulte [Gestão](gestao.md) para activar os avisos e validar relatórios.
+
+Consulte [Integração](integracao.md) para activação condicional do adaptador, instalação, retenção e recuperação.

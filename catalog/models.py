@@ -83,7 +83,8 @@ class Work(models.Model):
 
     class Meta:
         permissions = (("manage_collection", "Gerir acervo"),)
-        indexes = [models.Index(fields=("state", "title"), name="work_state_title_idx"),
+        indexes = [models.Index(fields=("state", "id"), name="work_public_cursor_idx"),
+                   models.Index(fields=("state", "title"), name="work_state_title_idx"),
                    models.Index(fields=("kind", "language"), name="work_kind_language_idx")]
     def __str__(self): return self.title
 

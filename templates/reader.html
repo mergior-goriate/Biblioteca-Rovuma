@@ -82,7 +82,7 @@
     </form>
   </details>
   {% endif %}
-  <details class="transcript"><summary>{% include "management/icon.html" with icon="file" %}Texto da página{% include "management/icon.html" with icon="chevron" %}</summary><p id="page-text"></p></details>
+  <details class="transcript"><summary>{% include "management/icon.html" with icon="file" %}Texto da página{% include "management/icon.html" with icon="chevron" %}</summary><p id="page-text" aria-live="polite"></p></details>
   </div>
   <div class="canvas-wrap" id="canvas-wrap" tabindex="0" aria-label="Área da página do documento">
     <canvas id="page-canvas" aria-label="Página do documento"></canvas>
