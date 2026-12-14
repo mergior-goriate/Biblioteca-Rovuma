@@ -1,0 +1,41 @@
+<nav id="portal-more" popover="auto" aria-label="Mais opções da biblioteca">
+  <div class="more-head">
+    <strong>Atalhos da biblioteca</strong>
+    <button type="button" popovertarget="portal-more" popovertargetaction="hide" aria-label="Fechar atalhos">
+      <svg width="18" height="18" viewBox="0 0 20 20" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 4l12 12M16 4 4 16"/></svg>
+    </button>
+  </div>
+  <div class="more-groups">
+    {% if nav_student or nav_editor %}
+    <section>
+      <h2>Acervo</h2>
+      <a href="{% url 'catalogue' %}?formato=digital">Obras digitais</a>
+      <a href="{% url 'catalogue' %}?formato=fisico">Acervo físico</a>
+      <a href="{% url 'catalogue' %}?formato=livre">Disponíveis agora</a>
+    </section>
+    {% endif %}
+    {% if can_learn %}
+    <section>
+      <h2>Investigação</h2>
+      <a href="{% url 'discover' %}">Pesquisar em várias fontes</a>
+      <a href="{% url 'lab' %}">Projectos e referências</a>
+      <a href="{% url 'repository' %}">Repositório institucional</a>
+    </section>
+    <section>
+      <h2>Aprendizagem</h2>
+      <a href="{% url 'courses' %}?meus=1">Cursos em que me inscrevi</a>
+      {% if nav_student %}<a href="{% url 'notebook' %}">Caderno de notas</a>{% endif %}
+      {% if assistant_enabled %}<a href="{% url 'assistant' %}">Assistente académico</a>{% endif %}
+    </section>
+    {% endif %}
+    <section>
+      <h2>Área pessoal</h2>
+      {% if nav_student %}
+      <a href="{% url 'physical_history' %}">Empréstimos físicos</a>
+      <a href="{% url 'physical_history' %}?secao=reservas">Reservas</a>
+      {% endif %}
+      {% if inbox_route %}<a href="{% url inbox_route %}?filter=unread">Avisos por ler ({{ notice_count }})</a>{% endif %}
+      {% if can_learn %}<a href="{% url 'dashboard' %}#preferencias">Preferências</a>{% endif %}
+    </section>
+  </div>
+</nav>

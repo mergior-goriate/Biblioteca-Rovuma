@@ -1,0 +1,62 @@
+/* Atalhos do portal */
+.reader-portal .more-trigger, #portal-more button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  gap: 10px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 10px;
+  color: var(--ink);
+  background: transparent;
+  font: inherit;
+  font-size: .9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.reader-portal .more-trigger { margin-top: auto; width: 100%; }
+.reader-portal .more-trigger:hover, .reader-portal:has(#portal-more:popover-open) .more-trigger,
+#portal-more :is(a,button):hover { background: var(--pale); color: var(--blue); }
+#portal-more {
+  position: fixed;
+  inset: auto 1rem 1rem calc(var(--admin-rail-width) + 2 * var(--admin-gap));
+  margin: 0;
+  width: min(62rem, 100vw - var(--admin-rail-width) - 2 * var(--admin-gap) - 2rem);
+  max-height: calc(100dvh - 2rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+  box-sizing: border-box;
+  padding: 1rem 1.35rem 1.35rem;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--white);
+  color: var(--ink);
+  box-shadow: 0 10px 40px #0a20352b;
+}
+#portal-more::backdrop { background: rgb(15 30 50 / 8%); }
+.more-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: .7rem; }
+.more-groups { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(11rem,100%),1fr)); gap: 1.2rem; }
+.more-groups h2 { font-size: .96rem; padding-bottom: .7rem; border-bottom: 1px solid var(--line); margin: 0 0 .3rem; }
+.more-groups a {
+  display: block;
+  border-radius: .5rem;
+  padding: .6rem .45rem;
+  margin-inline: -.45rem;
+  font-size: .9rem;
+  color: var(--muted);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+#portal-more :focus-visible, .reader-portal .more-trigger:focus-visible { outline: 2px solid var(--blue); }
+@media (min-width: 741px) {
+  .reader-portal .management-rail { max-height: calc(100dvh - 2 * var(--admin-gap)); overflow-y: auto; scrollbar-width: thin; }
+  .more-trigger span { display: none; }
+}
+@media (max-width: 740px) {
+  #portal-more { inset: auto .75rem .75rem; width: auto; max-height: 80dvh; padding: 1rem; }
+  .more-groups { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 350px) {
+  .more-groups { grid-template-columns: 1fr; }
+}

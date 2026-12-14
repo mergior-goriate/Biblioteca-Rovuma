@@ -4,6 +4,7 @@
 <link rel="stylesheet" href="{% static 'management.css' %}">
 <link rel="stylesheet" href="{% static 'catalogue.css' %}">
 <link rel="stylesheet" href="{% static 'personal.css' %}">
+<link rel="stylesheet" href="{% static 'portal-more.css' %}">
 {% endblock %}
 {% block body_class %}portal reader-portal{% endblock %}
 {% block header %}
@@ -46,10 +47,20 @@
         {% if nav_editor or nav_credential or nav_correct or nav_audit %}<a href="{% url 'management' %}" title="Painel administrativo">{% include "management/icon.html" with icon="key" %}<span>Painel administrativo</span></a>{% endif %}
       </nav>
       {% endwith %}
+      {% if can_learn or inbox_route %}
+      <button class="more-trigger" type="button" popovertarget="portal-more" title="Mais opções" aria-label="Mais opções">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/>
+        </svg>
+        <span>Mais</span>
+      </button>
+      {% endif %}
     </div>
   </aside>
 {% endblock %}
 {% block main_class %}main management-content portal-content{% endblock %}
 {% block main_attributes %} tabindex="0"{% endblock %}
-{% block layout_end %}</div>{% endblock %}
+{% block layout_end %}</div>
+{% if can_learn or inbox_route %}{% include "portal_more.html" %}{% endif %}
+{% endblock %}
 {% block footer %}{% endblock %}
