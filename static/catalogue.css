@@ -294,3 +294,52 @@ html:has(.catalogue-page) { scroll-padding-block-start: 155px; }
   .portal-research-form { grid-template-columns: minmax(0, 1fr); }
   .portal-access-actions > a { flex: 1 1 100%; }
 }
+
+/* Destaques da página inicial */
+.featured-shelf .portal-book {
+  display: flex;
+  flex-direction: column;
+  border-radius: 1rem;
+  box-shadow: 0 3px 10px #10284709;
+}
+.featured-shelf .portal-book:is(:hover,:focus-within) { border-color: var(--blue); }
+.featured-shelf .portal-book .cover {
+  display: grid;
+  place-items: center;
+  height: clamp(10rem, 17vw, 13rem);
+  padding: 1rem;
+  overflow: hidden;
+  background: var(--portal-cover-mat);
+}
+.featured-shelf .cover img {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: .15rem .38rem .38rem .15rem;
+  box-shadow: 0 5px 10px #10284426, 0 1px 2px #10284428;
+}
+.featured-shelf .cover { grid-template: minmax(0,1fr) / minmax(0,1fr); }
+.featured-shelf .card-body { display: flex; flex-direction: column; flex: 1; padding: 1rem; }
+.featured-shelf .portal-book-kind { font-size: .76rem; margin-bottom: .4rem; }
+.featured-shelf h3 { font-size: 1rem; line-height: 1.35; margin: 0; }
+.featured-shelf h3 a { text-decoration: none; }
+.featured-shelf h3 a:hover { text-decoration: underline; }
+.featured-shelf .tags { margin-top: auto; padding-top: .9rem; gap: .35rem; }
+.featured-shelf .tags span { font-size: .74rem; padding: .25rem .5rem; color: var(--ink); }
+.featured-shelf .tags .available { color: #075c48; background: #d9f5e9; font-weight: 650; }
+.featured-shelf .available::before {
+  content: "";
+  display: inline-block;
+  width: .4rem;
+  height: .4rem;
+  border-radius: 50%;
+  margin-right: .35rem;
+  background: currentColor;
+  vertical-align: middle;
+}
+@media (max-width: 34rem) {
+  .featured-shelf .portal-book .cover { height: 9.5rem; padding: .75rem; }
+  .featured-shelf .card-body { padding: .7rem; overflow-wrap: anywhere; }
+  .featured-shelf h3 { font-size: .93rem; }
+}

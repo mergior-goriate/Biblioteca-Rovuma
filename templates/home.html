@@ -24,7 +24,7 @@
 
 <section class="portal-section">
   <div class="section-head"><h2>Explore o acervo</h2><a href="{% url 'catalogue' %}">Ver catálogo <span aria-hidden="true">→</span></a></div>
-  <div class="portal-book-grid">
+  <div class="portal-book-grid featured-shelf">
   {% for work in featured %}{% include 'book_card.html' %}{% empty %}
     <div class="empty">Ainda não há obras publicadas no catálogo.</div>
   {% endfor %}

@@ -28,6 +28,13 @@ class AssistantTests(TestCase):
         self.assertEqual(self.client.post(self.url, {"grant": self.key, "reference": "FC1"}).status_code, 302)
         self.client.force_login(self.user)
 
+    def test_source_states(self):
+        self.assertContains(self.client.get(self.url), "1 fonte autorizada")
+        Source.objects.all().delete()
+        response = self.client.get(self.url)
+        self.assertContains(response, "Abrir pesquisa unificada")
+        self.assertNotContains(response, "assistant-question")
+
     def test_evidence_and_privacy(self):
         response = self.client.post(self.url, {"mode": "ask", "q": "O que é ensino?"})
         self.assertContains(response, "Página 2")

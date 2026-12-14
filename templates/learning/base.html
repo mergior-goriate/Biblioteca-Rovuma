@@ -2,10 +2,10 @@
 {% block styles %}{{ block.super }}<link rel="stylesheet" href="{% static 'learning.css' %}">{% endblock %}
 {% block title %}Aprendizagem · Biblioteca Rovuma FC{% endblock %}
 {% block content %}
-<div class="learn{% if request.resolver_match.url_name == 'dashboard' %} personal overview{% endif %}">
+<div class="learn{% if request.resolver_match.url_name == 'dashboard' %} personal overview{% elif request.resolver_match.url_name == 'courses' or request.resolver_match.url_name == 'assistant' %} learning-space{% endif %}">
 <nav aria-label="Aprendizagem" class="learn-links">
-<a href="{% url 'courses' %}">Cursos e recursos</a>
-{% if can_learn %}<a href="{% url 'courses' %}?meus=1">Meus cursos</a><a href="{% url 'dashboard' %}"{% if request.resolver_match.url_name == 'dashboard' %} aria-current="page"{% endif %}>Painel pessoal</a>{% if assistant_enabled %}<a href="{% url 'assistant' %}">Assistente académico</a>{% endif %}{% endif %}
+<a href="{% url 'courses' %}"{% if request.resolver_match.url_name == 'courses' and not request.GET.meus %} aria-current="page"{% endif %}>Cursos e recursos</a>
+{% if can_learn %}<a href="{% url 'courses' %}?meus=1"{% if request.resolver_match.url_name == 'courses' and request.GET.meus %} aria-current="page"{% endif %}>Meus cursos</a><a href="{% url 'dashboard' %}"{% if request.resolver_match.url_name == 'dashboard' %} aria-current="page"{% endif %}>Painel pessoal</a>{% if assistant_enabled %}<a href="{% url 'assistant' %}"{% if request.resolver_match.url_name == 'assistant' %} aria-current="page"{% endif %}>Assistente académico</a>{% endif %}{% endif %}
 {% if course %}<a href="{% url 'course' course.pk %}">{{ course.title }}</a>{% endif %}
 </nav>
 {% block learning %}{% endblock %}
