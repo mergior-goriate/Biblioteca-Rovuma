@@ -1,6 +1,6 @@
 # Central de notificações
 
-O sino junto ao selector de tema abre a caixa pessoal. Estudantes usam `/notificacoes/` e gestores usam `/gestao-biblioteca/notificacoes/`. O número indica avisos por ler. O filtro mostra apenas esses avisos. Marcar uma ou todas como lidas também actualiza o painel pessoal e o histórico de circulação.
+O sino junto ao selector de tema abre a caixa pessoal. Estudantes usam `/notificacoes/` e gestores usam `/gestao-biblioteca/notificacoes/`. O número indica avisos por ler. Use os separadores Todas e Por ler para filtrar a lista. As preferências ficam abaixo da lista, inclusive quando a caixa está vazia. Marcar uma ou todas como lidas também actualiza o painel pessoal e o histórico de circulação.
 
 ## Preferências e privacidade
 
