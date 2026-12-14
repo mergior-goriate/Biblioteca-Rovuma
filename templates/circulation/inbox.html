@@ -1,7 +1,7 @@
 {% extends layout %}
 {% block content %}
 <section class="inbox">
-  <header class="section-head">
+  <header class="inbox-head">
     <h1>Notificações</h1>
     {% if notice_count %}
     <form method="post">{% csrf_token %}
@@ -9,8 +9,62 @@
     </form>
     {% endif %}
   </header>
-  <details class="panel">
-    <summary>Preferências de notificações</summary>
+  <div class="panel inbox-list">
+    <nav class="inbox-tabs" aria-label="Filtrar notificações">
+      <a href="{% url inbox_route %}"{% if not only_unread %} aria-current="page"{% endif %}>Todas</a>
+      <a href="?filter=unread"{% if only_unread %} aria-current="page"{% endif %}>Por ler <span>{{ notice_count }}</span></a>
+    </nav>
+    {% for item in page %}
+    <article class="notice-item{% if not item.read_at %} unread{% endif %}">
+      <div>
+        <div class="notice-meta">
+          <span>{% if item.read_at %}Lida{% else %}Por ler{% endif %}</span>
+          <time datetime="{{ item.created|date:'c' }}">{{ item.created|date:"d/m/Y · H:i" }}</time>
+        </div>
+        <p>{{ item.text }}</p>
+      </div>
+      {% if not item.read_at %}
+      <form method="post">{% csrf_token %}
+        <input type="hidden" name="notice" value="{{ item.pk }}">
+        <button class="secondary" name="action" value="read">Marcar como lida</button>
+      </form>
+      {% endif %}
+    </article>
+    {% empty %}
+    <div class="inbox-empty">
+      <svg width="76" height="76" viewBox="0 0 76 76" fill="none" aria-hidden="true">
+        <circle cx="38" cy="38" r="37" fill="currentColor" opacity=".08"/>
+        <g stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M38 22v-4m-13 25v-9a13 13 0 0 1 26 0v9l4 6H21zM34 55q4 5 8 0"/>
+          <path d="M17 32q0-6 5-10m37 10q0-6-5-10" stroke="#15988b"/>
+        </g>
+      </svg>
+      {% if only_unread %}
+        <h2>Não há notificações por ler.</h2>
+        <a href="{% url inbox_route %}">Ver todas as notificações</a>
+      {% else %}
+        <h2>Ainda não recebeu notificações.</h2>
+        <p>Os avisos da biblioteca aparecerão aqui.</p>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  {% if page.has_other_pages %}
+  <nav class="actions" aria-label="Páginas de notificações">
+    {% if page.has_previous %}<a href="?{% if only_unread %}filter=unread&amp;{% endif %}page={{ page.previous_page_number }}">Anterior</a>{% endif %}
+    Página {{ page.number }} de {{ page.paginator.num_pages }}
+    {% if page.has_next %}<a href="?{% if only_unread %}filter=unread&amp;{% endif %}page={{ page.next_page_number }}">Seguinte</a>{% endif %}
+  </nav>
+  {% endif %}
+  <details class="panel inbox-settings">
+    <summary>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <path d="M3 7h4m6 0h8M3 17h8m6 0h4"/><circle cx="10" cy="7" r="3"/><circle cx="14" cy="17" r="3"/>
+      </svg>
+      Preferências de notificações
+      {% include "management/icon.html" with icon="chevron" %}
+    </summary>
+    <div class="inbox-options">
     <p>Os avisos de serviço aparecem no sino. As novidades incluem cursos e publicações dos últimos sete dias.</p>
     {% if not enabled %}<p>A criação de novos avisos está desactivada nesta instalação.</p>
     {% elif not mail_enabled %}<p>O envio de correio electrónico está desactivado nesta instalação.</p>{% endif %}
@@ -19,29 +73,7 @@
       {{ channels.as_p }}
       <button class="primary" name="action" value="preferences">Guardar preferências</button>
     </form>
+    </div>
   </details>
-  <nav class="actions" aria-label="Filtrar notificações">
-    <a href="{% url inbox_route %}"{% if not only_unread %} aria-current="page"{% endif %}>Todas</a>
-    <a href="?filter=unread"{% if only_unread %} aria-current="page"{% endif %}>Por ler ({{ notice_count }})</a>
-  </nav>
-  {% for item in page %}
-  <article class="panel{% if not item.read_at %} unread{% endif %}">
-    <small>{{ item.created|date:"d/m/Y H:i" }} · {% if item.read_at %}Lida{% else %}Por ler{% endif %}</small>
-    <p>{{ item.text }}</p>
-    {% if not item.read_at %}
-    <form method="post">{% csrf_token %}
-      <input type="hidden" name="notice" value="{{ item.pk }}">
-      <button class="secondary" name="action" value="read">Marcar como lida</button>
-    </form>
-    {% endif %}
-  </article>
-  {% empty %}<p>{% if only_unread %}Não há notificações por ler.{% else %}Ainda não recebeu notificações.{% endif %}</p>{% endfor %}
-  {% if page.has_other_pages %}
-  <nav class="actions" aria-label="Páginas de notificações">
-    {% if page.has_previous %}<a href="?{% if only_unread %}filter=unread&amp;{% endif %}page={{ page.previous_page_number }}">Anterior</a>{% endif %}
-    Página {{ page.number }} de {{ page.paginator.num_pages }}
-    {% if page.has_next %}<a href="?{% if only_unread %}filter=unread&amp;{% endif %}page={{ page.next_page_number }}">Seguinte</a>{% endif %}
-  </nav>
-  {% endif %}
 </section>
 {% endblock %}
