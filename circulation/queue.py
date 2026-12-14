@@ -5,6 +5,7 @@ from django.conf import settings
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 from django.db.models import F
+from django.dispatch import Signal
 from django.utils import timezone
 
 from accounts.access import student
@@ -19,12 +20,20 @@ def enabled():
     return settings.PHYSICAL_LOANS_ENABLED is True and settings.PHYSICAL_RESERVATIONS_ENABLED is True
 
 
+# Optional trusted receivers must be registered explicitly by the installation.
+notice_created = Signal()
+
+
 def notify(reader_id, key, text):
     # An inbox row becomes visible only on commit. No external transport.
     if settings.CIRCULATION_NOTICES_ENABLED is True:
-        Notice.objects.get_or_create(recipient_id=reader_id, event_key=key, defaults={
+        notice, created = Notice.objects.get_or_create(recipient_id=reader_id, event_key=key, defaults={
             "text": text, "mail_state": "pending" if settings.CIRCULATION_EMAIL_ENABLED else "off",
         })
+        if created:
+            transaction.on_commit(
+                lambda: notice_created.send_robust(sender=Notice, notice_id=notice.pk)
+            )
 
 
 def eligible_copies(reader, copies, kind):

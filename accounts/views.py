@@ -205,6 +205,13 @@ class LocalReset(ThrottledFormView, PasswordResetView):
 
 
 class LocalChange(PasswordChangeView):
+    def form_valid(self, form):
+        from circulation.queue import notify
+        response = super().form_valid(form)
+        notify(self.request.user.pk, f"account:password:{secrets.token_hex(16)}",
+               "A palavra-passe da sua conta foi alterada.")
+        return response
+
     template_name = "registration/password_change_form.html"
     management_area = False
     success_url = reverse_lazy("password_change_done")
@@ -342,6 +349,9 @@ def credential(request, pk):
                     else:
                         account.credential_until = expiry
                         account.save(update_fields=["credential_until"])
+                        from circulation.queue import notify
+                        notify(account.pk, f"account:renew:{expiry}",
+                               f"Credenciamento renovado até {expiry:%d/%m/%Y}.")
                         record(request.user, "credential", "Renovou credenciamento", account.pk,
                                previous_validity=previous.isoformat() if previous else None,
                                new_validity=expiry.isoformat(), reason=renewal_form.cleaned_data["reason"])
@@ -406,6 +416,8 @@ def correct(request, pk):
                 account.activation_token_hash = ""
                 account.activation_expires = None
                 account.save()
+                from circulation.queue import notify
+                notify(account.pk, f"account:{account.session_version}", "O seu número institucional foi corrigido.")
                 record(request.user, "credential", "Corrigiu número", account.pk, reason=reason)
             return redirect("students")
         except IntegrityError:

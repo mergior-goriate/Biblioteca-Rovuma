@@ -103,6 +103,9 @@ def borrow(request, pk):
                 messages.error(request, 'Empréstimo indisponível. Tente novamente após uma devolução ou o fim de um prazo.')
             else:
                 loan = DigitalLoan.objects.create(policy=policy, reader=request.user, expires=timezone.now()+timedelta(days=policy.days))
+                from circulation.queue import notify
+                notify(loan.reader_id, f"digital:{loan.pk}:opened",
+                       f"Empréstimo digital registado até {timezone.localdate(loan.expires):%d/%m/%Y}.")
                 record(request.user, 'collection', 'Iniciou empréstimo digital', loan.pk)
     return redirect('loan_page', pk=pk)
 
