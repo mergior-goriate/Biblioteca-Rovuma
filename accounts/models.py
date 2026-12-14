@@ -55,4 +55,6 @@ from django.dispatch import receiver
 
 @receiver(user_logged_in, dispatch_uid="accounts_record_session_version")
 def record_session_version(sender, request, user, **kwargs):
+    from .access import administrative
     request.session["account_version"] = user.session_version
+    request.session["administrative"] = administrative(user)

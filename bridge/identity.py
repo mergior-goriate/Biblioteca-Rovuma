@@ -15,6 +15,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST
 
 from accounts.models import User
+from accounts.access import student_login_allowed
 from accounts.throttling import admit
 from audit.models import record
 
@@ -82,11 +83,11 @@ def callback(request):
         if not isinstance(subject,str) or not subject.strip() or len(subject)>255:
             raise ValueError
         user = User.objects.get(identity_source="institutional",identity_subject=subject)
-        if not user.is_active or user.state!="active":
+        if not user.is_active or user.state!="active" or not student_login_allowed(user):
             raise ValueError
     except (ValueError,OSError,KeyError,TypeError,AttributeError,User.DoesNotExist,User.MultipleObjectsReturned):
         record(None,"credential","Entrada institucional recusada","sso")
         return HttpResponse("Não foi possível validar a conta institucional.", status=403)
     login(request,user,backend="django.contrib.auth.backends.ModelBackend")
     record(user,"credential","Entrada institucional",user.pk)
-    return redirect("home")
+    return redirect("portal")

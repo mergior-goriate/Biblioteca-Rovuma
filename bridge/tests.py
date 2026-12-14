@@ -64,7 +64,7 @@ class BridgeTests(TestCase):
     def test_login(self, exchange):
         start, callback = reverse("institution_start"),reverse("institution_callback")
         self.assertEqual(Client(enforce_csrf_checks=True).post(start).status_code,403)
-        account = User.objects.create(username="fc",identity_subject="007",identity_source="institutional")
+        account = User.objects.create(username="fc",institutional_number="007",identity_subject="007",identity_source="institutional")
         def begin():
             result = self.client.post(start)
             params = parse_qs(urlsplit(result.url).query)
@@ -80,6 +80,11 @@ class BridgeTests(TestCase):
         self.assertEqual(self.client.session["_auth_user_id"],str(account.pk))
         self.assertEqual(self.client.get(callback,data).status_code,400)
         self.client.logout()
+        account.is_staff = True
+        account.save()
+        self.assertEqual(self.client.get(callback,begin()).status_code,403)
+        self.assertNotIn("_auth_user_id",self.client.session)
+        account.is_staff = False
         account.state = "suspended"
         account.save()
         self.assertEqual(self.client.get(callback,begin()).status_code,403)

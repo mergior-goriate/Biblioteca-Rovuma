@@ -24,7 +24,7 @@ from django.views.decorators.http import require_POST, require_http_methods
 from django.views.csrf import csrf_failure as default_csrf_failure
 
 from audit.models import record
-from .access import can_manage, has, permission, require, student
+from .access import administrative, student_login_allowed, can_manage, has, permission, require, student
 from .importing import validate_number, validate_rows
 from .models import ImportBatch, User
 from .throttling import admit
@@ -48,11 +48,40 @@ class ThrottledFormView:
         return super().post(request, *args, **kwargs)
 
 
+class StudentAuthenticationForm(LocalAuthenticationForm):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["username"].label = "Número institucional"
+        self.fields["username"].widget.attrs["autocomplete"] = "section-estudante username"
+        self.fields["password"].widget.attrs["autocomplete"] = "section-estudante current-password"
+
+    def confirm_login_allowed(self, user):
+        super().confirm_login_allowed(user)
+        if not student_login_allowed(user):
+            raise self.get_invalid_login_error()
+
+
+class AcademicAuthenticationForm(LocalAuthenticationForm):
+    def confirm_login_allowed(self, user):
+        super().confirm_login_allowed(user)
+        if administrative(user) or user.institutional_number:
+            raise self.get_invalid_login_error()
+
+
 class LocalLogin(ThrottledFormView, LoginView):
     template_name = "registration/login.html"
-    authentication_form = LocalAuthenticationForm
+    authentication_form = StudentAuthenticationForm
+    next_page = reverse_lazy("portal")
     rate_scope = "login"
     rate_limit = 20
+
+    def get_redirect_url(self):
+        return ""
+
+    def form_valid(self, form):
+        if self.request.user.is_authenticated:
+            raise PermissionDenied
+        return super().form_valid(form)
 
 
 class StudentRegistrationForm(forms.Form):
@@ -93,6 +122,11 @@ def register_student(request):
     return render(request, "registration/register_student.html", {"form": form})
 
 
+class AcademicLogin(LocalLogin):
+    template_name = "registration/academic_login.html"
+    authentication_form = AcademicAuthenticationForm
+
+
 class ManagementAuthenticationForm(LocalAuthenticationForm):
     def confirm_login_allowed(self, user):
         super().confirm_login_allowed(user)
@@ -100,10 +134,25 @@ class ManagementAuthenticationForm(LocalAuthenticationForm):
             raise self.get_invalid_login_error()
 
 
-class ManagementLogin(LocalLogin):
+class ManagementLogin(ThrottledFormView, LoginView):
+    rate_scope = "management-login"
+    rate_limit = 20
     template_name = "management/login.html"
     authentication_form = ManagementAuthenticationForm
     next_page = reverse_lazy("management")
+
+    def get_redirect_url(self):
+        from django.urls import Resolver404, resolve
+        target = super().get_redirect_url()
+        path = target.partition("?")[0]
+        if path.startswith("/gestao-biblioteca/"):
+            try:
+                if resolve(path).url_name != "management_login":
+                    return target
+            except Resolver404:
+                pass
+        return ""
+
     def get(self, request, *args, **kwargs):
         if can_manage(request.user):
             destination = self.get_success_url()
@@ -205,7 +254,7 @@ def activate(request, token):
             user.activation_expires = None
             user.session_version += 1
             user.save()
-            destination = "management_login" if can_manage(user) else "login"
+            destination = "management_login" if administrative(user) else ("login" if user.institutional_number else "academic_login")
             messages.success(request, "Palavra-passe guardada. Já pode iniciar sessão.")
             return redirect(destination)
     return render(request, "registration/activate.html", {"account": user, "form": form})

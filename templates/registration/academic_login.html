@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Equipa académica · Biblioteca Rovuma FC{% endblock %}
+{% block content %}<section class="panel form-panel">
+<h1>Equipa académica</h1>
+<p>Para docentes, investigadores e colaboradores sem número de estudante ou acesso administrativo.</p>
+{% include "registration/login_fields.html" %}
+<a href="{% url 'password_reset' %}">Recuperar palavra-passe</a>
+</section>{% endblock %}
