@@ -1,9 +1,22 @@
 from django.contrib.auth.models import AbstractUser
 from django.db import models
 from django.utils import timezone
+from django.utils.functional import cached_property
 
 
 class User(AbstractUser):
+    @cached_property
+    def portal_identity(self):
+        # Only fetch metadata here. The private photo endpoint serves the JPEG.
+        row = ProfileAppearance.objects.filter(user=self).values(
+            "display_name", photo_size=models.functions.Length("photo")
+        ).first()
+        return {
+            "custom_name": row["display_name"] if row else "",
+            "display_name": (row and row["display_name"]) or self.get_full_name() or self.username,
+            "has_photo": bool(row and row["photo_size"]),
+        }
+
     class State(models.TextChoices):
         PENDING = "pending", "Pendente"
         ACTIVE = "active", "Activa"
