@@ -19,7 +19,26 @@ def student(user):
 
 
 def can_manage(user):
-    return any(has(user, code) for code in MANAGEMENT_PERMISSIONS)
+    if not user.is_authenticated or not user.is_active or user.state != user.State.ACTIVE:
+        return False
+    from django.contrib.auth.models import Permission
+    from django.db.models import Q
+    scope = Q()
+    for code in MANAGEMENT_PERMISSIONS:
+        app, name = code.split(".")
+        scope |= Q(content_type__app_label=app, codename=name)
+    return Permission.objects.filter(scope).filter(
+        Q(user=user) | Q(group__user=user)
+    ).exists()
+
+
+def administrative(user):
+    return user.is_authenticated and (user.is_staff or user.is_superuser or can_manage(user))
+
+
+def student_login_allowed(user):
+    # Expired credentials still allow viewing the renewal notice, never the collection.
+    return bool(user.institutional_number and not administrative(user))
 
 
 def require(predicate, *, login_url="login"):

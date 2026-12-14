@@ -1,4 +1,5 @@
 from django.contrib.auth import logout
+from .access import administrative
 from django.shortcuts import redirect
 from django.utils.cache import add_never_cache_headers
 
@@ -11,9 +12,12 @@ class SessionVersion:
         user = request.user
         authenticated = user.is_authenticated
         if authenticated:
-            if not user.is_active or user.state != user.State.ACTIVE or request.session.get("account_version") != user.session_version:
+            management = administrative(user)
+            if (not user.is_active or user.state != user.State.ACTIVE
+                    or request.session.get("account_version") != user.session_version
+                    or request.session.get("administrative", False) != management):
                 logout(request)
-                response = redirect("login")
+                response = redirect("management_login" if request.path.startswith("/gestao-biblioteca/") else "login")
                 add_never_cache_headers(response)
                 return response
         response = self.get_response(request)
