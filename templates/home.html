@@ -13,10 +13,6 @@
   <img class="portal-hero-image" src="{% static 'portal-biblioteca.webp' %}" width="990" height="660" fetchpriority="high" alt="">
 </section>
 
-<nav class="actions section" aria-label="Área pessoal e aprendizagem">
-  <a class="primary" href="{% url 'dashboard' %}">Painel pessoal</a>
-  <a class="secondary" href="{% url 'courses' %}">Cursos e recursos</a>
-</nav>
 {% if recent %}
 <section class="portal-section">
   <div class="section-head"><h2>Continuar a ler</h2><a href="{% url 'library' %}">Minhas leituras</a></div>

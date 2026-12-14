@@ -80,6 +80,9 @@ with sync_playwright() as playwright:
         expect(portal_nav.get_by_role("link", name="Painel administrativo")).to_have_count(0)
         for label in ("Laboratório", "Pesquisa unificada", "Repositório"):
             expect(portal_nav.get_by_role("link", name=label, exact=True)).to_be_visible()
+        for label in ("Painel pessoal", "Cursos e recursos"):
+            expect(portal_nav.get_by_role("link", name=label, exact=True)).to_be_visible()
+            expect(page.get_by_role("link", name=label, exact=True)).to_have_count(1)
         expect(page.locator(".portal-shortcuts a")).to_have_count(2)
         expect(page.locator("body")).to_have_css("color-scheme", "light")
         page.get_by_role("button", name="Activar modo escuro").click()
