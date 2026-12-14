@@ -16,9 +16,9 @@
 {% if recent %}
 <section class="portal-section">
   <div class="section-head"><h2>Continuar a ler</h2><a href="{% url 'library' %}">Minhas leituras</a></div>
-  <div class="grid">{% for item in recent %}
-    <article class="panel"><p class="eyebrow">Página {{ item.page }}</p><h3><a href="{% url 'reader' item.version_id %}">{{ item.version.document.edition.work.title }}</a></h3></article>
-  {% endfor %}</div>
+  <div class="reading-shelf">
+    {% for item in recent %}{% include "reading_tile.html" %}{% endfor %}
+  </div>
 </section>
 {% endif %}
 

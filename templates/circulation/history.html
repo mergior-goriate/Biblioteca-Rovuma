@@ -3,13 +3,14 @@
 {% block title %}Empréstimos e reservas{% endblock %}
 {% block styles %}{{ block.super }}<link rel="stylesheet" href="{% static 'circulation.css' %}">{% endblock %}
 {% block content %}
+<div class="personal movements">
   <a href="{% url 'library' %}">← Minhas leituras</a>
   <h1>Empréstimos e reservas</h1>
   <nav class="loan-tabs" aria-label="Movimentos pessoais">
-    <a href="?secao=fisicos"{% if tab == 'fisicos' %} aria-current="page"{% endif %}>Físicos <span>{{ open_count }} em curso</span></a>
-    <a href="?secao=digitais"{% if tab == 'digitais' %} aria-current="page"{% endif %}>Digitais <span>{{ digital_count }} em curso</span></a>
-    <a href="?secao=reservas"{% if tab == 'reservas' %} aria-current="page"{% endif %}>Reservas <span>{{ reserved_count }} em aberto</span></a>
-    <a href="?secao=avisos"{% if tab == 'avisos' %} aria-current="page"{% endif %}>Avisos <span>{{ unread }} por ler</span></a>
+    <a href="?secao=fisicos"{% if tab == 'fisicos' %} aria-current="page"{% endif %}>{% include "management/icon.html" with icon="books" %}Físicos <span>{{ open_count }} em curso</span></a>
+    <a href="?secao=digitais"{% if tab == 'digitais' %} aria-current="page"{% endif %}>{% include "management/icon.html" with icon="file" %}Digitais <span>{{ digital_count }} em curso</span></a>
+    <a href="?secao=reservas"{% if tab == 'reservas' %} aria-current="page"{% endif %}>{% include "management/icon.html" with icon="calendar" %}Reservas <span>{{ reserved_count }} em aberto</span></a>
+    <a href="?secao=avisos"{% if tab == 'avisos' %} aria-current="page"{% endif %}>{% include "management/icon.html" with icon="note" %}Avisos <span>{{ unread }} por ler</span></a>
   </nav>
   <section class="panel">
     {% if tab == 'reservas' %}
@@ -65,4 +66,5 @@
     {% endif %}
     {% include "pagination.html" %}
   </section>
+</div>
 {% endblock %}

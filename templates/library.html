@@ -1,11 +1,12 @@
-{% extends "portal_base.html" %}{% block content %}<header class="portal-page-heading"><h1>Minhas leituras</h1>
+{% extends "portal_base.html" %}{% block content %}
+<div class="personal my-library"><header class="portal-page-heading"><h1>Minhas leituras</h1><div class="personal-actions">
   <a class="secondary" href="{% url 'notebook' %}">Caderno de notas</a>
   <a class="secondary" href="{% url 'physical_history' %}">Empréstimos e reservas</a>
-</header>
-<div class="two-col"><section class="panel"><h2>Leituras recentes</h2>
-{% for item in recent %}<div class="record"><a href="{% url 'reader' item.version_id %}">{{ item.version.document.edition.work.title }}</a><p>Página {{ item.page }}</p></div>{% empty %}<p class="muted">Ainda não começou a ler uma obra.</p>{% endfor %}</section>
+</div></header>
+<div class="reading-columns"><section class="panel"><h2>Leituras recentes</h2>
+{% for item in recent %}{% include "reading_tile.html" %}{% empty %}<p class="muted">Ainda não começou a ler uma obra.</p>{% endfor %}</section>
 <section class="panel"><h2>Marcadores</h2>
-{% for item in bookmarks %}<div class="record"><a href="{% url 'reader' item.version_id %}?pagina={{ item.page }}">{{ item.version.document.edition.work.title }}</a><p>Página {{ item.page }}</p></div>{% empty %}<p class="muted">Ainda não guardou marcadores.</p>{% endfor %}</section></div>
+{% for item in bookmarks %}{% include "reading_tile.html" with bookmark=True %}{% empty %}<p class="muted">Ainda não guardou marcadores.</p>{% endfor %}</section></div>
 <section class="panel section" aria-labelledby="saved-works">
   <div class="section-head"><h2 id="saved-works">Obras guardadas</h2><a href="{% url 'catalogue' %}">Explorar o catálogo</a></div>
   {% for work in page %}
@@ -20,4 +21,4 @@
   {% empty %}<p class="muted">Guarde obras a partir da ficha no catálogo para voltar a consultá-las aqui.</p>{% endfor %}
   {% include "pagination.html" %}
 </section>
-{% endblock %}
+</div>{% endblock %}

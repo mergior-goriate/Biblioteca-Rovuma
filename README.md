@@ -2,6 +2,8 @@
 
 [Central de notificações, preferências e operação](docs/notificacoes.md)
 
+Em **Continuar a ler** e **Minhas leituras**, seleccione a capa ou o título para retomar a obra. A barra indica a posição da página no documento. Em **Perfil**, use **Painel pessoal e preferências** para ajustar as opções de leitura.
+
 No menu lateral do estudante, seleccione **Painel pessoal** para consultar o seu progresso ou **Cursos e recursos** para explorar a oferta de formação.
 
 [Laboratório académico · referências, projectos e ferramentas de investigação](docs/laboratorio.md)
