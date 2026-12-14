@@ -37,6 +37,11 @@ with sync_playwright() as playwright:
         else:
             assert photo_bounds["x"] < login_bounds["x"]
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        page.locator("#id_username").fill("bibliotecario.demo")
+        page.locator("#id_password").fill(os.environ["DEMO_STAFF_PASSWORD"])
+        page.get_by_role("button", name="Entrar").click()
+        expect(page.locator(".errorlist")).to_be_visible()
+        expect(page).to_have_url(base + "/entrar/")
         page.locator("#id_username").fill("000042")
         page.locator("#id_password").fill(os.environ["DEMO_STUDENT_PASSWORD"])
         page.get_by_role("button", name="Entrar").click()

@@ -39,8 +39,11 @@ class StaffInvitationTests(TestCase):
         password = "Frase de ensaio comprida e individual 154!"
         self.assertRedirects(self.client.post(link, {"new_password1": password, "new_password2": password}), reverse("management_login"))
         self.assertEqual(self.client.get(link).status_code, 404)
-        self.assertRedirects(self.client.post(reverse("login"), {"username": account.username, "password": password}),
-                             reverse("home"), fetch_redirect_response=False)
+        credentials = {"username": account.username, "password": password}
+        self.assertEqual(self.client.post(reverse("login"), credentials).status_code, 200)
+        self.assertNotIn("_auth_user_id", self.client.session)
+        self.assertRedirects(self.client.post(reverse("management_login"), credentials),
+                             reverse("management"), fetch_redirect_response=False)
         self.assertContains(self.client.get(reverse("management")), "Painel administrativo")
         self.assertEqual(self.client.get(reverse("management")).status_code, 200)
 
@@ -251,5 +254,5 @@ class StudentRegistrationTests(TestCase):
         }), reverse("login"))
         self.assertRedirects(self.client.post(reverse("login"), {
             "username": account.username, "password": password,
-        }), reverse("home"), fetch_redirect_response=False)
+        }), reverse("portal"), fetch_redirect_response=False)
         self.assertEqual(self.client.get(reverse("management")).status_code, 403)
