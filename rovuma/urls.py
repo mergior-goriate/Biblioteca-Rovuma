@@ -54,6 +54,7 @@ urlpatterns = [
     path("conta/recuperar/concluido/", auth.PasswordResetCompleteView.as_view(), name="password_reset_complete"),
     path("conta/senha/", account.LocalChange.as_view(), name="password_change"),
     path("conta/senha/guardada/", auth.PasswordChangeDoneView.as_view(), name="password_change_done"),
+    path("informacao/<slug:topic>/", account.portal_info, name="portal_info"),
     path("perfil/", account.profile, name="profile"),
     path("perfil/foto/", account.profile_photo, name="profile_photo"),
     path("academica/", academic.academic_portal, name="academic_portal"),
