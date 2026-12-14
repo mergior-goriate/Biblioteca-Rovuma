@@ -4,6 +4,8 @@
 
 Em **Continuar a ler** e **Minhas leituras**, seleccione a capa ou o título para retomar a obra. A barra indica a posição da página no documento. Em **Perfil**, use **Painel pessoal e preferências** para ajustar as opções de leitura.
 
+Em **Cursos e recursos**, seleccione **Meus cursos** para consultar as inscrições activas. O Assistente académico indica quantas fontes estão autorizadas e oferece acesso à pesquisa unificada quando não há fontes.
+
 No menu lateral do estudante, seleccione **Painel pessoal** para consultar o seu progresso ou **Cursos e recursos** para explorar a oferta de formação.
 
 O microscópio identifica o Laboratório académico e a lupa sobre um livro identifica a Pesquisa unificada. No Laboratório académico, os atalhos do cabeçalho dão acesso à pesquisa e, para estudantes, ao caderno de notas. Na Pesquisa unificada, abra **Fontes e acesso externo** para escolher as bases a consultar.
