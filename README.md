@@ -178,3 +178,7 @@ Cada execução processa até 25 páginas por fonte e guarda a posição. Progra
 [Gestão, indicadores e notificações](docs/gestao.md)
 
 [API, autenticação institucional e optimização](docs/integracao.md)
+
+## Auditoria após a fase 8
+
+[Estado dos 15 objectivos](docs/auditoria-8/README.md) · [Inventário técnico](docs/auditoria-8/inventario.md) · [Prioridades e recuperação](docs/auditoria-8/plano.md) · [Guia por perfil](docs/auditoria-8/guias.md)
