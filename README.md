@@ -1,5 +1,7 @@
 # Biblioteca Rovuma FC
 
+O Catálogo usa os mesmos cartões dos destaques da página inicial. A etiqueta verde **Livre agora** indica disponibilidade para consulta local.
+
 [Central de notificações, preferências e operação](docs/notificacoes.md)
 
 Em **Continuar a ler** e **Minhas leituras**, seleccione a capa ou o título para retomar a obra. A barra indica a posição da página no documento. Em **Perfil**, use **Painel pessoal e preferências** para ajustar as opções de leitura.
