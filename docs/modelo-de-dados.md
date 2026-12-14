@@ -1,5 +1,7 @@
 # Modelo de dados
 
+A migração discovery.0001 liga RepositoryText a uma versão do repositório. A migração lab.0001 cria Project, Reference, Attachment, Annotation e SearchHistory. A pasta é uma etiqueta da referência dentro do projecto. A anotação aponta para uma página do documento associado. O [guia do laboratório](laboratorio.md) descreve privacidade e recuperação.
+
 O [repositório institucional](repositorio.md) liga cada depósito a um titular e cada versão a um departamento, autores opcionais do catálogo e um original privado com hash. As migrações não convertem automaticamente obras do catálogo em depósitos públicos.
 
 ```mermaid

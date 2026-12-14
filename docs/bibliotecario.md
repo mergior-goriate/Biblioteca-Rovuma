@@ -1,5 +1,9 @@
 # Manual breve do bibliotecário
 
+## Pesquisa e investigação
+
+Consulte as [fontes e respectivos limites](descoberta.md) e o [guia do laboratório académico](laboratorio.md). Os projectos, as referências e as anotações pertencem ao utilizador. As permissões do acervo não permitem abrir projectos de terceiros.
+
 ## Produção científica e circulação
 
 Consulte o [fluxo de revisão e publicação](repositorio.md) e as [políticas, comprovativos e relatórios](operacoes-circulacao.md).

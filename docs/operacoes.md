@@ -45,6 +45,8 @@ No serviço web do ambiente de homologação, defina `EMAIL_BACKEND=rovuma.resen
 
 ## Tarefas agendadas
 
+Para o [laboratório](laboratorio.md), execute process_lab apenas num serviço restrito autorizado para o processamento. Para [pesquisa](descoberta.md), separe a colheita OAI-PMH da indexação dos documentos por autorização.
+
 Para [quarentena e integridade do repositório](repositorio.md), instale e monitorize o comando check_deposits. Para [processamento periódico da circulação](operacoes-circulacao.md), use um único serviço com intervalo configurado.
 
 O comando `python manage.py process_circulation` trata prazos e avisos internos. Não é instalado por omissão. Antes de qualquer piloto, valide as [opções, migração e recuperação da circulação](reservas-e-relatorios.md) com uma cópia restaurada em ambiente isolado.

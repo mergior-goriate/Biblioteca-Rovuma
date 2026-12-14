@@ -1,5 +1,7 @@
 # Biblioteca Rovuma FC
 
+[Laboratório académico · referências, projectos e ferramentas de investigação](docs/laboratorio.md)
+
 [Pesquisa unificada e indexação autorizada](docs/descoberta.md)
 
 [Repositório institucional · depósito, revisão e OAI-PMH](docs/repositorio.md)
