@@ -163,6 +163,17 @@ class SeparateLoginTests(TestCase):
         self.assertNotContains(response, reverse("management_login"))
         self.assertContains(self.client.get(reverse("management_login")), "Acesso administrativo")
 
+    def test_access_headers_and_recovery_links(self):
+        from catalog.test_availability import reader
+        self.client.force_login(reader("AC401"))
+        page = self.client.get(reverse("management_login"))
+        self.assertNotContains(page, reverse("catalogue"))
+        self.assertNotContains(page, reverse("library"))
+        self.assertContains(page, reverse("password_reset") + "?area=gestao")
+        reset = self.client.get(reverse("password_reset"), {"area": "gestao"})
+        self.assertContains(reset, reverse("management_login"))
+        self.assertNotContains(self.client.get(reverse("password_reset")), reverse("management_login"))
+
     def test_student_credentials_cannot_open_administrative_session(self):
         from django.utils import timezone
 

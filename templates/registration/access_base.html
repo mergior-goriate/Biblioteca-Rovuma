@@ -1,0 +1,31 @@
+{% extends "base.html" %}{% load static %}
+{% block styles %}<link rel="stylesheet" href="{% static 'entry-forms.css' %}">{% endblock %}
+{% block body_class %}access-page{% endblock %}
+{% block header %}
+<span class="brand">{% include 'brand_icon.html' %}<span>Biblioteca Rovuma FC<small>Universidade Rovuma</small></span></span>
+{% endblock %}
+{% block main_class %}wrap main access-main{% endblock %}
+{% block content %}
+<section class="access-card" aria-labelledby="access-heading">
+  <div class="access-side">
+    <img src="{% static 'portal-biblioteca.webp' %}" width="990" height="660" alt="">
+    <div>
+      <p class="access-label">{% block area %}{% endblock %}</p>
+      <p class="access-caption">{% block caption %}{% endblock %}</p>
+    </div>
+  </div>
+  <div class="access-body">
+    <h1 id="access-heading">{% block heading %}{% endblock %}</h1>
+    <p class="access-hint">{% block hint %}{% endblock %}</p>
+    {% block fields %}
+      {% if limited %}<p class="notice error" role="alert">Foram efectuadas demasiadas tentativas. Aguarde 15 minutos e volte a tentar.</p>{% endif %}
+      <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="primary">{% block submit %}{% endblock %}</button>
+      </form>
+    {% endblock %}
+    <div class="access-links">{% block links %}{% endblock %}</div>
+  </div>
+</section>
+{% endblock %}

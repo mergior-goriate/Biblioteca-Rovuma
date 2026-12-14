@@ -1,0 +1,74 @@
+.access-page .header-flex { justify-content: center; }
+.access-main {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-block: clamp(1.5rem, 5vh, 4rem);
+}
+.access-main > * { width: min(100%, 58rem); margin-inline: auto; }
+.access-card {
+  display: grid;
+  grid-template-columns: 40% minmax(0, 1fr);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 1.4rem;
+  background: var(--white);
+  box-shadow: 0 16px 48px #172b4610;
+}
+.access-side {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: end;
+  padding: 2rem;
+  background: var(--deep);
+  color: white;
+}
+.access-side img, .access-side::after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 65% center;
+  z-index: -2;
+}
+.access-side::after {
+  content: "";
+  z-index: -1;
+  background: linear-gradient(180deg, #10284512, #10284577 38%, #102845ed 72%, #102845);
+}
+.access-side p { margin: 0; }
+.access-side .access-label {
+  color: #b8eee9;
+  font-size: .75rem;
+  letter-spacing: .1em;
+  font-weight: 700;
+  text-transform: uppercase;
+  margin-bottom: .7rem;
+}
+.access-caption { font: 600 1.5rem/1.3 Georgia, serif; }
+.access-body { padding: clamp(1.5rem, 4vw, 3rem); overflow-wrap: anywhere; }
+.access-body h1 { margin: 0; font: 750 clamp(1.6rem, 3vw, 2rem)/1.16 system-ui, sans-serif; letter-spacing: -.035em; }
+.access-hint { margin: .85rem 0 1.5rem; color: var(--muted); font-size: .96rem; line-height: 1.55; }
+.access-body form p { margin: 0 0 1.1rem; }
+.access-body label { display: block; font-size: .9rem; }
+.access-body input:not([type=hidden]), .access-body button.primary {
+  display: block;
+  width: 100%;
+  min-height: 3rem;
+  border-radius: .7rem;
+}
+.access-body input:not([type=hidden]) { margin-top: .4rem; border: 1px solid #94a6bf; font-size: 1rem; }
+.access-body input[aria-invalid=true] { border-color: #af2545; }
+.access-body :is(input,button,a):focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+.access-links { margin-top: 1.3rem; text-align: center; font-size: .92rem; font-weight: 650; }
+@media (max-width: 46rem) {
+  .access-card { grid-template-columns: minmax(0,1fr); border-radius: 1rem; }
+  .access-main { justify-content: flex-start; padding-block: 1rem; }
+  .access-side { padding: 1.15rem 1.3rem; }
+  .access-side::after { background: #102845e0; }
+  .access-side .access-label { margin-bottom: .3rem; }
+  .access-caption { font: 500 .93rem/1.45 system-ui, sans-serif; }
+  .access-body { padding: 1.4rem 1.25rem; }
+}
