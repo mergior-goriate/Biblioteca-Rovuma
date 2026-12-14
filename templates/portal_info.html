@@ -1,0 +1,44 @@
+{% extends "portal_base.html" %}
+{% block title %}{{ title }} · Biblioteca Rovuma FC{% endblock %}
+{% block content %}
+<article class="panel portal-info">
+  <p class="eyebrow">Biblioteca Rovuma FC</p>
+  <h1>{{ title }}</h1>
+  {% if topic == 'sobre' %}
+    <p>A Biblioteca Rovuma FC reúne o catálogo, a leitura digital e as ferramentas de investigação da Universidade Rovuma. A disponibilidade de exemplares e o acesso aos documentos dependem da obra e do seu perfil.</p>
+    <a href="{% url 'portal_info' 'documentacao' %}">Conhecer o portal</a>
+  {% elif topic == 'documentacao' %}
+    <ol>
+      <li>No Catálogo, pesquise por título ou autor. Use o filtro Formato para encontrar exemplares físicos ou digitais.</li>
+      <li>Abra a ficha da obra para consultar a localização ou iniciar a leitura. Em Minhas leituras pode retomar a página guardada.</li>
+      <li>Na Pesquisa unificada, abra Fontes e acesso externo para seleccionar até cinco serviços de pesquisa.</li>
+      <li>Seleccione o sino para consultar avisos e alterar as preferências de correio.</li>
+    </ol>
+    <a href="{% url 'portal_info' 'suporte' %}">Pedir orientação</a>
+  {% elif topic == 'suporte' %}
+    <p>Para obter apoio, dirija-se ao balcão da biblioteca. Indique a página, a operação que tentou realizar e a mensagem de erro. Nunca partilhe a palavra-passe nem códigos de acesso.</p>
+    <a href="{% url 'portal_info' 'documentacao' %}">Consultar documentação</a>
+  {% elif topic == 'blog' %}
+    <h2>Como retomar uma leitura</h2>
+    <p>Ao regressar ao portal, procure a secção Continuar a ler. A barra mostra a posição no documento. Seleccione a capa para reabrir a obra. Para guardar uma passagem, use o marcador do leitor.</p>
+  {% elif topic == 'configuracoes' %}
+    <h2>Cookies essenciais</h2>
+    <p>Os cookies de sessão e de protecção dos formulários são necessários para utilizar o portal. Pode removê-los no navegador, o que poderá terminar a sessão.</p>
+    <h2>Armazenamento local</h2>
+    <label><input type="checkbox" id="remember-theme" disabled> Guardar o tema do portal neste dispositivo</label>
+    <p id="storage-status" role="status">Esta opção requer armazenamento local disponível.</p>
+    <a href="{% url 'portal_info' 'cookies' %}">Consultar política de cookies</a>
+  {% else %}
+    <p class="muted">Informação provisória, sujeita a validação institucional.</p>
+    {% if topic == 'termos' %}
+      <p>Utilize a sua própria conta. Consulte as condições de utilização na ficha de cada obra antes de descarregar ou partilhar materiais. As permissões podem variar entre edições.</p>
+    {% elif topic == 'privacidade' %}
+      <p>O portal utiliza os dados da conta para verificar o acesso e associar leituras, notas e preferências ao utilizador. Ao escolher fontes externas, os termos de pesquisa podem ser enviados aos respectivos serviços. Evite incluir dados pessoais.</p>
+      <a href="{% url 'portal_info' 'suporte' %}">Contactar a biblioteca</a>
+    {% else %}
+      <p>O cookie de sessão identifica a sessão autenticada. O cookie de protecção dos formulários ajuda a validar pedidos. A preferência de tema é guardada separadamente no armazenamento local do navegador.</p>
+      <a href="{% url 'portal_info' 'configuracoes' %}">Configurações de cookies</a>
+    {% endif %}
+  {% endif %}
+</article>
+{% endblock %}

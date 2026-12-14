@@ -513,3 +513,16 @@ def import_preview(request, pk):
         messages.error(request, "O conteúdo desta importação é inválido. Carregue uma lista corrigida.")
     return render(request, "import_preview_rebuilt.html", {"batch": batch, "rows": rows,
                   "can_confirm": bool(rows) and not any(row["error"] for row in rows)})
+
+
+@require_http_methods(["GET", "HEAD"])
+@require(lambda u: student(u) or can_manage(u) or has(u, "repository.submit_research"))
+def portal_info(request, topic):
+    titles = {
+        "sobre": "Sobre nós", "documentacao": "Documentação", "suporte": "Suporte",
+        "blog": "Blog", "termos": "Termos de uso", "privacidade": "Política de privacidade",
+        "cookies": "Política de cookies", "configuracoes": "Configurações de cookies",
+    }
+    if topic not in titles:
+        raise Http404
+    return render(request, "portal_info.html", {"topic": topic, "title": titles[topic]})

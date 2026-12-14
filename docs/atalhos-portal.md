@@ -1,5 +1,7 @@
-# Atalhos do portal
+# Menu de informações
 
-Seleccione o botão de três pontos no fim da navegação do portal. Em ecrãs pequenos, o botão também apresenta o texto Mais. Os atalhos dependem do acesso da conta ao acervo, à investigação, à aprendizagem e à área pessoal. O assistente aparece apenas quando está activo.
+No fim da navegação, seleccione os três pontos para abrir Biblioteca, Centro de Ajuda, Mais e Legal. Use o ponto de interrogação para ler o guia ou o botão de tema para alternar entre claro e escuro. Escape, o botão de fechar e o clique fora do painel fecham o menu.
 
-Para fechar, use o botão Fechar atalhos, clique fora do painel ou prima Escape. A navegação principal continua disponível. O painel utiliza a função popover do navegador e não altera as permissões dos destinos.
+Configurações de cookies permite desligar a persistência do tema do portal. O valor off em rovuma-portal-theme guarda apenas esta opção no navegador. Os cookies essenciais continuam activos.
+
+Antes de publicação institucional, validar os textos provisórios de termos, privacidade e cookies e confirmar o canal de suporte. O Blog inclui uma dica de leitura estática.
