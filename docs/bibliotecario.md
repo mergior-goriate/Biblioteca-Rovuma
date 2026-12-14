@@ -41,3 +41,5 @@ Abra a conta pendente depois de confirmar a identidade por um canal independente
 Em Cursos, a coordenação atribui instrutores e gere participantes. A autorização de certificados exige o papel adicional de certificação. Para activar fontes no assistente, o gestor do acervo precisa de curador_assistente e de uma referência de autorização para cada versão. Confirme as licenças antes de divulgar materiais.
 
 Consulte [Aprendizagem e painel pessoal](aprendizagem.md) e [Assistente académico](assistente.md).
+
+Em Indicadores e operações, registe aquisições, doações e verificações de exemplares. Consulte [o manual de gestão](gestao.md).

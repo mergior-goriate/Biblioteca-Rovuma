@@ -1,0 +1,21 @@
+{% extends "management/base.html" %}{% load static %}
+{% block styles %}{{ block.super }}<link rel="stylesheet" href="{% static 'learning.css' %}"><link rel="stylesheet" href="{% static 'office.css' %}">{% endblock %}
+{% block title %}Indicadores e operações · Biblioteca Rovuma FC{% endblock %}
+{% block content %}<div class="learn office">
+<header class="learn-banner"><small>GESTÃO INSTITUCIONAL</small><h1>Indicadores e operações</h1>
+<nav class="learn-links"><a href="#operacoes">Registar operação</a><a href="{% url 'academic_manage' %}">Unidades académicas</a><a href="{% url 'academic_memberships' %}">Responsáveis</a></nav></header>
+<form class="panel learn-links" method="get">{{ period.non_field_errors }}{% for f in period %}<div>{{ f.as_field_group }}</div>{% endfor %}
+<button class="primary">Actualizar</button><button name="format" value="csv">CSV</button><button name="format" value="pdf">PDF</button></form>
+<div class="learn-grid">{% for title,items,maximum in groups %}<section class="panel"><h2>{{ title }}</h2>
+{% for label,value in items %}<div class="learn-row"><span>{{ label }}</span><strong>{{ value }}</strong></div>
+{% if forloop.parentloop.counter >= 3 and forloop.parentloop.counter < 8 %}<meter aria-label="{{ label }}" min="0" max="{{ maximum }}" value="{{ value }}"></meter>{% endif %}
+{% empty %}<p>Sem dados registados.</p>{% endfor %}</section>{% endfor %}</div>
+<p>Os pedidos podem incluir partes de um PDF. Um descarregamento autorizado não confirma uma transferência completa. A mesma obra pode pertencer a várias unidades.</p>
+<section id="operacoes"><h2>Operações do acervo</h2>
+<details class="panel" {% if form.errors %}open{% endif %}><summary>Nova operação</summary>
+<form method="post">{% csrf_token %}{{ form.as_p }}<button class="primary">Registar</button></form></details>
+<nav class="learn-links"><a href="?kind=purchase#operacoes">Aquisições</a><a href="?kind=gift#operacoes">Doações</a><a href="?kind=inventory#operacoes">Inventário</a><a href="?kind=care#operacoes">Conservação</a><a href="?">Todas</a></nav>
+{% for op in page %}<article class="panel"><small>{{ op.created|date:"d/m/Y" }} · {{ op.unit.name }} · {{ op.actor.username }}</small>
+<h3>{{ op.get_kind_display }} · {{ op.title }}</h3><p>{{ op.get_state_display }} · {{ op.amount }} MZN · {{ op.copy.inventory }}</p>
+<p>{{ op.notes }}</p>{% if op.state == 'open' %}<form method="post">{% csrf_token %}<input type="hidden" name="close" value="{{ op.pk }}"><button name="state" value="done">Concluir</button> <button name="state" value="cancel">Cancelar</button></form>{% endif %}</article>
+{% empty %}<p>Sem operações.</p>{% endfor %}{% include "pagination.html" %}</section></div>{% endblock %}

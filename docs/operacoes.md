@@ -102,3 +102,5 @@ Cópias de volume do Railway, quando configuradas, permitem recuperar volumes de
 Inclua NumPy no ambiente da aplicação. Confirme a cópia restaurável e aplique learning e assist com migrate em homologação. Verifique inscrição, conclusão, revogação e pesquisa sem resultados. ACADEMIC_ASSISTANT_ENABLED=0 desliga o assistente após reiniciar. Os únicos contactos externos novos previstos nas aulas são os pedidos do navegador ao alojamento multimédia. Consulte os procedimentos de recuperação nos manuais.
 
 Consulte [Aprendizagem e painel pessoal](aprendizagem.md) e [Assistente académico](assistente.md).
+
+Consulte [Gestão](gestao.md) para activar os avisos e validar relatórios.

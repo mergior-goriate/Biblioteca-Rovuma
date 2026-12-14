@@ -47,3 +47,5 @@ erDiagram
 Course agrupa Module, Lesson e Question. Enrollment liga conta e curso. Completion regista progresso por inscrição e aula. Certificate identifica a emissão e eventual revogação. Preferences é opcional por conta. Source refere exactamente uma Version ou Revision e a data do índice aprovado. Usage contém contagens e custo externo sem consulta nem identificador do leitor.
 
 Consulte [Aprendizagem e painel pessoal](aprendizagem.md) e [Assistente académico](assistente.md).
+
+Operation associa cada operação ao funcionário e à unidade. Activity agrega eventos diários por versão e visitante pseudonimizado. Consulte [Gestão](gestao.md).

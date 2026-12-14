@@ -1,5 +1,8 @@
 {% extends "learning/base.html" %}{% block learning %}
 <h1>Painel pessoal</h1>
+{% for notice in unread %}{% if not notice.read_at %}
+<form class="learn-row" method="post">{% csrf_token %}{{ notice.text }} <button name="notice" value="{{ notice.pk }}">Marcar como lido</button></form>
+{% endif %}{% endfor %}
 <div class="learn-grid">
 {% if nav_student %}<section class="panel"><h2>Leitura e circulação</h2>
 <p><a href="{% url 'library' %}">Minhas leituras e marcadores</a></p>
