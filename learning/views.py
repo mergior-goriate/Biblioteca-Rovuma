@@ -144,8 +144,8 @@ def lesson(request, pk):
                 done.passed = score == len(questions)
                 done.save()
                 record(request.user, "learning", "Registou progresso", done.pk, passed=done.passed)
-            messages.success(request, "Aula concluída.") if done.passed else messages.info(
-                request, f"Acertou {score} de {len(questions)}. Reveja a aula e tente novamente.")
+            if not done.passed:
+                messages.info(request, f"Acertou {score} de {len(questions)}. Reveja a aula e tente novamente.")
         return redirect("lesson", pk=unit.pk)
     return render(request, "learning/lesson.html", {
         "unit": unit, "course": item, "questions": questions, "staff": staff,

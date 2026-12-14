@@ -1,6 +1,7 @@
 import os
 from pathlib import Path
 
+ACADEMIC_ASSISTANT_ENABLED = os.getenv("ACADEMIC_ASSISTANT_ENABLED", "1") == "1"
 BASE = Path(__file__).resolve().parent.parent
 DEBUG = os.getenv("APP_ENV", "development") == "development"
 SECRET_KEY = os.getenv("DJANGO_SECRET_KEY") or ("dev-only-rovuma-" * 4 if DEBUG else "")
@@ -10,7 +11,7 @@ ALLOWED_HOSTS = os.getenv("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1,testserve
 INSTALLED_APPS = [
     "django.contrib.auth", "django.contrib.contenttypes", "django.contrib.sessions",
     "django.contrib.messages", "django.contrib.staticfiles", "django.contrib.postgres",
-    "accounts", "catalog", "documents", "reading", "audit", "circulation", "repository", "discovery", "lab", "learning",
+    "accounts", "catalog", "documents", "reading", "audit", "circulation", "repository", "discovery", "lab", "learning", "assist",
 ]
 # Remains closed until institutional approval. No environment or web switch.
 PHYSICAL_LOANS_ENABLED = False

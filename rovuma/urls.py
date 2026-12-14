@@ -5,6 +5,7 @@ from django.urls import include, path, re_path, reverse_lazy
 from accounts import views as account
 from audit.views import events
 from discovery.views import discover
+from assist.views import assistant
 from circulation import views as circulation
 from circulation.reports import report
 from circulation import operations
@@ -23,6 +24,7 @@ def redirect_legacy_management(request, route=None):
 
 
 urlpatterns = [
+    path("assistente/", assistant, name="assistant"),
     path("cursos/", include("learning.urls")),
     path("laboratorio/", include("lab.urls")),
     path("descoberta/", discover, name="discover"),
