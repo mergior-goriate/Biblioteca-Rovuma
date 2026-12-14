@@ -140,10 +140,10 @@ html:has(.catalogue-page) { scroll-padding-block-start: 155px; }
   html:has(.reader-portal) { scroll-padding-block-start: 126px; }
   html:has(.catalogue-page) { scroll-padding-block-start: 268px; }
   .reader-portal .management-rail { padding: 5px; margin: 0; }
-  .reader-portal .management-navigation { display: flex; flex-wrap: wrap; gap: 3px; }
+  .reader-portal .management-navigation { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 3px; }
   .reader-portal .management-navigation a {
-    flex: 1 0 48px;
-    overflow-wrap: normal;
+    min-width: 0;
+    overflow-wrap: anywhere;
     flex-direction: column;
     justify-content: center;
     gap: 3px;
